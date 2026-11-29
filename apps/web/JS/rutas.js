@@ -75,6 +75,11 @@ export const PANTALLAS = [
     ruta: "/admin/login",
     archivo: "/HTML/htmlPerfiles/login.html",
   },
+  {
+    id: "registro",
+    ruta: "/admin/registro",
+    archivo: "/HTML/htmlPerfiles/registro.html",
+  },
 ];
 
 const porId = new Map(PANTALLAS.map((pantalla) => [pantalla.id, pantalla]));

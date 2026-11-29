@@ -3,6 +3,10 @@ import { initCodigoPostal } from "./registro.cp.js";
 import { VALIDATION, UNAUTHENTICATED } from "@qarino/shared/errores.js";
 import { validateRegistration } from "@qarino/shared/perfiles/registro.validation.js";
 import { fieldError, byId } from "./utils.js";
+import { rutaDe } from "../rutas.js";
+
+for (const enlace of document.querySelectorAll("[data-ruta]"))
+  enlace.href = rutaDe(enlace.dataset.ruta);
 
 const form = byId("register-form");
 const submit = byId("register-submit");
@@ -67,7 +71,7 @@ form.addEventListener("submit", async (event) => {
   try {
     await perfilesApi.registerAdmin(values);
     form.reset();
-    window.location.replace("login.html");
+    window.location.replace(rutaDe("login"));
   } catch (error) {
     for (const [field, message] of Object.entries(error.fields ?? {})) {
       const input = byId(`register-${field}`);
@@ -88,12 +92,12 @@ async function checkSession() {
   try {
     const { user } = await perfilesApi.getSession();
     if (user.rol !== "Root") {
-      window.location.replace("login.html");
+      window.location.replace(rutaDe("login"));
       return;
     }
   } catch (error) {
     if (error instanceof UNAUTHENTICATED) {
-      window.location.replace("login.html");
+      window.location.replace(rutaDe("login"));
       return;
     }
     showError(error.message);

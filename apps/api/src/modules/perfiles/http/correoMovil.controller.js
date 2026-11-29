@@ -1,8 +1,8 @@
 import { validateEmail } from "@qarino/shared/perfiles/registro.validation.js";
 import { errorResponse } from "@qarino/shared/errores.js";
-import { correoMovilHabilitado, servicioCorreoMovil } from "../services/correoMovil.service.js";
+import { servicioCorreoMovil } from "../services/correoMovil.service.js";
 
-// El controlador atiende HTTP; shared valida los datos y el servicio resuelve los códigos.
+// El controlador atiende HTTP; shared valida los datos y el servicio resuelve los códigos
 const atender =
   (operacion, status = 200) =>
   async (req, res) => {
@@ -18,8 +18,6 @@ const atender =
     }
   };
 
-export const getConfiguracion = (_req, res) =>
-  res.set("Cache-Control", "no-store").json({ habilitado: correoMovilHabilitado() });
 export const postReenviar = atender((s, correo) => s.solicitar(correo, "confirmar"), 202);
 export const postRecuperar = atender((s, correo) => s.solicitar(correo, "recuperar"), 202);
 export const postConfirmar = atender((s, correo, b) => s.consumir(correo, b.codigo, "confirmar"));
