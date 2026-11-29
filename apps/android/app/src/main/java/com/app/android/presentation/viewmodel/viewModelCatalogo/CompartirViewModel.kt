@@ -3,11 +3,13 @@ package com.app.android.presentation.viewmodel.viewModelCatalogo
 import androidx.compose.runtime.MutableState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.app.android.BuildConfig
 import com.app.android.domain.entities.entitiesCatalogo.Dog
 import com.app.android.domain.entities.entitiesCatalogo.ShareContent
 import com.app.android.domain.entities.entitiesCatalogo.Perro
 import com.app.android.domain.entities.entitiesCatalogo.ShareEvent
 import com.app.android.domain.entities.entitiesCatalogo.ShareUIState
+import com.app.android.presentation.navigation.PerrosEnlace
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,7 +33,7 @@ class CompartirViewModel @Inject constructor(): ViewModel(){
             edad=perro.edad,
             sexo=perro.sexo,
             descripcion=perro.descripcion,
-            enlace="qarino://perro/${perro.id}"
+            enlace = BuildConfig.BASE_URL.trimEnd('/') + "/perro?id=" + perro.id
         )
         _shareState.value= ShareUIState.ShareMenu(content)
     }

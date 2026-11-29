@@ -22,7 +22,8 @@ import com.app.android.domain.entities.entitiesCatalogo.Dog
 import com.app.android.domain.entities.entitiesCatalogo.toUiState
 import com.app.android.presentation.view.atomicDesign.molecule.basicMolecules.toMediaItems
 import com.app.android.presentation.view.atomicDesign.organism.AppTopBar
-
+import com.app.android.presentation.view.atomicDesign.organism.NavBar
+import androidx.compose.runtime.remember
 // 4. Clases de VMStates y el VM
 import com.app.android.presentation.viewmodel.viewModelCatalogo.DogDetailUiState
 import com.app.android.presentation.viewmodel.viewModelCatalogo.DogDetailViewModel
@@ -73,23 +74,17 @@ fun DogDetailScreenView(
                 val mediaItems = dog.toMediaItems()
                 // Variable para el contexto de la aplicación (necesario para el Toast)(debug)
                 val context = LocalContext.current
+                val snackbarHostState = remember { SnackbarHostState() }
 
                 Scaffold(
                     // Top Molecule: BackButton & Title
                     topBar = {
-                        Column {
-                            AppTopBar(
-                                titulo = dog.nombre,
-                                onBackClick = onBackClick,
-                            )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.End,
-                            ) {
-                                CompartirScreen(perro = dog)
-                            }
-                        }
+                        AppTopBar(
+                            titulo = dog.nombre,
+                            onBackClick = onBackClick,
+                        )
                     },
+                    snackbarHost = { SnackbarHost(snackbarHostState) },
                 ) { paddingValues ->
                     DogDetailTemplate(
                         mediaList = mediaItems,
@@ -100,6 +95,13 @@ fun DogDetailScreenView(
                             onAdoptClick(idDelPerro)
                         },
                         modifier = Modifier.padding(paddingValues),
+                        accionesSobreImagen = {
+                            CompartirScreen(
+                                perro = dog,
+                                snackbarHostState = snackbarHostState,
+                                modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp)
+                            )
+                        }
                     )
                 }
             }
