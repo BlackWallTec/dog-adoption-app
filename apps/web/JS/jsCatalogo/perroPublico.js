@@ -1,11 +1,11 @@
-// Página pública de un perro: https://<dominio>/perro/<id>
+// Página pública de un perro: https://<dominio>/perro?id=<id>
 // Consulta el endpoint público GET /api/catalogo/cliente/perros/:id (mismo dominio, sin sesión).
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function idDeUrl(pathname) {
-  const coincidencia = /^\/perro\/([^/]+)\/?$/.exec(pathname);
-  return coincidencia && UUID.test(coincidencia[1]) ? coincidencia[1] : null;
+export function idDeUrl(search) {
+  const id = new URLSearchParams(search).get("id");
+  return id && UUID.test(id) ? id : null;
 }
 
 const uno = (valor) => (Array.isArray(valor) ? valor[0] : valor);
@@ -44,7 +44,7 @@ export function datosDePerro(respuesta) {
 
 async function iniciar() {
   const estado = document.getElementById("estado");
-  const id = idDeUrl(window.location.pathname);
+  const id = idDeUrl(window.location.search);
   if (!id) {
     estado.textContent = "Este enlace no es válido.";
     return;
