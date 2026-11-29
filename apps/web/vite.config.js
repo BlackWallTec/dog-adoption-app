@@ -1,19 +1,30 @@
 import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite-plus"; // o 'vite', según lo que ya importes
+import { defineConfig } from "vite-plus";
 import { PANTALLAS, archivoDeRuta } from "./JS/rutas.js";
 
 const r = (p) => resolve(fileURLToPath(new URL(".", import.meta.url)), p);
 
 function reescribirRutas(req, _res, next) {
+  // Página pública de un perro: /perro?id=<id> (solo para el servidor de desarrollo;
+  // en producción existe dist/perro/index.html, que se genera en writeBundle).
+  // El script lee el ID de ?id= en el navegador.
+  if (/^\/perro\/?(\?|$)/.test(req.url ?? "")) {
+    req.url = "/HTML/htmlCatalogo/perroPublico.html";
+    next();
+    return;
+  }
+
   const destino = archivoDeRuta(req.url ?? "");
+
   if (!destino) {
     next();
     return;
   }
 
   const archivo = destino.split("?")[0].replace(/^\//, "");
+
   if (!existsSync(r(archivo))) {
     next();
     return;
@@ -26,21 +37,43 @@ function reescribirRutas(req, _res, next) {
 function pluginRutas() {
   return {
     name: "rutas-admin",
+
     configureServer(server) {
       server.middlewares.use(reescribirRutas);
     },
+
     configurePreviewServer(server) {
       server.middlewares.use(reescribirRutas);
     },
+
     writeBundle(outputOptions) {
       const dir = outputOptions.dir ?? r("dist");
+
       for (const pantalla of PANTALLAS) {
         if (!pantalla.archivo) continue;
+
         const origen = resolve(dir, pantalla.archivo.replace(/^\//, ""));
+
         if (!existsSync(origen)) continue;
+
         const destino = resolve(dir, pantalla.ruta.replace(/^\//, ""), "index.html");
+
         mkdirSync(dirname(destino), { recursive: true });
         copyFileSync(origen, destino);
+      }
+
+      // Página pública del perro: queda en dist/perro/index.html, que Vercel sirve en /perro
+      // (el id viaja en ?id=, así que no hace falta ningún rewrite).
+      const perroPublico = resolve(dir, "HTML/htmlCatalogo/perroPublico.html");
+
+      if (existsSync(perroPublico)) {
+        const destinoPerro = resolve(dir, "perro", "index.html");
+
+        mkdirSync(dirname(destinoPerro), {
+          recursive: true,
+        });
+
+        copyFileSync(perroPublico, destinoPerro);
       }
     },
   };
@@ -48,25 +81,31 @@ function pluginRutas() {
 
 export default defineConfig({
   appType: "mpa",
+
   plugins: [pluginRutas()],
+
   build: {
     rollupOptions: {
       input: {
         main: r("index.html"),
         login: r("HTML/htmlPerfiles/login.html"),
         registro: r("HTML/htmlPerfiles/registro.html"),
-        adminInicio: r("HTML/htmlInicio/adminInicio.html"),
         adminPerros: r("HTML/htmlCatalogo/adminPerros.html"),
         adminDonativos: r("HTML/htmlDonativos/adminDonativos.html"),
         resumenDonativos: r("HTML/htmlDonativos/resumenDonativos.html"),
         adminSolicitudesCfdi: r("HTML/htmlDonativos/adminSolicitudesCfdi.html"),
+        adminVoluntariado: r("HTML/htmlVoluntariado/adminVoluntariado.html"),
         adminInscritos: r("HTML/htmlVoluntariado/adminInscritos.html"),
         createVolunteering: r("HTML/htmlVoluntariado/createVolunteering.html"),
         adminCalendario: r("HTML/htmlVoluntariado/adminCalendario.html"),
         adminSolicitudes: r("HTML/htmlSolicitudes/adminSolicitudes.html"),
+
+        // Página pública para compartir perfiles
+        perroPublico: r("HTML/htmlCatalogo/perroPublico.html"),
       },
     },
   },
+
   server: {
     proxy: {
       "/api": {

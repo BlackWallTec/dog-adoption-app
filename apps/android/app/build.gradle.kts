@@ -1,3 +1,4 @@
+import java.net.URI
 import java.util.Properties
 
 plugins {
@@ -7,11 +8,31 @@ plugins {
     alias(libs.plugins.kotlin.ksp)
     id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
 }
+
+// Valores de tu máquina (no se suben al repo)
 val localProps =
     Properties().apply {
         val f = rootProject.file("local.properties")
         if (f.exists()) f.inputStream().use { load(it) }
     }
+
+// Valores por defecto de producción (sí se suben al repo)
+val defaultProps =
+    Properties().apply {
+        val f = rootProject.file("local.defaults.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+
+// Primero local.properties; si no existe la clave, local.defaults.properties
+fun getProperty(key: String): String =
+    localProps.getProperty(key) ?: defaultProps.getProperty(key, "")
+
+// Dominio de los enlaces https que abren la app (sale de WEB_URL)
+val appLinkHost: String =
+    getProperty("WEB_URL")
+        .let { runCatching { URI(it.trim()).host }.getOrNull() }
+        .orEmpty()
+        .ifBlank { "invalid.example" }
 
 android {
     namespace = "com.app.android"
@@ -27,10 +48,13 @@ android {
         versionName = "0.40.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "SUPABASE_URL", "\"${localProps.getProperty("SUPABASE_URL", "")}\"")
-        buildConfigField("String", "SUPABASE_ANON_KEY", "\"${localProps.getProperty("SUPABASE_ANON_KEY", "")}\"")
-        buildConfigField("String", "BASE_URL", "\"${localProps.getProperty("BASE_URL", "")}\"")
-        buildConfigField("String", "WEB_URL", "\"${localProps.getProperty("WEB_URL", "")}\"")
+
+        manifestPlaceholders["appLinkHost"] = appLinkHost
+
+        buildConfigField("String", "SUPABASE_URL", "\"${getProperty("SUPABASE_URL")}\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"${getProperty("SUPABASE_ANON_KEY")}\"")
+        buildConfigField("String", "BASE_URL", "\"${getProperty("BASE_URL")}\"")
+        buildConfigField("String", "WEB_URL", "\"${getProperty("WEB_URL")}\"")
     }
 
     buildTypes {

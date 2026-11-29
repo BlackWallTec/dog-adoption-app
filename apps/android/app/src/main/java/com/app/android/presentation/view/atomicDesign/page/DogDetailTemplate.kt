@@ -1,6 +1,8 @@
 package com.app.android.presentation.view.atomicDesign.page
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -35,6 +37,7 @@ fun DogDetailTemplate(
     onVideoClick: (MediaItem.Video) -> Unit = {},
     dogId: String,
     cuidadosEspeciales: FormattedSpecialCare,
+    accionesSobreImagen: @Composable BoxScope.() -> Unit = {},
 ) {
     val scrollState = rememberScrollState()
 
@@ -49,10 +52,13 @@ fun DogDetailTemplate(
                     .padding(bottom = 100.dp),
         ) {
             // Organismo 1: Carrusel de fotos/videos
-            CarruselMultimedia(
-                mediaList = mediaList,
-                onVideoClick = onVideoClick,
-            )
+            Box(modifier=Modifier.fillMaxWidth()){
+                CarruselMultimedia(
+                    mediaList = mediaList,
+                    onVideoClick = onVideoClick,
+                )
+                accionesSobreImagen()
+            }
 
             // Organismo 2: Tarjeta con toda la información
             TarjetaInfo(

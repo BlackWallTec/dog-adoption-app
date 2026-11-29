@@ -33,6 +33,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -53,11 +55,12 @@ import com.app.android.domain.entities.entitiesCatalogo.Dog
 @Composable
 fun CompartirScreen (
     perro: Dog,
-    viewModel: CompartirViewModel =hiltViewModel()
+    modifier: Modifier=Modifier,
+    snackbarHostState:SnackbarHostState,
+    viewModel: CompartirViewModel =hiltViewModel(),
 ){
     val shareState by viewModel.shareState.collectAsState()
     val context=LocalContext.current
-    val snackbarHostState=remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
         viewModel.eventos.collect { evento ->
@@ -66,13 +69,19 @@ fun CompartirScreen (
             }
         }
     }
-    Column(modifier=Modifier.padding(8.dp)){
-        Button(onClick={viewModel.onCompartirClick(perro)}, colors= ButtonDefaults.buttonColors(containerColor=Color(0xFFFFC832), contentColor=Color(0xFF3E2723)
+    FilledIconButton(
+        onClick = { viewModel.onCompartirClick(perro) },
+        modifier = modifier.size(44.dp),
+        colors = IconButtonDefaults.filledIconButtonColors(
+            containerColor = Color(0xFFFFC832),
+            contentColor = Color(0xFF3E2723),
+        ),
+    ) {
+        Icon(
+            imageVector = Icons.Default.Share,
+            contentDescription = "Compartir",
+            modifier = Modifier.size(22.dp),
         )
-        ){
-            Text("Compartir")
-        }
-        SnackbarHost(hostState=snackbarHostState)
     }
 
     val state = shareState
