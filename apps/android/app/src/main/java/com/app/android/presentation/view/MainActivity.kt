@@ -29,16 +29,15 @@ import com.app.android.presentation.viewmodel.viewModelSolicitudes.CompromisoVie
 import com.app.android.presentation.viewmodel.viewModelSolicitudes.TuHogarViewModel
 import com.app.android.presentation.viewmodel.viewModelCatalogo.DogDetailViewModel
 import dagger.hilt.android.AndroidEntryPoint
-import com.app.android.presentation.view.atomicDesign.page.UploadDocumentsRoute
 import com.app.android.presentation.view.viewsCatalogo.CompartirScreen
 import com.app.android.domain.entities.entitiesCatalogo.Perro
-
+import com.app.android.presentation.designsystem.theme.QarinoTheme
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            AndroidTheme {
+            QarinoTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,

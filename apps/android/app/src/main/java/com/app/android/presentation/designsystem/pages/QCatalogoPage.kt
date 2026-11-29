@@ -31,8 +31,6 @@ import com.app.android.presentation.viewmodel.viewModelCatalogo.FilterSelection
  * Catálogo de perritos (pestaña Catálogo): buscador con botón de filtros arriba y grid de 2 columnas con
  * QPetCard. Maneja cargando, error (Reintentar) y vacío (distingue "sin perros" de "sin coincidencias").
  * El texto del buscador es estado visual local y filtra por nombre la lista que ya llegó.
- *
- * Dueño: P5 (Páginas).
  * Usa (obligatorio): QMainTabTemplate, QSearchBar, QPetCard, QCatalogFilterSheet, QStateContent.
  * Reemplaza a: CatalogoFiltradoScreen (CatalogoFiltrosRoute).
  */

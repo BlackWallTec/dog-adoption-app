@@ -1,4 +1,4 @@
-package com.app.android.presentation.view.atomicDesign.page
+package com.app.android.presentation.view.viewsDonativos
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier

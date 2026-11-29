@@ -62,35 +62,6 @@ import com.app.android.presentation.viewmodel.viewModelSolicitudes.MascotaResume
 import com.app.android.presentation.viewmodel.viewModelSolicitudes.SeccionResumen
 import com.app.android.presentation.viewmodel.viewModelSolicitudes.SeccionSolicitud
 
-// ---------- Route & Screen ----------
-// Conecta ConfirmarSolicitudViewModel con la pagina nueva del design system
-@Composable
-fun ConfirmarRoute(
-    onBack: () -> Unit,
-    onEditarSeccion: (SeccionSolicitud) -> Unit,
-    onEnviarExitoso: (String) -> Unit = {},
-    onUnauthorized: () -> Unit = {},
-    viewModel: ConfirmarSolicitudViewModel = hiltViewModel(),
-) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
-
-    // La casilla de terminos ya vive en la pagina.
-    // El error se queda visible; enviarSolicitud lo limpia al reintentar.
-    QConfirmarSolicitudPage(
-        state = uiState,
-        onBack = onBack,
-        onEditSection = onEditarSeccion,
-        onSubmit = {
-            viewModel.enviarSolicitud(
-                onSuccess = onEnviarExitoso,
-                onUnauthorized = onUnauthorized,
-            )
-        },
-        errorMessage = errorMessage,
-    )
-}
-
 // PAGE: paso 6 de 6 (Confirmar). Sin estado propio: todo entra por parametros.
 @Composable
 fun ConfirmarSolicitudScreen(

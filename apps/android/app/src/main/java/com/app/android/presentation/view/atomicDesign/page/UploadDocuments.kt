@@ -43,42 +43,6 @@ import com.app.android.presentation.viewmodel.viewModelSolicitudes.DocumentSlot
 import com.app.android.presentation.viewmodel.viewModelSolicitudes.UploadDocumentsUiState
 import com.app.android.presentation.viewmodel.viewModelSolicitudes.UploadDocumentsViewModel
 
-// Conecta UploadDocumentsViewModel con la pagina nueva del design system
-@Composable
-fun UploadDocumentsRoute(
-    onBackClick: () -> Unit = {},
-    onNotificacionesClick: () -> Unit = {},
-    onContinuarClick: () -> Unit = {},
-    onNavSelect: (Int) -> Unit = {},
-    viewModel: UploadDocumentsViewModel = hiltViewModel(),
-) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-
-    var pendingType by rememberSaveable { mutableStateOf<DocumentType?>(null) }
-    val filePicker =
-        rememberLauncherForActivityResult(
-            ActivityResultContracts.OpenDocument(),
-        ) { uri ->
-            val type = pendingType
-            if (uri != null && type != null) {
-                viewModel.onFileSelected(type, context.readPickedFile(uri))
-            }
-            pendingType = null
-        }
-
-    // La pagina muestra el error dentro del formulario; se limpia al elegir otro archivo
-    QDocumentosPage(
-        state = uiState,
-        onPickFile = { type ->
-            viewModel.onErrorShown()
-            pendingType = type
-            filePicker.launch(arrayOf("application/pdf", "image/jpeg", "image/png"))
-        },
-        onBack = onBackClick,
-        onContinue = { viewModel.onContinuarClicked(onSuccess = onContinuarClick) },
-    )
-}
 
 // Main function that calls the atoms and molecules
 // Parameters that we are going to recieve
