@@ -9,10 +9,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.app.android.R
 import com.app.android.presentation.designsystem.atoms.QCard
 import com.app.android.presentation.designsystem.atoms.QPhoto
 import com.app.android.presentation.designsystem.atoms.QText
@@ -55,6 +57,7 @@ fun QPetCard(
                 contentDescription = null,
                 modifier = Modifier.bleed(horizontal = QSpacing.l, top = QSpacing.l, height = PHOTO_HEIGHT),
                 cornerRadius = PHOTO_CORNER,
+                placeholder = painterResource(R.drawable.logo),
             )
             QText(
                 text = name,

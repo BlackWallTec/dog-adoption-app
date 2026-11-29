@@ -30,6 +30,7 @@ fun CatalogoFiltrosRoute(
         onApplyFilters = viewModel::onApplyFilters,
         onClearFilters = viewModel::onClearFilters,
         onRetry = viewModel::onRetry,
+        hasMore = (state as? CatalogUiState.Success)?.hasMore ?: false,
         onLoadNextPage = viewModel::onLoadNextPage,
         onDogClick = onDogClick,
         onTabSelected = { onNavSelect(it.ordinal) },

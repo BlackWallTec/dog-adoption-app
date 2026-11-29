@@ -13,10 +13,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.app.android.presentation.designsystem.theme.QRadius
 import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTheme
@@ -37,6 +41,8 @@ fun QPhoto(
     contentDescription: String?,
     modifier: Modifier = Modifier,
     cornerRadius: Dp = QRadius.medium,
+    // Se muestra mientras carga, si falla o si no hay URL. Null = solo el fondo surfaceMuted.
+    placeholder: Painter? = null,
 ) {
     val photoModifier =
         modifier
@@ -50,10 +56,21 @@ fun QPhoto(
             contentScale = ContentScale.Crop,
         )
     } else {
+        // Caché en memoria y disco (el ImageLoader con sus tamaños está en MainApplication).
         AsyncImage(
-            model = model,
+            model =
+                ImageRequest
+                    .Builder(LocalContext.current)
+                    .data(model)
+                    .crossfade(true)
+                    .memoryCachePolicy(CachePolicy.ENABLED)
+                    .diskCachePolicy(CachePolicy.ENABLED)
+                    .build(),
             contentDescription = contentDescription,
             modifier = photoModifier,
+            placeholder = placeholder,
+            error = placeholder,
+            fallback = placeholder,
             contentScale = ContentScale.Crop,
             onError = { state ->
                 Log.e("QPhoto", "url=$model", state.result.throwable)

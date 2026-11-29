@@ -1,18 +1,29 @@
 package com.app.android.presentation.designsystem.pages
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import com.app.android.presentation.designsystem.atoms.QLoadingIndicator
 import com.app.android.presentation.designsystem.atoms.QText
 import com.app.android.presentation.designsystem.organisms.QCatalogFilterSheet
 import com.app.android.presentation.designsystem.organisms.QPetCard
@@ -22,10 +33,12 @@ import com.app.android.presentation.designsystem.templates.QMainTabTemplate
 import com.app.android.presentation.designsystem.templates.QStateContent
 import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTextStyle
+import com.app.android.presentation.designsystem.theme.QTheme
 import com.app.android.presentation.designsystem.theme.QarinoTheme
 import com.app.android.presentation.viewmodel.viewModelCatalogo.DogCardUi
 import com.app.android.presentation.viewmodel.viewModelCatalogo.FilterOptions
 import com.app.android.presentation.viewmodel.viewModelCatalogo.FilterSelection
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
  * Catálogo de perritos (pestaña Catálogo): buscador con botón de filtros arriba y grid de 2 columnas con
@@ -49,9 +62,12 @@ fun QCatalogoPage(
     modifier: Modifier = Modifier,
     onNotificationsClick: () -> Unit = {},
     notificationCount: Int = 0,
+    hasMore: Boolean = false,
+    onLoadNextPage: () -> Unit = {},
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var showFilters by remember { mutableStateOf(false) }
+    val gridState = rememberLazyGridState()
 
     val trimmedQuery = query.trim()
     val visibleDogs =
@@ -61,6 +77,17 @@ fun QCatalogoPage(
             dogs.filter { it.nombre.contains(trimmedQuery, ignoreCase = true) }
         }
     val hasFilters = !appliedFilters.isEmpty
+    val currentOnLoadNextPage by rememberUpdatedState(onLoadNextPage)
+
+    // Paginación: al ver uno de los últimos 2 perros se pide la siguiente página.
+    LaunchedEffect(gridState, visibleDogs.size, hasMore) {
+        if (!hasMore) return@LaunchedEffect
+        snapshotFlow { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
+            .distinctUntilChanged()
+            .collect { lastVisible ->
+                if (lastVisible != null && lastVisible >= visibleDogs.size - 2) currentOnLoadNextPage()
+            }
+    }
 
     QMainTabTemplate(
         title = "Catálogo",
@@ -96,6 +123,7 @@ fun QCatalogoPage(
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 modifier = Modifier.fillMaxSize(),
+                state = gridState,
                 horizontalArrangement = Arrangement.spacedBy(QSpacing.m),
                 verticalArrangement = Arrangement.spacedBy(QSpacing.m),
             ) {
@@ -107,6 +135,24 @@ fun QCatalogoPage(
                         sex = dog.sexo,
                         onClick = { onDogClick(dog.id) },
                     )
+                }
+                // Al final de la lista: indicador mientras haya más páginas, o aviso de fin.
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = QSpacing.l),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (hasMore) {
+                            QLoadingIndicator(contentDescription = "Cargando más perritos")
+                        } else {
+                            QText(
+                                text = "Llegaste al final del catálogo. ¡Anímate a adoptar!",
+                                style = QTextStyle.Caption,
+                                color = QTheme.colors.textSecondary,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
                 }
             }
         }
