@@ -24,11 +24,9 @@ import androidx.navigation.navDeepLink
 import com.app.android.domain.entities.entitiesPerfiles.Sesion
 import com.app.android.presentation.view.viewsSolicitudes.ConfirmarRoute
 import com.app.android.presentation.view.viewsDonativos.DonativoEnviadoScreen
-import com.app.android.presentation.view.atomicDesign.page.TuHogarScreen
 import com.app.android.presentation.view.viewsSolicitudes.UploadDocumentsRoute
 import com.app.android.presentation.view.viewsCatalogo.CatalogoFiltrosRoute
 import com.app.android.presentation.view.viewsCatalogo.DogDetailScreenView
-import com.app.android.presentation.view.viewsCatalogo.PerroScreen
 import com.app.android.presentation.view.viewsConfiguracion.ConfiguracionScreen
 import com.app.android.presentation.view.viewsDonativos.DatosFiscalesRoute
 import com.app.android.presentation.view.viewsDonativos.DonarDineroRoute
