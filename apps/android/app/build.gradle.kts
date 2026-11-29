@@ -29,7 +29,7 @@ fun getProperty(key: String): String =
 
 // Dominio de los enlaces https que abren la app (sale de WEB_URL)
 val appLinkHost: String =
-    getProperty("WEB_URL")
+    getProperty("BASE_URL")
         .let { runCatching { URI(it.trim()).host }.getOrNull() }
         .orEmpty()
         .ifBlank { "invalid.example" }
@@ -51,10 +51,7 @@ android {
 
         manifestPlaceholders["appLinkHost"] = appLinkHost
 
-        buildConfigField("String", "SUPABASE_URL", "\"${getProperty("SUPABASE_URL")}\"")
-        buildConfigField("String", "SUPABASE_ANON_KEY", "\"${getProperty("SUPABASE_ANON_KEY")}\"")
         buildConfigField("String", "BASE_URL", "\"${getProperty("BASE_URL")}\"")
-        buildConfigField("String", "WEB_URL", "\"${getProperty("WEB_URL")}\"")
     }
 
     buildTypes {

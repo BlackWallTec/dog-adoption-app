@@ -33,7 +33,7 @@ class CompartirViewModel @Inject constructor(): ViewModel(){
             edad=perro.edad,
             sexo=perro.sexo,
             descripcion=perro.descripcion,
-            enlace = BuildConfig.WEB_URL.trimEnd('/') + "/perro?id=" + perro.id
+            enlace = BuildConfig.BASE_URL.trimEnd('/') + "/perro?id=" + perro.id
         )
         _shareState.value= ShareUIState.ShareMenu(content)
     }

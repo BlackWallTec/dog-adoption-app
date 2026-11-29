@@ -43,7 +43,7 @@
 
             <data
                 android:scheme="https"
-                android:host="dog-adoption-app-mauve.vercel.app"
+                android:host="${appLinkHost}"
                 android:pathPrefix="/perro/" />
             </intent-filter>
         </activity>

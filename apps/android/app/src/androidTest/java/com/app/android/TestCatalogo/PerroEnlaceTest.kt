@@ -1,18 +1,19 @@
 package com.app.android.catalogo
 
+import com.app.android.BuildConfig
 import com.app.android.presentation.navigation.PerrosEnlace
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class EnlacesPerroTest {
-    private val base = "https://dog-adoption-app-mauve.vercel.app/"
+    private val base = BuildConfig.BASE_URL.trimEnd('/') + "/"
     private val id = "1392a1c8-5b2e-4c7a-9d3f-0a1b2c3d4e5f"
 
     @Test
     fun armaElEnlaceExacto() {
         assertEquals(
-            "https://dog-adoption-app-mauve.vercel.app/perro?id=$id",
+            BuildConfig.BASE_URL.trimEnd('/') + "/perro?id=$id",
             PerrosEnlace.https(base, id),
         )
     }
