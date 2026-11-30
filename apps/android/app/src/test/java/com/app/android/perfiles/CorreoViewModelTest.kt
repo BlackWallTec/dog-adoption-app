@@ -30,7 +30,7 @@ import org.junit.Test
 
 // HU63: pantalla de código de correo (confirmar cuenta y recuperar contraseña).
 @OptIn(ExperimentalCoroutinesApi::class)
-class HU63CorreoViewModelTest {
+class CorreoViewModelTest {
     private class RepositorioCorreo : PerfilesRepositoryInt {
         val llamadas = mutableListOf<String>()
         var fallo: Throwable? = null
