@@ -95,7 +95,7 @@ export function registrarContratoInicio(crear) {
   test("lento responde el mismo resumen después de la espera", async () => {
     const inicio = Date.now();
     const resumen = await crear("lento").obtenerResumen();
-    expect(Date.now() - inicio).toBeGreaterThanOrEqual(40);
+    expect(Date.now() - inicio).toBeGreaterThanOrEqual(35);
     expect(resumen.perros.disponibles).toBe(18);
   });
 

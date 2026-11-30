@@ -78,6 +78,16 @@ export default class Usuario {
     return data === true;
   }
 
+  // La base decide si quien llama puede borrar esa cuenta y devuelve el resultado como texto.
+  static async eliminarCuenta(actor, objetivo) {
+    const { data, error } = await supabaseAdmin.rpc("eliminar_cuenta", {
+      p_actor: actor,
+      p_objetivo: objetivo,
+    });
+    if (error) instanciarError("Error al eliminar la cuenta", error.code);
+    return data;
+  }
+
   // La recuperación sólo sustituye el hash del usuario validado por el código de correo.
   static async updatePassword(id, contrasena) {
     const { error } = await supabaseAdmin
