@@ -6,6 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.app.android.domain.entities.entitiesDonativos.ConstanciaArchivo
@@ -13,7 +17,9 @@ import com.app.android.presentation.designsystem.pages.QDatosFiscalesPage
 import com.app.android.presentation.viewmodel.viewModelDonativos.DatosFiscalesUiState
 import com.app.android.presentation.viewmodel.viewModelDonativos.DatosFiscalesViewModel
 import com.app.android.presentation.viewmodel.viewModelDonativos.GuardarDatosFiscalesUiState
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private const val TIEMPO_AVISO_MS = 4000L
 
@@ -33,27 +39,27 @@ fun DatosFiscalesRoute(
         viewModel.onLoadDatosFiscales()
     }
 
-    // Abre los archivos del celular y el ViewModel se queda con la constancia
+    val scope = rememberCoroutineScope()
+
+    // Si escoge otro archivo antes de que acabe el anterior, el anterior se cancela
+    var lectura by remember { mutableStateOf<Job?>(null) }
+
+    // Abre los archivos del celular y el ViewModel se queda con la constancia.
+    // Leer y comprimir va fuera del hilo principal para que la pantalla no se trabe.
     val selectorArchivo =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult // se salió sin escoger
-            val tipo = context.contentResolver.getType(uri)
-            val (nombre, tamano) = leerArchivo(context, uri, "constancia")
-            when {
-                tipo == null || tipo !in TIPOS_PERMITIDOS -> viewModel.onConstanciaInvalida("Solo se aceptan archivos PDF, JPG o PNG.")
-                tamano > MAX_BYTES -> viewModel.onConstanciaInvalida("El archivo pesa más de 10 MB.")
-                else -> {
-                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                    if (bytes == null) {
-                        viewModel.onConstanciaInvalida("No se pudo leer el archivo.")
-                    } else {
-                        viewModel.onConstanciaSeleccionada(
-                            ConstanciaArchivo(nombre = nombre, tipo = tipo, bytes = bytes),
-                            "%.1f MB · Lista para guardar".format(tamano / 1_048_576.0),
-                        )
-                    }
+            lectura?.cancel()
+            lectura =
+                scope.launch {
+                    prepararArchivo(context, uri, "constancia")
+                        .onSuccess {
+                            viewModel.onConstanciaSeleccionada(
+                                ConstanciaArchivo(nombre = it.nombre, tipo = it.tipo, bytes = it.bytes),
+                                "%.1f MB · Lista para guardar".format(it.bytes.size / 1_048_576.0),
+                            )
+                        }.onFailure { viewModel.onConstanciaInvalida(it.message ?: "No se pudo leer el archivo.") }
                 }
-            }
         }
 
     // Antes era snackbar: ahora el aviso sale en la page unos segundos y se quita

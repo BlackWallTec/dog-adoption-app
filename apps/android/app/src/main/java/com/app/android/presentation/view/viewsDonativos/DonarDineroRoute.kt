@@ -20,6 +20,7 @@ import com.app.android.domain.entities.entitiesDonativos.ComprobanteArchivo
 import com.app.android.presentation.designsystem.pages.QDonarDineroPage
 import com.app.android.presentation.viewmodel.viewModelDonativos.DonarDineroUiState
 import com.app.android.presentation.viewmodel.viewModelDonativos.DonarDineroViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 // Datos que dio el refugio (30-nov). Si cambian se editan aquí; lo ideal es que el admin los capture (HU42)
@@ -49,26 +50,22 @@ fun DonarDineroRoute(
     var comprobante by remember { mutableStateOf<ComprobanteArchivo?>(null) }
     var errorComprobante by remember { mutableStateOf<String?>(null) }
 
-    // Abre los archivos del celular (no necesita permisos)
+    // Si escoge otro archivo antes de que acabe el anterior, el anterior se cancela
+    var lectura by remember { mutableStateOf<Job?>(null) }
+
+    // Abre los archivos del celular (no necesita permisos).
+    // Leer y comprimir va fuera del hilo principal para que la pantalla no se trabe.
     val selectorArchivo =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult // se salió sin escoger
-            val tipo = context.contentResolver.getType(uri)
-            val (nombre, tamano) = leerArchivo(context, uri, "comprobante")
             comprobante = null
-            errorComprobante =
-                when {
-                    tipo == null || tipo !in TIPOS_PERMITIDOS -> "Solo se aceptan archivos JPG, PNG o PDF."
-                    tamano > MAX_BYTES -> "El archivo pesa más de 10 MB."
-                    else -> {
-                        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                        if (bytes == null) {
-                            "No se pudo leer el archivo."
-                        } else {
-                            comprobante = ComprobanteArchivo(nombre = nombre, tipo = tipo, bytes = bytes)
-                            null
-                        }
-                    }
+            errorComprobante = null
+            lectura?.cancel()
+            lectura =
+                scope.launch {
+                    prepararArchivo(context, uri, "comprobante")
+                        .onSuccess { comprobante = ComprobanteArchivo(nombre = it.nombre, tipo = it.tipo, bytes = it.bytes) }
+                        .onFailure { errorComprobante = it.message ?: "No se pudo leer el archivo." }
                 }
         }
 
