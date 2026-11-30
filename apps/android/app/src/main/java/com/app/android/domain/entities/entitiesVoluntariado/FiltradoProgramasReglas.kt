@@ -7,6 +7,9 @@ import java.time.ZoneId
 
 private val ZonaRefugio = ZoneId.of("America/Mexico_City")
 
+fun Programa.visibleEnCatalogo(ahora: Instant): Boolean =
+    estado == EstadoPrograma.DISPONIBLE && fechaFin.isAfter(ahora)
+
 // Valida y filtra la lista de programas
 fun filtrarSegunReglas(
     programas: List<Programa>,
@@ -22,9 +25,7 @@ fun filtrarSegunReglas(
 
     val resultados = programas
         .filter { programa ->
-            programa.estado == EstadoPrograma.DISPONIBLE &&
-                    programa.fechaInicio.isAfter(ahora)
-        }
+            programa.visibleEnCatalogo(ahora) }
         .filter { programa ->
             programa.coincideConFechas(filtros)
         }

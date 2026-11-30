@@ -11,12 +11,12 @@ import com.app.android.domain.entities.entitiesVoluntariado.ResultadoFiltrado
 import com.app.android.domain.entities.entitiesVoluntariado.VoluntariadoError
 import com.app.android.domain.entities.entitiesVoluntariado.conInscripcionConfirmada
 import com.app.android.domain.entities.entitiesVoluntariado.conInscripcionCancelada
+import com.app.android.domain.entities.entitiesVoluntariado.visibleEnCatalogo
 import com.app.android.domain.useCases.useCasesVoluntariado.CancelarInscripcionUseCase
 import com.app.android.domain.useCases.useCasesVoluntariado.FiltrarProgramasUseCase
 import com.app.android.domain.useCases.useCasesVoluntariado.InscribirseProgramaUseCase
 import com.app.android.domain.useCases.useCasesVoluntariado.ObtenerProgramasVigentesUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -179,12 +179,14 @@ class ProgramasViewModel @Inject constructor(
     // Entities -> data de presentación. Todas las tarjetas se evalúan con la misma hora.
     private fun publicarProgramas() {
         val ahora = Instant.now(clock)
+        // Mismo criterio que el filtro: sin programas cancelados ni terminados (los que ya comenzaron sí se ven)
+        val visibles = programas.filter { it.visibleEnCatalogo(ahora) }
         _uiState.value =
-            if (programas.isEmpty()) {
+            if (visibles.isEmpty()) {
                 ProgramasUiState.Empty
             } else {
                 ProgramasUiState.Success(
-                    programas.map { programa ->
+                    visibles.map { programa ->
                         val ui = programa.toUi(ahora)
                         if (programa.id == idProcesando) {
                             ui.copy(textoBoton = textoProcesando, botonHabilitado = false)
