@@ -49,7 +49,7 @@ async function enviarCorreoDeSolicitud(idSolicitud, contexto, pdf, xml, uuid, re
 
   try {
     await enviarCfdiPorCorreo({
-      destinatario: contexto.datosFiscales.correo_facturacion,
+      destinatario: contexto.datosFiscales.correo,
       nombre: nombreDonante(contexto.donativo),
       uuid,
       pdf,

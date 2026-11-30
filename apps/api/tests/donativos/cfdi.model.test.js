@@ -82,7 +82,7 @@ describe("CfdiModel.descargarParaCliente", () => {
     });
     getDatosFiscalesMock.mockResolvedValue({
       rfc: "XAXX010101000",
-      correo_facturacion: "ana@example.test",
+      correo: "ana-cuenta@example.test",
     });
   });
 

@@ -29,7 +29,7 @@ function obtenerMotivosRevision(donativo, idUsuario, datosFiscales) {
     !tieneContenido(datosFiscales?.razon_social) ||
     !tieneContenido(datosFiscales?.regimen_fiscal) ||
     !tieneContenido(datosFiscales?.codigo_postal) ||
-    !tieneContenido(datosFiscales?.correo_facturacion)
+    !tieneContenido(datosFiscales?.correo)
   ) {
     motivos.push("Faltan datos fiscales obligatorios.");
   }
@@ -81,7 +81,7 @@ class SolicitudCfdiModel {
       const { data: perfiles, error: errorPerfiles } = await supabaseAdmin
         .from("datos_confidenciales")
         .select(
-          "id_usuario, rfc, razon_social, regimen_fiscal, codigo_postal, correo_facturacion, constancia_url",
+          "id_usuario, rfc, razon_social, regimen_fiscal, codigo_postal, correo, constancia_url",
         )
         .in("id_usuario", idsUsuario);
 
@@ -191,7 +191,7 @@ class SolicitudCfdiModel {
             razon_social: datosFiscales.razon_social,
             regimen_fiscal: datosFiscales.regimen_fiscal,
             codigo_postal: datosFiscales.codigo_postal,
-            correo_facturacion: datosFiscales.correo_facturacion,
+            correo: datosFiscales.correo,
             constancia_url: constanciaUrl,
           }
         : null,

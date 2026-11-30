@@ -55,7 +55,10 @@ const contexto = {
     monto: 125.5,
     usuario: { nombre: "Ana", apellidos: "Luna" },
   },
-  datosFiscales: { rfc: "XAXX010101000", correo_facturacion: "ana@example.test" },
+  datosFiscales: {
+    rfc: "XAXX010101000",
+    correo: "ana-cuenta@example.test",
+  },
 };
 const archivos = {
   pdf: { buffer: Buffer.from("%PDF-1.7") },
@@ -142,7 +145,7 @@ describe("HU57 - CFDI administrativo", () => {
       ...archivos,
     });
     expect(enviarCorreoMock).toHaveBeenCalledWith({
-      destinatario: "ana@example.test",
+      destinatario: "ana-cuenta@example.test",
       nombre: "Ana Luna",
       uuid: datos.uuid,
       pdf: archivos.pdf.buffer,
@@ -183,7 +186,7 @@ describe("HU57 - CFDI administrativo", () => {
     expect(cfdiModel.guardarArchivos).not.toHaveBeenCalled();
     expect(cfdiModel.iniciarIntentoCorreo).toHaveBeenCalledWith(idSolicitud);
     expect(enviarCorreoMock).toHaveBeenCalledWith({
-      destinatario: "ana@example.test",
+      destinatario: "ana-cuenta@example.test",
       nombre: "Ana Luna",
       uuid: datos.uuid,
       pdf: archivos.pdf.buffer,

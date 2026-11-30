@@ -67,10 +67,10 @@ function validarContextoCarga(contexto) {
       422,
     );
   }
-  if (!datosFiscales?.rfc || !datosFiscales?.correo_facturacion) {
+  if (!datosFiscales?.rfc || !datosFiscales?.correo) {
     throw new ErrorFlujoCfdi(
       "DATOS_FISCALES_INCOMPLETOS",
-      "Falta el RFC o el correo de facturación del donante.",
+      "Falta el RFC o el correo registrado del donante.",
       422,
     );
   }

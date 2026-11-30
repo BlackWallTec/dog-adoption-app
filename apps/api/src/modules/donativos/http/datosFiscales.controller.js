@@ -6,16 +6,9 @@ export const TIPOS_CONSTANCIA = ["application/pdf", "image/jpeg", "image/png"];
 // RFC: 3 letras (empresa) o 4 (persona) + fecha + homoclave
 const RFC_REGEX = /^[A-ZÑ&]{3,4}\d{6}[A-Z\d]{3}$/;
 const CP_REGEX = /^\d{5}$/;
-const CORREO_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Regresa los campos que están mal, vacío si todo bien
-function validarDatosFiscales({
-  rfc,
-  razonSocial,
-  regimenFiscal,
-  codigoPostal,
-  correoFacturacion,
-}) {
+function validarDatosFiscales({ rfc, razonSocial, regimenFiscal, codigoPostal }) {
   const errores = {};
   if (typeof rfc !== "string" || !RFC_REGEX.test(rfc.trim().toUpperCase())) {
     errores.rfc = "RFC inválido";
@@ -28,9 +21,6 @@ function validarDatosFiscales({
   }
   if (typeof codigoPostal !== "string" || !CP_REGEX.test(codigoPostal.trim())) {
     errores.codigo_postal = "El código postal debe tener 5 números";
-  }
-  if (typeof correoFacturacion !== "string" || !CORREO_REGEX.test(correoFacturacion.trim())) {
-    errores.correo_facturacion = "Correo inválido";
   }
   return errores;
 }
@@ -64,7 +54,6 @@ export const putDatosFiscales = async (req, res) => {
       razonSocial: body.razon_social,
       regimenFiscal: body.regimen_fiscal,
       codigoPostal: body.codigo_postal,
-      correoFacturacion: body.correo_facturacion,
     };
 
     const errores = validarDatosFiscales(datos);
@@ -77,7 +66,6 @@ export const putDatosFiscales = async (req, res) => {
       razonSocial: datos.razonSocial.trim(),
       regimenFiscal: datos.regimenFiscal.trim(),
       codigoPostal: datos.codigoPostal.trim(),
-      correoFacturacion: datos.correoFacturacion.trim(),
     });
 
     if (!guardado) {

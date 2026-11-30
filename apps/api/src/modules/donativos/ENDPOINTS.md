@@ -13,12 +13,12 @@ Prefijo: `/api/donativos`
 
 **`GET /cliente/datos-fiscales`** · token + Cliente
 
-- 200 `{ success, data: { id_usuario, rfc, razon_social, regimen_fiscal, codigo_postal, correo, correo_facturacion, constancia_url } }`
+- 200 `{ success, data: { id_usuario, rfc, razon_social, regimen_fiscal, codigo_postal, correo, constancia_url } }`; `correo` es el correo asociado a la cuenta.
 - 404 "No se encontró el usuario." · 500
 
 **`PUT /cliente/datos-fiscales`** · token + Cliente
 
-- Body JSON: `rfc`, `razon_social`, `regimen_fiscal`, `codigo_postal` (5 números), `correo_facturacion`
+- Body JSON: `rfc`, `razon_social`, `regimen_fiscal`, `codigo_postal` (5 números). El correo de la cuenta no se modifica desde este endpoint.
 - 200 "Datos fiscales guardados."
 - 400 "Datos incompletos." con `errores: { campo: mensaje }`
 - 404 "No se encontró el usuario." · 500
@@ -100,6 +100,7 @@ Prefijo: `/api/donativos`
 
 - Igual que `validar-cfdi` más el campo `confirmar_pdf: "true"`
 - 201 `{ almacenado, correo: { estado: "Enviado" | "Error" } }`
+- El destinatario es `datos_confidenciales.correo` (correo de la cuenta).
 
 **`POST /admin/solicitudes-cfdi/:idSolicitud/reintentar-correo`** (HU57)
 
