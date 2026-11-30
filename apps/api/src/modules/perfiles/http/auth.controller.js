@@ -181,7 +181,7 @@ export const deleteCuenta = async (req, res) => {
     return res.status(200).json({ ok: true });
   } catch (error) {
     const respuesta = errorResponse(error);
-    if (respuesta.status >= 500) console.error("No se pudo eliminar la cuenta.", error);
+    if (respuesta.status >= 500) console.error("No se pudo eliminar la cuenta:", error?.message);
     return res.status(respuesta.status).json(respuesta.body);
   }
 };
