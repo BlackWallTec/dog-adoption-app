@@ -14,6 +14,9 @@ import com.app.android.presentation.viewmodel.viewModelSolicitudes.CompromisoVie
 fun CompromisoRoute(
     onBack: () -> Unit, // Regresar a Tu Hogar
     onIrADocumentoss: () -> Unit, // Navegar a Documentos
+    // Lo pasa AppNavigationManager. Los pasos del formulario no llevan nav bar (QFormStepTemplate),
+    // así que por ahora no se usa; se deja para no romper la navegación.
+    @Suppress("UNUSED_PARAMETER") onNavSelect: (Int) -> Unit = {},
     viewModel: CompromisoViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()

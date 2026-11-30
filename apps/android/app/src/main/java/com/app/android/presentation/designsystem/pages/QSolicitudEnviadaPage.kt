@@ -31,6 +31,7 @@ private val PET_PHOTO_SIZE = 64.dp
 /**
  * Éxito al enviar la solicitud de adopción: encabezado, tarjeta de la mascota con el folio y su estado
  * (En revisión) y botones para ver mis solicitudes o volver al catálogo (inicio del flujo).
+ * updated = true cuando se reenvió una solicitud corregida (modo edición).
  *
  * Dueño: P5 (Páginas).
  * Usa (obligatorio): QDetailTemplate, QSuccessHeader, QCard, QStatusChip, QButton.
@@ -47,6 +48,7 @@ fun QSolicitudEnviadaPage(
     modifier: Modifier = Modifier,
     onNotificationsClick: () -> Unit = {},
     notificationCount: Int = 0,
+    updated: Boolean = false,
 ) {
     QDetailTemplate(
         title = "Solicitud de adopción",
@@ -59,8 +61,13 @@ fun QSolicitudEnviadaPage(
         notificationCount = notificationCount,
     ) {
         QSuccessHeader(
-            title = "¡Solicitud enviada!",
-            subtitle = "Te notificaremos cuando haya novedades.",
+            title = if (updated) "¡Solicitud actualizada!" else "¡Solicitud enviada!",
+            subtitle =
+                if (updated) {
+                    "Tu solicitud ya está de nuevo en revisión. ¡Te notificaremos cuando haya novedades!"
+                } else {
+                    "Te notificaremos cuando haya novedades."
+                },
             modifier = Modifier.padding(top = QSpacing.l),
         )
 
@@ -104,6 +111,22 @@ private fun QSolicitudEnviadaPagePreview() {
             onMyRequestsClick = {},
             onCatalogClick = {},
             onTabSelected = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, heightDp = 800, name = "QSolicitudEnviadaPage - actualizada")
+@Composable
+private fun QSolicitudEnviadaPageUpdatedPreview() {
+    QarinoTheme {
+        QSolicitudEnviadaPage(
+            requestId = "QA-9AAC227E",
+            pet = MascotaResumen(nombre = "Firulais", detalle = "2 años · Macho · Mediano", raza = "Mestizo · Querétaro"),
+            onBack = {},
+            onMyRequestsClick = {},
+            onCatalogClick = {},
+            onTabSelected = {},
+            updated = true,
         )
     }
 }

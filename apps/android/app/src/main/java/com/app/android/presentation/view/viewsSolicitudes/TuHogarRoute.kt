@@ -14,6 +14,9 @@ import com.app.android.presentation.viewmodel.viewModelSolicitudes.TuHogarViewMo
 fun TuHogarRoute(
     onBack: () -> Unit, // Regresar a Datos Generales
     onIrACompromiso: () -> Unit, // Navegar a Compromiso
+    // Lo pasa AppNavigationManager. Los pasos del formulario no llevan nav bar (QFormStepTemplate),
+    // así que por ahora no se usa; se deja para no romper la navegación.
+    @Suppress("UNUSED_PARAMETER") onNavSelect: (Int) -> Unit = {},
     viewModel: TuHogarViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()

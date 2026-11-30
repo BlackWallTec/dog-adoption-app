@@ -28,9 +28,11 @@ data class ConfirmarSolicitudUiState(
     val secciones: List<SeccionResumen>,
     val documentos: List<String>,
     val enviando: Boolean = false,
+    val modoEdicion: Boolean = false, // true = se está corrigiendo una solicitud ya enviada
 )
 
 data class SolicitudEnviadaSnapshot(
     val solicitudId: String,
     val mascota: MascotaResumen,
+    val actualizada: Boolean = false, // true = se reenvió una solicitud corregida
 )

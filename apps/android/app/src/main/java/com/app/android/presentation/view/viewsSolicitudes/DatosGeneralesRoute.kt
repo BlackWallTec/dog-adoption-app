@@ -14,6 +14,9 @@ import com.app.android.presentation.viewmodel.viewModelSolicitudes.DatosGenerale
 fun DatosGeneralesRoute(
     onBack: () -> Unit, // regresar a Requisitos
     onIrATuHogar: () -> Unit, // navegar al paso 3
+    // Lo pasa AppNavigationManager. Los pasos del formulario no llevan nav bar (QFormStepTemplate),
+    // así que por ahora no se usa; se deja para no romper la navegación.
+    @Suppress("UNUSED_PARAMETER") onNavSelect: (Int) -> Unit = {},
     viewModel: DatosGeneralesViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()

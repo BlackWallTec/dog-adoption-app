@@ -3,13 +3,13 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import Usuario from "./modelosPerfiles/user.model.js";
 import ROLES from "../../../config/roles.js";
-import { correoMovilHabilitado, servicioCorreoMovil } from "../services/correoMovil.service.js";
 import {
   ERROR_CODES,
   errorBody,
   UNAUTHENTICATED,
   FORBIDDEN,
   errorResponse,
+  BAD_REQUEST,
 } from "@qarino/shared/errores.js";
 
 /*
@@ -66,12 +66,9 @@ export const postLogin = async (req, res) => {
         .json(errorBody(ERROR_CODES.INVALID_CREDENTIALS, "Credenciales inválidas"));
     }
 
-    // Extensión optativa: las cuentas anteriores y los roles web mantienen su acceso.
-    const estadoCorreo =
-      usuario.rol === ROLES.CLIENT && correoMovilHabilitado()
-        ? servicioCorreoMovil().estado(usuario.id_usuario)
-        : null;
-    if (estadoCorreo && (!estadoCorreo.confirmado || usuario.correo_pendiente_desde))
+    // Las cuentas anteriores y los roles web mantienen su acceso: sólo un Cliente
+    // con usuario.correo_pendiente_desde está pendiente de confirmar.
+    if (usuario.rol === ROLES.CLIENT && usuario.correo_pendiente_desde)
       throw new FORBIDDEN(
         "Confirma tu correo antes de iniciar sesión.",
         ERROR_CODES.EMAIL_NOT_CONFIRMED,
@@ -83,7 +80,6 @@ export const postLogin = async (req, res) => {
       {
         uuid: usuario.id_usuario,
         rol: usuario.rol,
-        ...(estadoCorreo ? { correoVersionMovil: estadoCorreo.version } : {}),
       },
       process.env.JWT_SECRET,
       {
@@ -146,6 +142,37 @@ export const getMe = async (req, res) => {
   } catch (error) {
     const respuesta = errorResponse(error);
     if (respuesta.status >= 500) console.error("No se pudo consultar la sesión.");
+    return res.status(respuesta.status).json(respuesta.body);
+  }
+};
+
+const RESPUESTAS_BAJA = {
+  prohibido: [403, ERROR_CODES.FORBIDDEN, "No puedes eliminar esta cuenta"],
+  no_existe: [404, "NOT_FOUND", "La cuenta no existe"],
+  tiene_programas: [409, ERROR_CODES.CONFLICT, "El administrador tiene programas a su cargo"],
+  tiene_cfdi: [409, ERROR_CODES.CONFLICT, "La cuenta tiene solicitudes de CFDI registradas"],
+};
+
+// HU69: el Cliente no manda id_usuario. HU69b: Root manda el id del Administrador.
+export const deleteCuenta = async (req, res) => {
+  try {
+    const { confirmar, id_usuario } = req.body ?? {};
+    if (confirmar !== true) throw new BAD_REQUEST("Confirma la eliminación de la cuenta");
+
+    const { uuid } = req.user;
+    const objetivo = id_usuario ?? uuid;
+    const resultado = await Usuario.eliminarCuenta(uuid, objetivo);
+
+    if (resultado !== "ok") {
+      const [status, code, mensaje] = RESPUESTAS_BAJA[resultado];
+      return res.status(status).json(errorBody(code, mensaje));
+    }
+
+    if (objetivo === uuid) res.clearCookie("token", cookieBase);
+    return res.status(200).json({ ok: true });
+  } catch (error) {
+    const respuesta = errorResponse(error);
+    if (respuesta.status >= 500) console.error("No se pudo eliminar la cuenta.");
     return res.status(respuesta.status).json(respuesta.body);
   }
 };

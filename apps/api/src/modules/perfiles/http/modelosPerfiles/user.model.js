@@ -2,7 +2,7 @@ import { supabase, supabaseAdmin } from "../../../../config/supabaseClient.js";
 import { instanciarError } from "@qarino/shared/errores.js";
 
 // Se parametrizan las consultas, para que se traten como dato y no
-// como instrucción.
+// como instrucción
 
 // Inner join para filtrado de sólo las coincidencias entre tablas
 export default class Usuario {
@@ -15,7 +15,7 @@ export default class Usuario {
       id_usuario,
       contrasena,
       rol,
-      ${process.env.CORREO_MOVIL_MODO === "local" ? "correo_pendiente_desde," : ""}
+      correo_pendiente_desde,
       datos_confidenciales!inner ( id_usuario )
       `,
       )
@@ -76,6 +76,16 @@ export default class Usuario {
     const { data, error } = await supabaseAdmin.rpc("confirmar_correo_cliente", { p_id: id });
     if (error) instanciarError("Error al confirmar el correo", error.code);
     return data === true;
+  }
+
+  // La base decide si quien llama puede borrar esa cuenta y devuelve el resultado como texto.
+  static async eliminarCuenta(actor, objetivo) {
+    const { data, error } = await supabaseAdmin.rpc("eliminar_cuenta", {
+      p_actor: actor,
+      p_objetivo: objetivo,
+    });
+    if (error) instanciarError("Error al eliminar la cuenta", error.code);
+    return data;
   }
 
   // La recuperación sólo sustituye el hash del usuario validado por el código de correo.

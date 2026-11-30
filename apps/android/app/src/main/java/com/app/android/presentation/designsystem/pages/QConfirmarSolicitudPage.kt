@@ -40,6 +40,7 @@ private val PET_PHOTO_SIZE = 64.dp
  * Paso 6 de 6 (Confirmar): resumen de la mascota y de cada sección de la solicitud con "Editar" para volver
  * a ese paso, lista de documentos y la casilla de aceptación. "Enviar solicitud" se habilita al aceptar y
  * muestra carga mientras se envía. La casilla es estado visual local (como en la pantalla anterior).
+ * En modo edición (state.modoEdicion) el botón dice "Reenviar solicitud" y la casilla ya viene marcada.
  *
  * Dueño: P5 (Páginas).
  * Usa (obligatorio): QFormStepTemplate, QSummaryCard, QInfoMessage, QLabeledCheckbox, QButton (del template).
@@ -54,7 +55,8 @@ fun QConfirmarSolicitudPage(
     modifier: Modifier = Modifier,
     errorMessage: String? = null,
 ) {
-    var acceptedTerms by rememberSaveable { mutableStateOf(false) }
+    // En modo edición los términos ya se aceptaron al enviar la primera vez
+    var acceptedTerms by rememberSaveable(state.modoEdicion) { mutableStateOf(state.modoEdicion) }
 
     QFormStepTemplate(
         title = "Solicitud de adopción",
@@ -62,14 +64,19 @@ fun QConfirmarSolicitudPage(
         currentStep = 6,
         totalSteps = TOTAL_STEPS,
         onBack = onBack,
-        primaryActionText = "Enviar solicitud",
+        primaryActionText = if (state.modoEdicion) "Reenviar solicitud" else "Enviar solicitud",
         onPrimaryAction = onSubmit,
         modifier = modifier,
         primaryActionEnabled = acceptedTerms && !state.enviando,
         isLoading = state.enviando,
     ) {
         QText(
-            text = "Revisa tus datos antes de enviar. ¡Estás a un paso de conocer a ${state.mascota.nombre}!",
+            text =
+                if (state.modoEdicion) {
+                    "Revisa tus correcciones antes de reenviar tu solicitud para ${state.mascota.nombre}."
+                } else {
+                    "Revisa tus datos antes de enviar. ¡Estás a un paso de conocer a ${state.mascota.nombre}!"
+                },
         )
 
         PetSummaryCard(pet = state.mascota)
@@ -191,6 +198,19 @@ private fun QConfirmarSolicitudPageSendingPreview() {
             onEditSection = {},
             onSubmit = {},
             errorMessage = "No pudimos enviar tu solicitud. Intenta de nuevo.",
+        )
+    }
+}
+
+@Preview(showBackground = true, heightDp = 1400, name = "QConfirmarSolicitudPage - modo edición")
+@Composable
+private fun QConfirmarSolicitudPageEditPreview() {
+    QarinoTheme {
+        QConfirmarSolicitudPage(
+            state = previewState.copy(modoEdicion = true),
+            onBack = {},
+            onEditSection = {},
+            onSubmit = {},
         )
     }
 }

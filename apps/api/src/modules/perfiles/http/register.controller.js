@@ -5,7 +5,7 @@ import Usuario from "./modelosPerfiles/user.model.js";
 import ROLES from "../../../config/roles.js";
 import CodigoPostal from "./modelosPerfiles/cps.model.js";
 import RegistroPublico from "./modelosPerfiles/registroPublico.model.js";
-import { correoMovilHabilitado, servicioCorreoMovil } from "../services/correoMovil.service.js";
+import { servicioCorreoMovil } from "../services/correoMovil.service.js";
 import {
   ERROR_CODES,
   errorBody,
@@ -14,6 +14,7 @@ import {
   CONFLICT,
   errorResponse,
 } from "@qarino/shared/errores.js";
+
 import {
   validateRegistration,
   validateEmail,
@@ -23,13 +24,12 @@ import {
 /*
 Dos maneras de crear cuenta:
 
-1) Pública, NO pasa por verificarToken. Usa el rol
-   de Postgres signup_service (que sólo tiene permiso de INSERT), en una
-   sola transacción. No usa la service role key.
+1) Pública, para Clientes, NO pasa por verificarToken. Usa el rol
+   de Postgres signup_service (que sólo tiene permiso de INSERT),
+   en una sola transacción. No usa la service role key.
 
-2) Root crea Administradores desde el panel web, ya viene protegida por
-   verificarToken y requireRole(ROOT), así que conserva supabaseAdmin y su
-   rollback manual.
+2) Root crea Administradores desde el panel web, tras haberse
+   autenticado, así que conserva supabaseAdmin y su rollback manual.
 */
 
 const cpInexistente = () =>
@@ -86,8 +86,7 @@ const crearCuenta = (rol, estrategia) => async (req, res) => {
     const correo = validateEmail(b.correo);
     const telefono = limpiarTelefono(b.telefono);
     // El alta administrativa conserva su comportamiento. Sólo Clientes nuevos pueden quedar pendientes.
-    const correoServicio =
-      rol === ROLES.CLIENT && correoMovilHabilitado() ? servicioCorreoMovil() : null;
+    const correoServicio = rol === ROLES.CLIENT ? servicioCorreoMovil() : null;
 
     // Hashea la contraseña
     const hashContrasena = await bcrypt.hash(b.contrasena, 10);

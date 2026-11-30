@@ -34,5 +34,6 @@ fun EnviadaRoute(
         onMyRequestsClick = onVerSolicitudes,
         onCatalogClick = onVerCatalogo,
         onTabSelected = { onNavSelect(it.ordinal) },
+        updated = confirmacion?.actualizada ?: false,
     )
 }
