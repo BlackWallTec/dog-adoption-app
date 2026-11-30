@@ -40,18 +40,17 @@ function nombreDonante(donativo) {
 }
 
 function normalizarErrorCorreo(error) {
-  console.error("No se pudo enviar el CFDI por correo:", error);
+  console.error("No se pudo enviar la CSF por correo:", error);
   return "No se pudo enviar el correo. Los archivos siguen disponibles en la app.";
 }
 
-async function enviarCorreoDeSolicitud(idSolicitud, contexto, pdf, xml, uuid, res, status) {
+async function enviarCorreoDeSolicitud(idSolicitud, contexto, pdf, xml, res, status) {
   await CfdiModel.iniciarIntentoCorreo(idSolicitud);
 
   try {
     await enviarCfdiPorCorreo({
       destinatario: contexto.datosFiscales.correo,
       nombre: nombreDonante(contexto.donativo),
-      uuid,
       pdf,
       xml,
     });
@@ -76,22 +75,11 @@ export async function validarCargaCfdi(req, res) {
   if (!validarIdSolicitud(res, req.params.idSolicitud)) return;
 
   try {
-    const contexto = await CfdiModel.obtenerContextoParaCarga(req.params.idSolicitud);
     const archivos = obtenerArchivos(req);
-    const datos = validarArchivosPdfXml({ ...archivos, ...contexto });
-    await CfdiModel.verificarUuidDisponible(datos.uuid, req.params.idSolicitud);
+    await CfdiModel.obtenerContextoParaCarga(req.params.idSolicitud);
+    validarArchivosPdfXml(archivos);
 
-    return res.status(200).json({
-      valido: true,
-      uuid: datos.uuid,
-      rfc_receptor: datos.rfcReceptor,
-      monto: datos.total,
-      donativo: {
-        id_donativo: contexto.donativo.id_donativo,
-        monto: Number(contexto.donativo.monto),
-        rfc: contexto.datosFiscales.rfc,
-      },
-    });
+    return res.status(200).json({ valido: true });
   } catch (error) {
     return responderError(res, error, "Error al validar los archivos CFDI:");
   }
@@ -100,23 +88,15 @@ export async function validarCargaCfdi(req, res) {
 export async function confirmarCargaCfdi(req, res) {
   evitarCache(res);
   if (!validarIdSolicitud(res, req.params.idSolicitud)) return;
-  if (req.body?.confirmar_pdf !== "true") {
-    return res.status(400).json({
-      error: "Confirma que revisaste el PDF y que corresponde al CFDI del XML.",
-      codigo: "CONFIRMACION_PDF_REQUERIDA",
-    });
-  }
 
   try {
-    const contexto = await CfdiModel.obtenerContextoParaCarga(req.params.idSolicitud);
+    await CfdiModel.obtenerContextoParaCarga(req.params.idSolicitud);
     const archivos = obtenerArchivos(req);
-    const datos = validarArchivosPdfXml({ ...archivos, ...contexto });
-    await CfdiModel.verificarUuidDisponible(datos.uuid, req.params.idSolicitud);
+    validarArchivosPdfXml(archivos);
 
     const guardado = await CfdiModel.guardarArchivos({
       idSolicitud: req.params.idSolicitud,
       idAdministrador: req.user.uuid,
-      datos,
       ...archivos,
     });
 
@@ -125,7 +105,6 @@ export async function confirmarCargaCfdi(req, res) {
       guardado,
       archivos.pdf.buffer,
       archivos.xml.buffer,
-      datos.uuid,
       res,
       201,
     );
@@ -146,7 +125,6 @@ export async function reintentarCorreoCfdi(req, res) {
       archivos,
       archivos.pdf,
       archivos.xml,
-      archivos.solicitud.cfdi_uuid,
       res,
       200,
     );

@@ -67,32 +67,15 @@ function validarContextoCarga(contexto) {
       422,
     );
   }
-  if (!datosFiscales?.rfc || !datosFiscales?.correo) {
+  if (!datosFiscales?.correo) {
     throw new ErrorFlujoCfdi(
       "DATOS_FISCALES_INCOMPLETOS",
-      "Falta el RFC o el correo registrado del donante.",
+      "Falta el correo registrado del donante.",
       422,
     );
   }
 
   return contexto;
-}
-
-async function verificarUuidDisponible(uuid, idSolicitud) {
-  const { data, error } = await supabaseAdmin
-    .from("solicitud_cfdi")
-    .select("id_solicitud_cfdi")
-    .eq("cfdi_uuid", uuid)
-    .maybeSingle();
-
-  if (error) throw new Error(`Error al verificar el UUID del CFDI: ${error.message}`);
-  if (data && data.id_solicitud_cfdi !== idSolicitud) {
-    throw new ErrorFlujoCfdi(
-      "UUID_CFDI_DUPLICADO",
-      "Ese UUID de CFDI ya está asociado a otra solicitud.",
-      409,
-    );
-  }
 }
 
 async function eliminarSubidas(rutas) {
@@ -112,18 +95,12 @@ class CfdiModel {
     return validarContextoCarga(await obtenerContexto(idSolicitud));
   }
 
-  static async verificarUuidDisponible(uuid, idSolicitud) {
-    return verificarUuidDisponible(uuid, idSolicitud);
-  }
-
-  static async guardarArchivos({ idSolicitud, idAdministrador, datos, pdf, xml }) {
+  static async guardarArchivos({ idSolicitud, idAdministrador, pdf, xml }) {
     const contexto = validarContextoCarga(await obtenerContexto(idSolicitud));
-    await verificarUuidDisponible(datos.uuid, idSolicitud);
 
-    const carpeta = `${idSolicitud}/${datos.uuid}`;
     const rutas = {
-      pdf: `${carpeta}.pdf`,
-      xml: `${carpeta}.xml`,
+      pdf: `${idSolicitud}/CSF.pdf`,
+      xml: `${idSolicitud}/CSF.xml`,
     };
     const bucket = supabaseAdmin.storage.from(BUCKET_CFDI);
     const subidas = [];
@@ -150,9 +127,6 @@ class CfdiModel {
     const { data, error } = await supabaseAdmin
       .from("solicitud_cfdi")
       .update({
-        cfdi_uuid: datos.uuid,
-        rfc_receptor: datos.rfcReceptor,
-        monto_cfdi: datos.total,
         pdf_storage_path: rutas.pdf,
         xml_storage_path: rutas.xml,
         fecha_carga_cfdi: new Date().toISOString(),
@@ -170,13 +144,6 @@ class CfdiModel {
 
     if (error || !data) {
       await eliminarSubidas(subidas);
-      if (error?.code === "23505") {
-        throw new ErrorFlujoCfdi(
-          "UUID_CFDI_DUPLICADO",
-          "Ese UUID de CFDI ya está asociado a otra solicitud.",
-          409,
-        );
-      }
       if (error) throw new Error(`No se pudo asociar el CFDI a la solicitud: ${error.message}`);
       throw new ErrorFlujoCfdi("SOLICITUD_ACTUALIZADA", "La solicitud cambió durante la carga.");
     }
@@ -185,7 +152,6 @@ class CfdiModel {
       solicitud: contexto.solicitud,
       donativo: contexto.donativo,
       datosFiscales: contexto.datosFiscales,
-      datos,
     };
   }
 
@@ -194,8 +160,8 @@ class CfdiModel {
     if (!solicitud) {
       throw new ErrorFlujoCfdi("SOLICITUD_NO_ENCONTRADA", "No se encontró la solicitud CFDI.", 404);
     }
-    if (!solicitud.pdf_storage_path || !solicitud.xml_storage_path || !solicitud.cfdi_uuid) {
-      throw new ErrorFlujoCfdi("CFDI_NO_CARGADO", "Primero debes cargar el PDF y XML del CFDI.");
+    if (!solicitud.pdf_storage_path || !solicitud.xml_storage_path) {
+      throw new ErrorFlujoCfdi("CFDI_NO_CARGADO", "Primero debes cargar el PDF y XML de la CSF.");
     }
     if (solicitud.correo_estado === "Enviado") {
       throw new ErrorFlujoCfdi("CORREO_YA_ENVIADO", "El CFDI ya fue enviado por correo.");
@@ -211,7 +177,7 @@ class CfdiModel {
       .eq("id_solicitud_cfdi", idSolicitud)
       .neq("correo_estado", "Enviando")
       .neq("correo_estado", "Enviado")
-      .select("id_solicitud_cfdi, cfdi_uuid, correo_intentos")
+      .select("id_solicitud_cfdi, correo_intentos")
       .maybeSingle();
 
     if (error) throw new Error(`No se pudo iniciar el envío de correo: ${error.message}`);

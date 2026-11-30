@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 const { cfdiModel, validarArchivosMock, enviarCorreoMock } = vi.hoisted(() => ({
   cfdiModel: {
     obtenerContextoParaCarga: vi.fn(),
-    verificarUuidDisponible: vi.fn(),
     guardarArchivos: vi.fn(),
     iniciarIntentoCorreo: vi.fn(),
     completarIntentoCorreo: vi.fn(),
@@ -43,11 +42,6 @@ import {
 } from "../../src/modules/donativos/http/adminCfdi.controller.js";
 
 const idSolicitud = "b2e87183-0b85-4840-a5e7-5eae19dce391";
-const datos = {
-  uuid: "E9BF9F1A-1445-4DE3-A372-47FA82FCBD0C",
-  rfcReceptor: "XAXX010101000",
-  total: 125.5,
-};
 const contexto = {
   solicitud: { id_solicitud_cfdi: idSolicitud },
   donativo: {
@@ -89,65 +83,42 @@ describe("HU57 - CFDI administrativo", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     cfdiModel.obtenerContextoParaCarga.mockResolvedValue(contexto);
-    cfdiModel.verificarUuidDisponible.mockResolvedValue(undefined);
     cfdiModel.guardarArchivos.mockResolvedValue(contexto);
-    cfdiModel.iniciarIntentoCorreo.mockResolvedValue({ cfdi_uuid: datos.uuid });
+    cfdiModel.iniciarIntentoCorreo.mockResolvedValue({});
     cfdiModel.completarIntentoCorreo.mockResolvedValue(undefined);
     cfdiModel.fallarIntentoCorreo.mockResolvedValue(undefined);
     cfdiModel.obtenerArchivosParaReenvio.mockResolvedValue({
       ...contexto,
-      solicitud: { ...contexto.solicitud, cfdi_uuid: datos.uuid },
       pdf: archivos.pdf.buffer,
       xml: archivos.xml.buffer,
     });
-    validarArchivosMock.mockReturnValue(datos);
     enviarCorreoMock.mockResolvedValue(undefined);
   });
 
-  it("previsualiza validaciones y no guarda archivos antes de la confirmación", async () => {
+  it("solo confirma las extensiones y no guarda archivos en la ruta de revisión", async () => {
     const res = crearRes();
 
     await validarCargaCfdi(crearReq(), res);
 
     expect(res.status).toHaveBeenCalledWith(200);
-    expect(res.json).toHaveBeenCalledWith({
-      valido: true,
-      uuid: datos.uuid,
-      rfc_receptor: datos.rfcReceptor,
-      monto: datos.total,
-      donativo: {
-        id_donativo: contexto.donativo.id_donativo,
-        monto: 125.5,
-        rfc: contexto.datosFiscales.rfc,
-      },
-    });
+    expect(res.json).toHaveBeenCalledWith({ valido: true });
+    expect(validarArchivosMock).toHaveBeenCalledWith(archivos);
     expect(cfdiModel.guardarArchivos).not.toHaveBeenCalled();
   });
 
-  it("requiere confirmación administrativa del PDF antes de guardar", async () => {
+  it("guarda los dos archivos y los envía sin un paso previo de confirmación", async () => {
     const res = crearRes();
 
     await confirmarCargaCfdi(crearReq(), res);
 
-    expect(res.status).toHaveBeenCalledWith(400);
-    expect(cfdiModel.guardarArchivos).not.toHaveBeenCalled();
-  });
-
-  it("guarda los dos archivos y marca atendida la solicitud cuando el correo se envía", async () => {
-    const res = crearRes();
-
-    await confirmarCargaCfdi(crearReq({ confirmar_pdf: "true" }), res);
-
     expect(cfdiModel.guardarArchivos).toHaveBeenCalledWith({
       idSolicitud,
       idAdministrador: "admin-1",
-      datos,
       ...archivos,
     });
     expect(enviarCorreoMock).toHaveBeenCalledWith({
       destinatario: "ana-cuenta@example.test",
       nombre: "Ana Luna",
-      uuid: datos.uuid,
       pdf: archivos.pdf.buffer,
       xml: archivos.xml.buffer,
     });
@@ -163,7 +134,7 @@ describe("HU57 - CFDI administrativo", () => {
     enviarCorreoMock.mockRejectedValue(new Error("Proveedor no disponible"));
     const res = crearRes();
 
-    await confirmarCargaCfdi(crearReq({ confirmar_pdf: "true" }), res);
+    await confirmarCargaCfdi(crearReq(), res);
 
     expect(cfdiModel.guardarArchivos).toHaveBeenCalledOnce();
     expect(cfdiModel.fallarIntentoCorreo).toHaveBeenCalledWith(idSolicitud);
@@ -188,7 +159,6 @@ describe("HU57 - CFDI administrativo", () => {
     expect(enviarCorreoMock).toHaveBeenCalledWith({
       destinatario: "ana-cuenta@example.test",
       nombre: "Ana Luna",
-      uuid: datos.uuid,
       pdf: archivos.pdf.buffer,
       xml: archivos.xml.buffer,
     });

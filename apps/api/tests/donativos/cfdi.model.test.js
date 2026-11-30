@@ -68,7 +68,7 @@ const solicitudSinCfdi = {
   xml_storage_path: null,
 };
 
-describe("CfdiModel.descargarParaCliente", () => {
+describe("CfdiModel", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     solicitudQuery.maybeSingle.mockResolvedValue({ data: solicitud, error: null });
@@ -83,6 +83,25 @@ describe("CfdiModel.descargarParaCliente", () => {
     getDatosFiscalesMock.mockResolvedValue({
       rfc: "XAXX010101000",
       correo: "ana-cuenta@example.test",
+    });
+  });
+
+  it("permite cargar archivos si solo está disponible el correo registrado", async () => {
+    solicitudQuery.maybeSingle.mockResolvedValueOnce({
+      data: solicitudSinCfdi,
+      error: null,
+    });
+    donativoQuery.maybeSingle.mockResolvedValueOnce({
+      data: { id_usuario: "titular-1", estado: "Validado" },
+      error: null,
+    });
+    getDatosFiscalesMock.mockResolvedValueOnce({
+      rfc: null,
+      correo: "ana-cuenta@example.test",
+    });
+
+    await expect(CfdiModel.obtenerContextoParaCarga(idSolicitud)).resolves.toMatchObject({
+      datosFiscales: { rfc: null, correo: "ana-cuenta@example.test" },
     });
   });
 
@@ -122,18 +141,11 @@ describe("CfdiModel.descargarParaCliente", () => {
       CfdiModel.guardarArchivos({
         idSolicitud,
         idAdministrador: "admin-1",
-        datos: {
-          uuid: "E9BF9F1A-1445-4DE3-A372-47FA82FCBD0C",
-          rfcReceptor: "XAXX010101000",
-          total: 125,
-        },
         pdf: { buffer: Buffer.from("%PDF-1.7") },
         xml: { buffer: Buffer.from("<cfdi/>") },
       }),
     ).rejects.toThrow("No se pudo guardar el XML del CFDI: Fallo de almacenamiento");
 
-    expect(removeMock).toHaveBeenCalledWith([
-      `${idSolicitud}/E9BF9F1A-1445-4DE3-A372-47FA82FCBD0C.pdf`,
-    ]);
+    expect(removeMock).toHaveBeenCalledWith([`${idSolicitud}/CSF.pdf`]);
   });
 });

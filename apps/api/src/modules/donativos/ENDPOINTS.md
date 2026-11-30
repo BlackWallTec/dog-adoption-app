@@ -92,15 +92,17 @@ Prefijo: `/api/donativos`
 
 **`POST /admin/solicitudes-cfdi/:idSolicitud/validar-cfdi`** (HU57)
 
-- Multipart: `pdf` (máx. 10 MB) y `xml` (máx. 5 MB)
-- 200 `{ valido, uuid, rfc_receptor, monto, donativo }`
-- 400 archivos faltantes o XML mal formado · 404 solicitud no encontrada · 409 ya cargado o UUID duplicado · 413 archivo muy pesado · 415 formato incorrecto · 422 RFC o monto no coinciden, donativo sin validar
+- Multipart: `pdf` y `xml` (máx. 10 MB cada uno)
+- 200 `{ valido: true }`
+- Solo comprueba que los nombres terminen en `.pdf` y `.xml`; no inspecciona contenido, MIME, RFC, monto, estructura XML ni tamaños dentro de ese límite.
+- 400 archivo faltante · 404 solicitud no encontrada · 409 ya cargado · 413 archivo muy pesado · 415 extensión incorrecta · 422 donativo sin validar
 
 **`POST /admin/solicitudes-cfdi/:idSolicitud/cargar-cfdi`** (HU57)
 
-- Igual que `validar-cfdi` más el campo `confirmar_pdf: "true"`
+- Multipart con `pdf` y `xml`; guarda los archivos y envía una confirmación por Gmail al correo registrado en la cuenta.
+- Solo comprueba que los nombres terminen en `.pdf` y `.xml`; el límite de subida es 10 MB por archivo.
 - 201 `{ almacenado, correo: { estado: "Enviado" | "Error" } }`
-- El destinatario es `datos_confidenciales.correo` (correo de la cuenta).
+- El correo incluye los archivos PDF y XML de la CSF. Si falla el envío, los archivos permanecen guardados para permitir un reintento.
 
 **`POST /admin/solicitudes-cfdi/:idSolicitud/reintentar-correo`** (HU57)
 

@@ -14,7 +14,6 @@ import { enviarCfdiPorCorreo } from "../../src/modules/donativos/http/serviciosD
 const correo = {
   destinatario: "donante@example.test",
   nombre: "Ana",
-  uuid: "e9bf9f1a-1445-4de3-a372-47fa82fcbd0c",
   pdf: Buffer.from("%PDF-1.7"),
   xml: Buffer.from("<cfdi/>"),
 };
@@ -31,7 +30,7 @@ describe("enviarCfdiPorCorreo", () => {
     vi.unstubAllEnvs();
   });
 
-  it("envía el CFDI por Gmail con los dos adjuntos como Buffer", async () => {
+  it("envía la confirmación de CSF por Gmail con los dos adjuntos como Buffer", async () => {
     await expect(enviarCfdiPorCorreo(correo)).resolves.toEqual({
       messageId: "correo-ficticio",
     });
@@ -47,15 +46,15 @@ describe("enviarCfdiPorCorreo", () => {
     expect(sendMail).toHaveBeenCalledWith({
       from: "Qariño Animal <facturacion@example.test>",
       to: ["donante@example.test"],
-      subject: "Tu comprobante fiscal digital",
-      text: "Hola Ana.\n\nAdjuntamos el PDF y XML de tu CFDI (e9bf9f1a-1445-4de3-a372-47fa82fcbd0c).",
+      subject: "Tu Constancia de Situación Fiscal (CSF)",
+      text: "Hola Ana.\n\nTe confirmamos que tu Constancia de Situación Fiscal (CSF) está disponible. Adjuntamos los archivos PDF y XML correspondientes.\n\nSaludos,\nQariño Animal",
       attachments: [
         {
-          filename: "CFDI-e9bf9f1a-1445-4de3-a372-47fa82fcbd0c.pdf",
+          filename: "CSF.pdf",
           content: Buffer.from("%PDF-1.7"),
         },
         {
-          filename: "CFDI-e9bf9f1a-1445-4de3-a372-47fa82fcbd0c.xml",
+          filename: "CSF.xml",
           content: Buffer.from("<cfdi/>"),
         },
       ],
@@ -66,7 +65,7 @@ describe("enviarCfdiPorCorreo", () => {
     vi.stubEnv("SMTP_PASS", "");
 
     await expect(enviarCfdiPorCorreo(correo)).rejects.toThrow(
-      "Falta configurar SMTP_USER y SMTP_PASS para enviar el CFDI por Gmail.",
+      "Falta configurar SMTP_USER y SMTP_PASS para enviar la CSF por Gmail.",
     );
     expect(createTransport).not.toHaveBeenCalled();
   });
