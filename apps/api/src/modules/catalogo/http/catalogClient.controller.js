@@ -37,22 +37,32 @@ export const getFiltros = async (req, res) => {
 };
 
 export const getDogById = async (req, res) => {
-  console.log("ID recibido:", req.params.id); // Agrega este log para verificar el ID recibido
   try {
     const id = req.params.id;
-    // Size & Breed are already included in the dogModel.getDogById function, so we don't need to call them separately.
-    const [dogInfo, behaviorInfo, multimediaInfo] = await Promise.all([
-      // Obtener la información del perro
-      dogModel.getDogById(id),
-      // Obtener la información del caracter
+    const dogInfo = await dogModel.getDogById(id);
+    const dog = Array.isArray(dogInfo) ? dogInfo[0] : dogInfo;
+
+    //Revisa que no este adoptado & que este activo.
+    if (
+      !dog ||
+      dog.activo !== true ||
+      String(dog.estado ?? "")
+        .trim()
+        .toLowerCase() === "adoptado"
+    ) {
+      return res.status(409).json({
+        success: false,
+        code: "DOG_NOT_AVAILABLE",
+        message: "Este perrito ya no se encuentra disponible o fue adoptado.",
+      });
+    }
+
+    const [behaviorInfo, multimediaInfo] = await Promise.all([
       behaviorModel.getDogBehaviourById(id),
-      // Obtener la información de Multimedia
       multimediaModel.getDogMultimediaById(id),
     ]);
 
-    console.log("Información del perro:", dogInfo);
-
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       data: {
         dog: dogInfo,
@@ -62,7 +72,7 @@ export const getDogById = async (req, res) => {
     });
   } catch (error) {
     return res.status(500).json({
-      sucess: false,
+      success: false,
       message: error.message || "Error interno al consultar el perro.",
     });
   }
