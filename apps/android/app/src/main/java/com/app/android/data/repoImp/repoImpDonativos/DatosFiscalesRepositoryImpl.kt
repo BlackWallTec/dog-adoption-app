@@ -32,7 +32,7 @@ class DatosFiscalesRepositoryImpl
             val cuerpo = archivo.bytes.toRequestBody(archivo.tipo.toMediaType())
             val respuesta = api.uploadConstanciaRemote(cuerpo)
             if (respuesta.success != true) {
-                throw Exception(respuesta.message ?: "No se pudo subir la constancia")
+                throw Exception(respuesta.message ?: "No se pudo subir tu CSF")
             }
             return respuesta.data?.get("constancia_url") ?: ""
         }
