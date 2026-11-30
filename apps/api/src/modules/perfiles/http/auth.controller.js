@@ -12,6 +12,8 @@ import {
   BAD_REQUEST,
 } from "@qarino/shared/errores.js";
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /*
 IMPORTANTE
 Considerar que desde el cliente, se declara el x-client. Si esto no se
@@ -179,7 +181,7 @@ export const deleteCuenta = async (req, res) => {
     return res.status(200).json({ ok: true });
   } catch (error) {
     const respuesta = errorResponse(error);
-    if (respuesta.status >= 500) console.error("No se pudo eliminar la cuenta.");
+    if (respuesta.status >= 500) console.error("No se pudo eliminar la cuenta.", error);
     return res.status(respuesta.status).json(respuesta.body);
   }
 };
