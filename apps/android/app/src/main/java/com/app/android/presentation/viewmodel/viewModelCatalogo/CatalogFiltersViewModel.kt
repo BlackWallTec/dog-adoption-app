@@ -117,7 +117,7 @@ class CatalogFiltersViewModel
                             if (accumulatedDogs.isEmpty()) {
                                 CatalogUiState.Empty
                             } else {
-                                CatalogUiState.Success(accumulatedDogs.toList())
+                                CatalogUiState.Success(accumulatedDogs.toList(), hasMore = hasMore)
                             }
                     } catch (e: CancellationException) {
                         throw e
@@ -149,9 +149,11 @@ class CatalogFiltersViewModel
                         currentPage = nextPage
                         accumulatedDogs.addAll(nuevosPerros)
                         hasMore = result.meta.hasMore || nuevosPerros.size >= pageSize
-                        _uiState.value = CatalogUiState.Success(accumulatedDogs.toList())
+                        _uiState.value = CatalogUiState.Success(accumulatedDogs.toList(), hasMore = hasMore)
                     } else {
                         hasMore = false
+                        // Avisa a la vista que ya no hay más páginas
+                        _uiState.value = CatalogUiState.Success(accumulatedDogs.toList(), hasMore = false)
                     }
                 } catch (e: CancellationException) {
                     throw e
