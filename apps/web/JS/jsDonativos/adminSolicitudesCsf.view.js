@@ -1,6 +1,8 @@
 import {
+  cargarArchivosCsfYEnviarCorreo,
   obtenerDetalleSolicitudCfdi,
   obtenerSolicitudesCfdiPendientes,
+  reintentarEnvioCsf,
 } from "./adminSolicitudesCsf.js";
 
 const cuerpoTabla = document.getElementById("solicitudes-cfdi-body");
@@ -9,9 +11,12 @@ const dialogo = document.getElementById("solicitud-cfdi-detalle");
 const avisoDetalle = document.getElementById("solicitud-cfdi-aviso");
 const inputPdf = document.getElementById("cfdi-pdf");
 const inputXml = document.getElementById("cfdi-xml");
+const etiquetaPdf = inputPdf?.closest("label");
+const etiquetaXml = inputXml?.closest("label");
 const mensajeCarga = document.getElementById("cfdi-carga-mensaje");
 const botonEnviarCorreo = document.getElementById("cfdi-enviar-correo");
 const seccionCarga = document.getElementById("cfdi-upload-section");
+let solicitudActualId = null;
 
 function formatearFecha(fecha) {
   if (!fecha) return "Sin fecha";
@@ -89,6 +94,7 @@ function actualizarDetalle(detalle) {
   };
   const donativo = detalle.donativo;
   const fiscal = detalle.datos_fiscales;
+  solicitudActualId = detalle.id_solicitud_cfdi;
 
   setText("solicitud-cfdi-detalle-estado", `Estado: ${detalle.estado}`);
   setText("detalle-cfdi-donante", donativo?.donante);
@@ -129,22 +135,44 @@ function actualizarDetalle(detalle) {
   if (inputPdf) inputPdf.value = "";
   if (inputXml) inputXml.value = "";
   const archivosCargados = detalle.cfdi?.archivos_cargados === true;
+  const puedeReintentar =
+    archivosCargados && detalle.cfdi?.correo_estado === "Error" && detalle.listo_para_emitir;
   if (seccionCarga) {
-    seccionCarga.hidden = archivosCargados || detalle.listo_para_emitir !== true;
+    seccionCarga.hidden =
+      detalle.listo_para_emitir !== true || (archivosCargados && !puedeReintentar);
+  }
+  if (etiquetaPdf) etiquetaPdf.hidden = puedeReintentar;
+  if (etiquetaXml) etiquetaXml.hidden = puedeReintentar;
+  if (botonEnviarCorreo) {
+    botonEnviarCorreo.dataset.reintentar = String(puedeReintentar);
+    botonEnviarCorreo.textContent = puedeReintentar
+      ? "Reintentar envío por correo"
+      : "Enviar por correo";
+  }
+  if (puedeReintentar && mensajeCarga) {
+    mensajeCarga.textContent =
+      detalle.cfdi.correo_error || "Los archivos están guardados; puedes reintentar el correo.";
+    mensajeCarga.dataset.error = "true";
   }
   actualizarEstadoAdjuntos();
 }
 
 function actualizarEstadoAdjuntos() {
+  if (botonEnviarCorreo?.dataset.reintentar === "true") {
+    botonEnviarCorreo.hidden = false;
+    botonEnviarCorreo.disabled = false;
+    return;
+  }
+
   const adjuntosListos = Boolean(inputPdf?.files?.length && inputXml?.files?.length);
   if (botonEnviarCorreo) {
     botonEnviarCorreo.hidden = !adjuntosListos;
-    botonEnviarCorreo.disabled = true;
+    botonEnviarCorreo.disabled = !adjuntosListos;
   }
   if (mensajeCarga) {
     mensajeCarga.textContent = adjuntosListos
-      ? "Archivos adjuntos localmente. El envío por correo está pendiente de aprobación."
-      : "Adjunta el PDF y el XML. No se subirán ni enviarán hasta que se apruebe el flujo.";
+      ? "Archivos adjuntos. Al enviar, se guardarán y enviarán al correo registrado."
+      : "Adjunta el PDF y el XML de la CSF para habilitar el envío.";
     mensajeCarga.dataset.error = "";
   }
 }
@@ -161,6 +189,33 @@ function mostrarError(error) {
     return "Tu cuenta no tiene permisos para consultar solicitudes CSF.";
   }
   return "No fue posible cargar las solicitudes. Intenta actualizar la página.";
+}
+
+function activarReintento(mensaje) {
+  if (inputPdf) inputPdf.value = "";
+  if (inputXml) inputXml.value = "";
+  if (etiquetaPdf) etiquetaPdf.hidden = true;
+  if (etiquetaXml) etiquetaXml.hidden = true;
+  if (botonEnviarCorreo) {
+    botonEnviarCorreo.dataset.reintentar = "true";
+    botonEnviarCorreo.textContent = "Reintentar envío por correo";
+    botonEnviarCorreo.hidden = false;
+    botonEnviarCorreo.disabled = false;
+  }
+  if (mensajeCarga) {
+    mensajeCarga.textContent = mensaje;
+    mensajeCarga.dataset.error = "true";
+  }
+}
+
+function mostrarErrorEnvio(error) {
+  if (error.message === "NO_AUTENTICADO") {
+    return "Tu sesión administrativa expiró. Inicia sesión para enviar la CSF.";
+  }
+  if (error.message === "SIN_PERMISOS") {
+    return "Tu cuenta no tiene permisos para enviar la CSF.";
+  }
+  return error.message || "No fue posible enviar la CSF. Intenta nuevamente.";
 }
 
 async function cargarSolicitudes() {
@@ -180,6 +235,63 @@ async function cargarSolicitudes() {
     if (contador) contador.textContent = "No se pudieron cargar las solicitudes.";
   }
 }
+
+botonEnviarCorreo?.addEventListener("click", async () => {
+  if (!solicitudActualId) return;
+
+  const esReintento = botonEnviarCorreo.dataset.reintentar === "true";
+  const pdf = inputPdf?.files?.[0];
+  const xml = inputXml?.files?.[0];
+  if (!esReintento && (!pdf || !xml)) {
+    actualizarEstadoAdjuntos();
+    return;
+  }
+
+  botonEnviarCorreo.disabled = true;
+  botonEnviarCorreo.textContent = esReintento ? "Reintentando..." : "Enviando...";
+  if (mensajeCarga) {
+    mensajeCarga.textContent = "Guardando los archivos y enviando el correo...";
+    mensajeCarga.dataset.error = "";
+  }
+
+  try {
+    const resultado = esReintento
+      ? await reintentarEnvioCsf(solicitudActualId)
+      : await cargarArchivosCsfYEnviarCorreo(solicitudActualId, pdf, xml);
+
+    if (resultado.correo.estado === "Enviado") {
+      botonEnviarCorreo.hidden = true;
+      if (seccionCarga) seccionCarga.hidden = true;
+      if (mensajeCarga) {
+        mensajeCarga.textContent =
+          "La confirmación y los archivos PDF y XML de la CSF se enviaron al correo registrado.";
+        mensajeCarga.dataset.error = "";
+      }
+      const estado = document.getElementById("solicitud-cfdi-detalle-estado");
+      if (estado) estado.textContent = "Estado: Atendida";
+      await cargarSolicitudes();
+      return;
+    }
+
+    activarReintento(
+      resultado.correo.mensaje ||
+        "No se pudo enviar el correo. Los archivos están guardados; puedes reintentar.",
+    );
+  } catch (error) {
+    console.error("Error al enviar la CSF por correo:", error);
+    if (esReintento) {
+      botonEnviarCorreo.textContent = "Reintentar envío por correo";
+      botonEnviarCorreo.disabled = false;
+    } else {
+      botonEnviarCorreo.textContent = "Enviar por correo";
+      botonEnviarCorreo.disabled = !(inputPdf?.files?.length && inputXml?.files?.length);
+    }
+    if (mensajeCarga) {
+      mensajeCarga.textContent = mostrarErrorEnvio(error);
+      mensajeCarga.dataset.error = "true";
+    }
+  }
+});
 
 cuerpoTabla?.addEventListener("click", async (evento) => {
   const boton = evento.target.closest("[data-solicitud-id]");

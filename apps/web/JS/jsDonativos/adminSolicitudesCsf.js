@@ -3,9 +3,32 @@ const API_URL = "/api/donativos/admin/solicitudes-cfdi";
 async function leerJson(respuesta) {
   const contentType = respuesta.headers.get("content-type") || "";
   if (!contentType.includes("application/json")) {
-    throw new Error("La respuesta de solicitudes CFDI no tiene un formato válido.");
+    throw new Error("La respuesta del servicio de solicitudes no tiene un formato válido.");
   }
   return respuesta.json();
+}
+
+async function enviarPeticionCorreo(url, opciones = {}) {
+  const respuesta = await fetch(url, {
+    method: "POST",
+    credentials: "same-origin",
+    cache: "no-store",
+    headers: { Accept: "application/json" },
+    ...opciones,
+  });
+
+  if (respuesta.status === 401) throw new Error("NO_AUTENTICADO");
+  if (respuesta.status === 403) throw new Error("SIN_PERMISOS");
+
+  const resultado = await leerJson(respuesta);
+  if (!respuesta.ok) {
+    throw new Error(resultado.error || `Error al enviar la CSF: ${respuesta.status}`);
+  }
+  if (!resultado?.correo || !["Enviado", "Error"].includes(resultado.correo.estado)) {
+    throw new Error("La respuesta del envío de CSF tiene un formato inválido.");
+  }
+
+  return resultado;
 }
 
 function validarUrlConstancia(url) {
@@ -64,4 +87,20 @@ export async function obtenerDetalleSolicitudCfdi(idSolicitud) {
 
   validarUrlConstancia(detalle.datos_fiscales?.constancia_url ?? null);
   return detalle;
+}
+
+export async function cargarArchivosCsfYEnviarCorreo(idSolicitud, pdf, xml) {
+  if (!pdf || !xml) throw new Error("Adjunta el PDF y el XML de la CSF.");
+
+  const formulario = new FormData();
+  formulario.append("pdf", pdf, pdf.name || "CSF.pdf");
+  formulario.append("xml", xml, xml.name || "CSF.xml");
+
+  return enviarPeticionCorreo(`${API_URL}/${encodeURIComponent(idSolicitud)}/cargar-cfdi`, {
+    body: formulario,
+  });
+}
+
+export async function reintentarEnvioCsf(idSolicitud) {
+  return enviarPeticionCorreo(`${API_URL}/${encodeURIComponent(idSolicitud)}/reintentar-correo`);
 }
