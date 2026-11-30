@@ -148,9 +148,17 @@ export const getMe = async (req, res) => {
 
 const RESPUESTAS_BAJA = {
   prohibido: [403, ERROR_CODES.FORBIDDEN, "No puedes eliminar esta cuenta"],
-  no_existe: [404, "NOT_FOUND", "La cuenta no existe"],
-  tiene_programas: [409, ERROR_CODES.CONFLICT, "El administrador tiene programas a su cargo"],
-  tiene_cfdi: [409, ERROR_CODES.CONFLICT, "La cuenta tiene solicitudes de CFDI registradas"],
+  no_existe: [404, ERROR_CODES.NOT_FOUND, "La cuenta no existe"],
+  tiene_programas: [
+    409,
+    ERROR_CODES.ADMIN_HAS_PROGRAMS,
+    "El administrador tiene programas a su cargo",
+  ],
+  tiene_cfdi: [
+    409,
+    ERROR_CODES.ACCOUNT_HAS_CFDI,
+    "La cuenta tiene solicitudes de CFDI registradas",
+  ],
 };
 
 // HU69: el Cliente no manda id_usuario. HU69b: Root manda el id del Administrador.
@@ -158,21 +166,30 @@ export const deleteCuenta = async (req, res) => {
   try {
     const { confirmar, id_usuario } = req.body ?? {};
     if (confirmar !== true) throw new BAD_REQUEST("Confirma la eliminación de la cuenta");
-
+    if (id_usuario !== undefined && !UUID_REGEX.test(String(id_usuario)))
+      throw new BAD_REQUEST("La cuenta indicada no es válida");
     const { uuid } = req.user;
     const objetivo = id_usuario ?? uuid;
     const resultado = await Usuario.eliminarCuenta(uuid, objetivo);
-
     if (resultado !== "ok") {
       const [status, code, mensaje] = RESPUESTAS_BAJA[resultado];
       return res.status(status).json(errorBody(code, mensaje));
     }
-
     if (objetivo === uuid) res.clearCookie("token", cookieBase);
     return res.status(200).json({ ok: true });
   } catch (error) {
     const respuesta = errorResponse(error);
     if (respuesta.status >= 500) console.error("No se pudo eliminar la cuenta.");
+    return res.status(respuesta.status).json(respuesta.body);
+  }
+};
+export const getAdministradores = async (_req, res) => {
+  try {
+    const administradores = await Usuario.fetchAdministradores();
+    return res.status(200).json({ administradores });
+  } catch (error) {
+    const respuesta = errorResponse(error);
+    if (respuesta.status >= 500) console.error("No se pudo consultar a los administradores.");
     return res.status(respuesta.status).json(respuesta.body);
   }
 };
