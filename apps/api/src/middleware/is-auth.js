@@ -1,5 +1,4 @@
 import jwt from "jsonwebtoken";
-import Usuario from "../modules/perfiles/http/modelosPerfiles/user.model.js";
 
 /*
 IMPORTANTE
@@ -42,16 +41,4 @@ export default async function verificarToken(req, res, next) {
   } catch {
     return res.status(401).json({ error: "Token inválido o expirado" });
   }
-
-  // Una cuenta eliminada no autentica aunque su token sea válido
-  try {
-    if (!(await Usuario.existe(payload.uuid))) {
-      return res.status(401).json({ error: "Token inválido o expirado" });
-    }
-  } catch {
-    return res.status(500).json({ error: "Error interno del servidor" });
-  }
-
-  req.user = payload;
-  next();
 }
