@@ -8,9 +8,12 @@ import * as registerController from "./register.controller.js";
 import * as profileController from "./profile.controller.js";
 import * as cpController from "./cps.controller.js";
 import correoMovilRouter from "./correoMovil.router.js";
+import dispositivosRouter from "./dispositivos.router.js";
 
 const router = express.Router();
 router.use("/correo-movil", correoMovilRouter);
+// Tokens FCM de la app móvil (sólo rol Cliente)
+router.use("/dispositivos", dispositivosRouter);
 
 // Cuotas independientes para autenticar y crear cuentas; el alta administrativa ya exige Root.
 const limitarLogin = rateLimiter({ max: 10, ventana: "15 m", prefijo: "perfiles:login" });

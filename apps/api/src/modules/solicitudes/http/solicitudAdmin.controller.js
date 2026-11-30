@@ -1,6 +1,8 @@
 import SolicitudModel from "./solicitud.model.js";
 //We import the modal
 import * as modeloAceptarRechazar from "./modelosSolicitudes/aceptarRechazar.model.js";
+import { leerContextoNotificacion } from "./modelosSolicitudes/notificacionSolicitud.model.js";
+import { notificarResolucion } from "./notificarResolucion.js";
 
 const PAGE_SIZE = 10;
 function normalizeStatus(status) {
@@ -247,12 +249,24 @@ export async function adoptionRequest(req, res) {
   }
 
   try {
+    // Estado anterior, usuario y perro para la push (HU07). Si esta lectura falla, la resolución
+    // sigue su curso y simplemente no se notifica.
+    const contexto = await leerContextoNotificacion(id).catch((error) => {
+      console.error("No se pudo leer el contexto de la notificación:", error?.message);
+      return null;
+    });
+
     const resultado = await modeloAceptarRechazar.resolverSolicitud(
       id,
       state,
       state === "rechazada" ? String(comment).trim() : null,
       puedeEditar,
     );
+
+    // Se espera (await) el envío antes de responder: Vercel congela la función al responder.
+    // notificarResolucion nunca lanza, así que un fallo de FCM no cambia la respuesta.
+    await notificarResolucion({ contexto, state, idEstadoNuevo: resultado?.id_estado });
+
     //If it is done correctly, then it is sent that everything was done correctly
     return res.status(200).json({ message: "Resolución guardada", data: resultado });
   } catch (error) {
