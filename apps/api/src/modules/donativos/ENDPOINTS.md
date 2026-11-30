@@ -26,8 +26,8 @@ Prefijo: `/api/donativos`
 **`PUT /cliente/datos-fiscales/constancia`** · token + Cliente
 
 - Body: el archivo crudo (`application/pdf`, `image/jpeg` o `image/png`, máx. 10 MB)
-- 200 "Constancia guardada." con `data: { constancia_url }`
-- 400 "Sube tu constancia en PDF, JPG o PNG."
+- 200 "CSF guardada." con `data: { constancia_url }`
+- 400 "Sube tu CSF en PDF, JPG o PNG."
 - 404 "No se encontró el usuario." · 500
 
 ### HU46 - Registrar donativo
@@ -50,7 +50,7 @@ Prefijo: `/api/donativos`
 **`POST /cliente/mis-donativos/:idDonativo/cfdi`** · token + Cliente
 
 - 201 "Solicitud de CFDI enviada"
-- 400 "Donativo inválido" / "Tu donativo no esta validado" / "Ya existe una solicitud de CFDI para este donativo"
+- 400 "Donativo inválido" / "Tu donativo no esta validado" / "Primero completa tus datos fiscales y sube tu CSF" / "Ya existe una solicitud de CFDI para este donativo"
 - 404 "No se encontró el donativo" · 500
 
 ### HU57 - Descargar CFDI
