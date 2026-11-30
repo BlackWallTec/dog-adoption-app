@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import { supabaseAdmin } from "../config/supabaseClient.js";
 
 /*
 IMPORTANTE
@@ -17,7 +18,7 @@ Ahora un ruta que verifica el token:
 router.get("/me", verificarToken, authController.getMe);
 */
 
-export default function verificarToken(req, res, next) {
+export default async function verificarToken(req, res, next) {
   // En capa de request verifica existencia de la cookie y el token
 
   const esMovil = req.get("x-client") === "mobile";
@@ -35,14 +36,22 @@ export default function verificarToken(req, res, next) {
   }
 
   // JWT verifica validez del token
+  let payload;
   try {
-    req.user = jwt.verify(token, process.env.JWT_SECRET, {
-      algorithms: ["HS256"],
-    });
-    next();
+    payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
   } catch {
-    return res.status(401).json({
-      error: "Token inválido o expirado",
-    });
+    return res.status(401).json({ error: "Token inválido o expirado" });
   }
+
+  // Una cuenta eliminada no autentica aunque su token sea válido
+  const { data, error } = await supabaseAdmin
+    .from("usuario")
+    .select("id_usuario")
+    .eq("id_usuario", payload.uuid)
+    .maybeSingle();
+  if (error) return res.status(500).json({ error: "Error interno del servidor" });
+  if (!data) return res.status(401).json({ error: "Token inválido o expirado" });
+
+  req.user = payload;
+  next();
 }

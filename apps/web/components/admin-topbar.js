@@ -57,6 +57,39 @@ class AdminTopbar extends HTMLElement {
     if (avatar) avatar.textContent = letras || SIN_DATO;
     if (nombre) nombre.textContent = visible || SIN_DATO;
     if (rol) rol.textContent = usuario.rol || SIN_DATO;
+    if (usuario.rol === "Root") this.#activarMenuRoot();
+  }
+
+  #activarMenuRoot() {
+    const perfil = this.querySelector(".user-profile");
+    if (!perfil) return;
+
+    const menu = document.createElement("details");
+    menu.className = "user-menu";
+    menu.innerHTML = `
+      <summary class="user-menu-toggle">
+        <span class="material-symbols-rounded" aria-hidden="true">expand_more</span>
+      </summary>
+      <div class="user-menu-list">
+        <button type="button" class="user-menu-item" data-accion="administradores">
+          <span class="material-symbols-rounded" aria-hidden="true">manage_accounts</span>
+          Administradores
+        </button>
+      </div>`;
+    perfil.replaceWith(menu);
+    menu.querySelector("summary").prepend(perfil);
+
+    menu.querySelector("[data-accion]").addEventListener("click", async () => {
+      menu.open = false;
+      const { abrirAdministradores } = await import("../JS/jsPerfiles/administradores.js");
+      abrirAdministradores();
+    });
+    document.addEventListener("click", (e) => {
+      if (!menu.contains(e.target)) menu.open = false;
+    });
+    menu.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") menu.open = false;
+    });
   }
 }
 

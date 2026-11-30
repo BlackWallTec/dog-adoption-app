@@ -9,6 +9,7 @@
 /* Organismos compartidos */
 @import "./atomicDesign/organisms/sidebar.css";
 @import "./atomicDesign/organisms/topbar.css";
+@import "./atomicDesign/organisms/drawer.css";
 
 /* Reset base y Plantilla (Template) */
 * {

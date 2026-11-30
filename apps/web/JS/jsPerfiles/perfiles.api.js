@@ -11,14 +11,36 @@ const MESSAGES = {
   429: "Has realizado demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
 };
 
+// Mensajes por code o status para la gestión de administradores
+const MENSAJES_LISTADO = {
+  401: "Tu sesión terminó. Inicia sesión de nuevo.",
+  403: "Solo Root puede consultar a los administradores.",
+};
+
+const MENSAJES_BAJA = {
+  ADMIN_HAS_PROGRAMS:
+    "Esta persona tiene programas de voluntariado a su cargo. Reasígnalos antes de eliminar la cuenta.",
+  ACCOUNT_HAS_CFDI: "La cuenta tiene solicitudes de CFDI registradas y no puede eliminarse.",
+  400: "La cuenta indicada no es válida.",
+  401: "Tu sesión terminó. Inicia sesión de nuevo.",
+  403: "No puedes eliminar esta cuenta.",
+  404: "La cuenta ya no existe.",
+  500: "No pudimos eliminar la cuenta. Inténtalo de nuevo.",
+};
+
 // Respuesta de error de la API ({ error, code, fields }) -> clase de errores.js
-function toError(status, data) {
-  const message = MESSAGES[status] || "No pudimos completar la solicitud. Inténtalo más tarde.";
-  return errorFromHTTPStatus(status, message, data?.fields, data?.code);
+function toError(status, data, mensajes = MESSAGES) {
+  const message =
+    mensajes[data?.code] ||
+    mensajes[status] ||
+    "No pudimos completar la solicitud. Inténtalo más tarde.";
+  const error = errorFromHTTPStatus(status, message, data?.fields, data?.code);
+  error.status = status;
+  return error;
 }
 
 export function createPerfilesApi({ fetchImpl = globalThis.fetch } = {}) {
-  async function request(action, body, method = "POST") {
+  async function request(action, body, method = "POST", mensajes) {
     let response;
     try {
       response = await fetchImpl(`/api/perfiles/${action}`, {
@@ -32,7 +54,7 @@ export function createPerfilesApi({ fetchImpl = globalThis.fetch } = {}) {
     }
 
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw toError(response.status, data);
+    if (!response.ok) throw toError(response.status, data, mensajes);
 
     if (
       ["login", "me", "register-admin"].includes(action) &&
@@ -45,6 +67,13 @@ export function createPerfilesApi({ fetchImpl = globalThis.fetch } = {}) {
     }
     if (action === "profile" && (!data?.profile || typeof data.profile !== "object")) {
       throw new INTERNAL("No pudimos consultar tus datos. Inténtalo de nuevo.");
+    }
+
+    if (action === "administradores" && !Array.isArray(data?.administradores)) {
+      throw new INTERNAL("No pudimos consultar a los administradores.");
+    }
+    if (action === "cuenta" && data?.ok !== true) {
+      throw new INTERNAL("No pudimos confirmar la eliminación de la cuenta.");
     }
 
     return data;
@@ -85,6 +114,12 @@ export function createPerfilesApi({ fetchImpl = globalThis.fetch } = {}) {
     },
     logout() {
       return request("logout");
+    },
+    listarAdministradores() {
+      return request("administradores", undefined, "GET", MENSAJES_LISTADO);
+    },
+    eliminarCuenta(id_usuario) {
+      return request("cuenta", { confirmar: true, id_usuario }, "DELETE", MENSAJES_BAJA);
     },
   };
 }

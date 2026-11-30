@@ -12,7 +12,16 @@ const dogModel = vi.hoisted(() => ({
   setDogCaracteres: vi.fn(),
 }));
 // El controlador importa el cliente de Supabase directamente: se simula para no pedir variables .env.
-vi.mock("../../../config/supabaseClient.js", () => ({ supabase: {}, supabaseAdmin: {} }));
+vi.mock("../../../config/supabaseClient.js", () => ({
+  supabase: {},
+  supabaseAdmin: {
+    from: () => ({
+      select: () => ({
+        eq: () => ({ maybeSingle: async () => ({ data: { id_usuario: "x" }, error: null }) }),
+      }),
+    }),
+  },
+}));
 vi.mock("./modelosCatalogo/dog.model.js", () => ({ default: dogModel }));
 vi.mock("./modelosCatalogo/breed.model.js", () => ({
   default: { getBreeds: vi.fn().mockResolvedValue([{ id_raza: "r1", nombre: "Mestizo" }]) },
