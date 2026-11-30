@@ -165,6 +165,7 @@ class DogModel {
         vacunado,
         estado,
         fecha_ingreso,
+        activo,
         raza (
             id_raza,
             nombre,
