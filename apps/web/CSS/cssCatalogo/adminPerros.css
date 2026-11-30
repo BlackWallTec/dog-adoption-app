@@ -260,6 +260,16 @@
   color: var(--md-sys-color-error);
 }
 
+/* HU26: botón de póster, mismo color que Editar; atenuado mientras se genera */
+.action-poster {
+  color: var(--md-sys-color-secondary);
+}
+
+.action-poster:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
 /* Pie de tabla y controles de paginación */
 .table-footer {
   display: flex;
