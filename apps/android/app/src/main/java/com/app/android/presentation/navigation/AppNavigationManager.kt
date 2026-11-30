@@ -544,6 +544,7 @@ fun AppNavigation() {
                 MisDonativosRoute(
                     onBack = { navController.navigateUp() },
                     onNavSelect = navController::irAOpcionBarra,
+                    onDatosFiscales = { navController.navigate(Screen.DatosFiscales.ruta) },
                 )
             }
         }

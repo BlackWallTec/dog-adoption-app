@@ -32,6 +32,7 @@ import com.app.android.presentation.designsystem.theme.QarinoTheme
 /**
  * Mis donativos: lista de transferencias registradas con monto, fecha y estado. Si el donativo ya está
  * validado se puede pedir el CFDI una sola vez (botón con carga mientras se envía). Aviso opcional arriba.
+ * Si le faltan datos fiscales o la CSF sale un aviso y "Pedir CFDI" lo lleva a Datos fiscales.
  *
  * Dueño: P5 (Páginas).
  * Usa (obligatorio): QDetailTemplate, QStateContent, QCard, QStatusChip, QInfoMessage, QButton.
@@ -51,6 +52,8 @@ fun QMisDonativosPage(
     infoMessage: String? = null,
     onNotificationsClick: () -> Unit = {},
     notificationCount: Int = 0,
+    missingFiscalData: Boolean = false,
+    onCompleteFiscalData: () -> Unit = {},
 ) {
     QDetailTemplate(
         title = "Mis donativos",
@@ -64,6 +67,21 @@ fun QMisDonativosPage(
         scrollable = false,
     ) {
         infoMessage?.let { QInfoMessage(text = it) }
+
+        if (missingFiscalData) {
+            QInfoMessage(
+                title = "Completa tus datos fiscales",
+                text = "Para pedir tu CFDI necesitamos tus datos fiscales y tu Constancia de Situación Fiscal (CSF).",
+                important = true,
+            )
+            QButton(
+                text = "Completar datos fiscales",
+                onClick = onCompleteFiscalData,
+                size = QButtonSize.Small,
+                icon = QIcons.Edit,
+                fillMaxWidth = true,
+            )
+        }
 
         QStateContent(
             isLoading = isLoading,
@@ -81,7 +99,9 @@ fun QMisDonativosPage(
                     DonationCard(
                         donation = donation,
                         isSendingCfdi = sendingCfdiId == donation.id,
-                        onRequestCfdi = { onRequestCfdi(donation.id) },
+                        onRequestCfdi = {
+                            if (missingFiscalData) onCompleteFiscalData() else onRequestCfdi(donation.id)
+                        },
                     )
                 }
             }
@@ -161,6 +181,7 @@ private fun PreviewMisDonativos(
     errorMessage: String? = null,
     donations: List<Donativo> = previewDonations,
     infoMessage: String? = null,
+    missingFiscalData: Boolean = false,
 ) {
     QarinoTheme {
         QMisDonativosPage(
@@ -172,6 +193,7 @@ private fun PreviewMisDonativos(
             onRequestCfdi = {},
             onTabSelected = {},
             infoMessage = infoMessage,
+            missingFiscalData = missingFiscalData,
         )
     }
 }
@@ -180,6 +202,12 @@ private fun PreviewMisDonativos(
 @Composable
 private fun QMisDonativosPagePreview() {
     PreviewMisDonativos(infoMessage = "Solicitamos tu CFDI. Te llegará a tu correo de facturación.")
+}
+
+@Preview(showBackground = true, heightDp = 900, name = "QMisDonativosPage - faltan datos fiscales")
+@Composable
+private fun QMisDonativosPageMissingFiscalDataPreview() {
+    PreviewMisDonativos(missingFiscalData = true)
 }
 
 @Preview(showBackground = true, heightDp = 800, name = "QMisDonativosPage - vacío")

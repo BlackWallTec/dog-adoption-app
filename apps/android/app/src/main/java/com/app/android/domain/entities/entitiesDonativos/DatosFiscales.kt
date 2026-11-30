@@ -17,6 +17,7 @@ data class DatosFiscales(
                 razonSocial.isNotBlank() &&
                 regimenFiscal.isNotBlank() &&
                 codigoPostal.isNotBlank() &&
+                correoFacturacion.isNotBlank() &&
                 constanciaUrl != null
 }
 

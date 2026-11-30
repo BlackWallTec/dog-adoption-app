@@ -90,7 +90,7 @@ fun QDatosFiscalesPage(
             if (data != null) {
                 if (!hasSavedData) {
                     QInfoMessage(
-                        text = "Aún no has guardado tus datos fiscales. Consulta tu constancia para completarlos.",
+                        text = "Aún no has guardado tus datos fiscales. Consulta tu CSF para completarlos.",
                         important = true,
                     )
                 }
@@ -108,7 +108,7 @@ fun QDatosFiscalesPage(
                     label = "Razón social",
                     value = data.razonSocial,
                     onValueChange = onBusinessNameChange,
-                    placeholder = "Como aparece en tu constancia",
+                    placeholder = "Como aparece en tu CSF",
                     modifier = Modifier.fillMaxWidth(),
                     errorText = fieldErrors.razonSocial,
                 )
@@ -149,12 +149,12 @@ fun QDatosFiscalesPage(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 )
 
-                QSection(title = "Constancia de situación fiscal") {
+                QSection(title = "Constancia de Situación Fiscal (CSF)") {
                     val savedName = data.constanciaUrl?.substringAfterLast("/")
                     QUploadButton(
                         onClick = onPickCertificate,
                         modifier = Modifier.fillMaxWidth(),
-                        text = "Subir constancia",
+                        text = "Subir CSF",
                         helperText =
                             when {
                                 newCertificateName != null -> certificateInfo
@@ -168,7 +168,7 @@ fun QDatosFiscalesPage(
                 }
 
                 QText(
-                    text = "Revisa que tu RFC, razón social y código postal coincidan con tu constancia.",
+                    text = "Revisa que tu RFC, razón social y código postal coincidan con tu CSF.",
                     style = QTextStyle.Caption,
                 )
 
@@ -239,7 +239,7 @@ private fun QDatosFiscalesPagePreview() {
 private fun QDatosFiscalesPageErrorsPreview() {
     PreviewDatosFiscales(
         hasSavedData = true,
-        errors = ErroresDatosFiscales(razonSocial = "Escribe tu razón social.", constancia = "Sube tu constancia."),
+        errors = ErroresDatosFiscales(razonSocial = "Escribe tu razón social.", constancia = "Sube tu CSF."),
     )
 }
 
