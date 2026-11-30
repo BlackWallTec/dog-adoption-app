@@ -35,6 +35,11 @@ export const postSolicitudCfdi = async (req, res) => {
     if (resultado === "no-validado") {
       return res.status(400).json({ success: false, message: "Tu donativo no esta validado" });
     }
+    if (resultado === "sin-datos-fiscales") {
+      return res
+        .status(400)
+        .json({ success: false, message: "Primero completa tus datos fiscales y sube tu CSF" });
+    }
     if (resultado === "repetida") {
       return res
         .status(400)
