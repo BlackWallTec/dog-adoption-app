@@ -33,6 +33,8 @@ class HU63HistoriasUnitTest {
         var resultadoRegistro: ResultadoRegistro? = null
         var sesionGuardada: Sesion? = null
         var perfilGuardado: Perfil? = null
+        override suspend fun eliminarCuenta(): Result<Unit> =
+            Result.failure(IllegalStateException("No usado en este test"))
 
         override suspend fun login(correo: String, contrasena: String): Result<Sesion> {
             inicioSesionLlamadas++
