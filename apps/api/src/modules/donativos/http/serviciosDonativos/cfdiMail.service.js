@@ -1,38 +1,32 @@
-const URL_RESEND = "https://api.resend.com/emails";
+import nodemailer from "nodemailer";
+
+const TIMEOUT_MS = 8_000;
 
 export async function enviarCfdiPorCorreo({ destinatario, nombre, uuid, pdf, xml }) {
-  const apiKey = process.env.RESEND_API_KEY;
-  const remitente = process.env.MAIL_FROM;
+  const remitente = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS?.replace(/\s/g, "");
 
-  if (!apiKey || !remitente) {
-    throw new Error("Falta configurar el servicio de correo CFDI.");
+  if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(remitente || "") || !pass) {
+    throw new Error("Falta configurar SMTP_USER y SMTP_PASS para enviar el CFDI por Gmail.");
   }
 
-  const response = await fetch(URL_RESEND, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: remitente,
-      to: [destinatario],
-      subject: "Tu comprobante fiscal digital",
-      text: `Hola${nombre ? ` ${nombre}` : ""}.\n\nAdjuntamos el PDF y XML de tu CFDI (${uuid}).`,
-      attachments: [
-        {
-          filename: `CFDI-${uuid}.pdf`,
-          content: pdf.toString("base64"),
-        },
-        {
-          filename: `CFDI-${uuid}.xml`,
-          content: xml.toString("base64"),
-        },
-      ],
-    }),
+  const transport = nodemailer.createTransport({
+    service: "gmail",
+    auth: { user: remitente, pass },
+    connectionTimeout: TIMEOUT_MS,
+    greetingTimeout: TIMEOUT_MS,
+    socketTimeout: TIMEOUT_MS,
+    dnsTimeout: TIMEOUT_MS,
   });
 
-  if (!response.ok) {
-    throw new Error(`El proveedor de correo respondió HTTP ${response.status}.`);
-  }
+  return transport.sendMail({
+    from: `Qariño Animal <${remitente}>`,
+    to: [destinatario],
+    subject: "Tu comprobante fiscal digital",
+    text: `Hola${nombre ? ` ${nombre}` : ""}.\n\nAdjuntamos el PDF y XML de tu CFDI (${uuid}).`,
+    attachments: [
+      { filename: `CFDI-${uuid}.pdf`, content: pdf },
+      { filename: `CFDI-${uuid}.xml`, content: xml },
+    ],
+  });
 }
