@@ -36,13 +36,20 @@ class SesionViewModel
         private val cerrarSesion: CerrarSesionUseCase,
         private val dispositivoRepository: DispositivoRepositoryInt,
     ) : ViewModel() {
+        // Iniciando MutableStateFlow con un valor inicial de SesionUiState(),
+        // que será observado y actualizado conforme a cambios
+        // No quieres que tu _state quede expuesto más allá del viewmodel
         private val _state = MutableStateFlow(SesionUiState())
+
+        // Por eso se representa como un StateFlow READONLY
         val state = _state.asStateFlow()
 
+        // Rutinas a cargo de la sesión y el perfil
         private var sesionJob: Job? = null
         private var perfilJob: Job? = null
         private var dispositivoJob: Job? = null
 
+        // Esto se ejecuta cada vez que se crea una nueva instancia del objeto
         init {
             restaurar()
         }
@@ -58,6 +65,7 @@ class SesionViewModel
                 }
         }
 
+        //
         fun restaurar() {
             if (_state.value.cerrando) return
 

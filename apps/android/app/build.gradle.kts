@@ -27,7 +27,7 @@ val defaultProps =
 // Primero local.properties; si no existe la clave, local.defaults.properties
 fun getProperty(key: String): String = localProps.getProperty(key) ?: defaultProps.getProperty(key, "")
 
-// Dominio de los enlaces https que abren la app (sale de BASE_URL)
+// Dominio de los enlaces https que abren la app (sale de WEB_URL)
 val appLinkHost: String =
     getProperty("BASE_URL")
         .let { runCatching { URI(it.trim()).host }.getOrNull() }
@@ -50,6 +50,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         manifestPlaceholders["appLinkHost"] = appLinkHost
+
         buildConfigField("String", "BASE_URL", "\"${getProperty("BASE_URL")}\"")
     }
 
@@ -78,32 +79,25 @@ secrets {
 }
 
 dependencies {
-    // Core & Security
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.security.crypto) // EncryptedSharedPreferences (token cifrado)
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-
-    // Compose
     implementation(platform(libs.androidx.compose.bom))
+    implementation("androidx.compose.remote:remote-creation-core:1.0.0-alpha22")
+    androidTestImplementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
-    implementation(libs.androidx.material.icons.extended)
-    implementation("androidx.compose.remote:remote-creation-core:1.0.0-alpha22")
-
-    // Lifecycle & Navigation
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.security.crypto) // EncryptedSharedPreferences (token cifrado)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.material.icons.extended)
 
     // Hilt (Inyección de dependencias)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.hilt.navigation.compose)
-    implementation("androidx.hilt:hilt-lifecycle-viewmodel-compose:1.3.0")
 
     // Networking
     implementation(libs.retrofit)
@@ -112,24 +106,44 @@ dependencies {
 
     // Firebase
     implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
-    implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-messaging")
 
-    // Imágenes (Coil 2 + Coil 3)
-    implementation(libs.coil.compose)
-    implementation(libs.coil)
-    implementation("io.coil-kt.coil3:coil-compose:3.6.3")
-    implementation("io.coil-kt.coil3:coil-network-okhttp:3.6.3")
-
-    // Unit Testing
+    // Testing & Debug
     testImplementation(libs.junit)
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
-
-    // Android UI Testing & Debug
-    androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+
+    // para las imagenes
+    implementation("io.coil-kt.coil3:coil-compose:3.6.3") //
+    implementation("io.coil-kt.coil3:coil-network-okhttp:3.6.3") //
+    implementation("androidx.hilt:hilt-navigation-compose:1.2.0") //
+    implementation(libs.retrofit)
+    implementation(libs.converter.gson)
+    implementation(libs.logging.interceptor) // Intercepta los json de llamadas HTTP
+    implementation(libs.coil.compose)
+    implementation(libs.coil)
+    implementation("androidx.hilt:hilt-lifecycle-viewmodel-compose:1.3.0")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation(libs.androidx.material.icons.extended)
+    // Hilt
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    // Lifecycle + Navigation
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.navigation.compose)
+    // Retrofit
+    implementation(libs.retrofit)
+    implementation(libs.converter.gson)
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+
+    // test
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
 }
