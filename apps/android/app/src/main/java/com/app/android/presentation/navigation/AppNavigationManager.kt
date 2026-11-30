@@ -58,10 +58,23 @@ import com.app.android.presentation.viewmodel.viewModelPerfiles.SesionViewModel
 import com.app.android.presentation.viewmodel.viewModelSolicitudes.SeccionSolicitud
 import com.app.android.presentation.viewmodel.viewModelVoluntariado.DetalleProgramaViewModel
 
-// Regreso al catálogo sin dejar pantallas anteriores encima.
-private fun NavController.irAlCatalogo() {
+// Regreso al catálogo sin dejar pantallas anteriores encima(despues de login).
+private fun NavController.reiniciarEnCatalogo() {
     navigate(Screen.Catalogo.ruta) {
-        popUpTo(Screen.Catalogo.ruta) { inclusive = false }
+        popUpTo(graph.id) { inclusive = false }
+        launchSingleTop = true
+    }
+}
+
+// Ir al catálogo apilándolo (pila lógica).
+// quitarActual = true saca de la pila la pantalla de donde vengo (login, confirmaciones),
+// para que "atrás" no regrese a ella.
+private fun NavController.irAlCatalogo(quitarActual: Boolean = false) {
+    val actual = currentDestination?.id
+    navigate(Screen.Catalogo.ruta) {
+        if (quitarActual && actual != null) {
+            popUpTo(actual) { inclusive = true }
+        }
         launchSingleTop = true
     }
 }
@@ -89,24 +102,21 @@ private fun NavController.irAlLogin() {
 // La opción de ajustes abre la cuenta; ahí se revisa si hace falta iniciar sesión.
 // Barra de abajo: 0 Catálogo, 1 Ayudar, 2 Donar, 3 Solicitudes, 4 Ajustes.
 private fun NavController.irAOpcionBarra(opcion: Int) {
-    if (opcion == 0) {
-        irAlCatalogo()
-        return
-    }
-    val destino =
+    // Pantalla que se ve al abrir la pestaña (Ayudar abre su grafo, que empieza en Programas)
+    val (destino, pantallaInicial) =
         when (opcion) {
-            1 -> Screen.GrafoVoluntariado.ruta
-            2 -> Screen.DonarDinero.ruta
-            3 -> Screen.MisSolicitudes.ruta
-            4 -> Screen.Configuracion.ruta
-            else -> null
+            0 -> Screen.Catalogo.ruta to Screen.Catalogo.ruta
+            1 -> Screen.GrafoVoluntariado.ruta to Screen.Programas.ruta
+            2 -> Screen.DonarDinero.ruta to Screen.DonarDinero.ruta
+            3 -> Screen.MisSolicitudes.ruta to Screen.MisSolicitudes.ruta
+            4 -> Screen.Configuracion.ruta to Screen.Configuracion.ruta
+            else -> return
         }
-    destino?.let {
-        navigate(it) {
-            popUpTo(Screen.Catalogo.ruta) { inclusive = false }
-            launchSingleTop = true
-        }
-    }
+
+    // Si ya estoy en el inicio de esa pestaña, no la vuelvo a apilar.
+    if (currentDestination?.route == pantallaInicial) return
+
+    navigate(destino) { launchSingleTop = true }
 }
 
 // Ruta con sus argumentos ya sustituidos (p. ej. solicitud_requisitos/123), para volver a ella tras el login.
@@ -134,7 +144,7 @@ private fun ConSesion(
             InicioSesionScreen(
                 state = estado,
                 onRetry = sesionViewModel::restaurar,
-                onGuest = navController::irAlCatalogo,
+                onGuest = {navController.irAlCatalogo(quitarActual = true)},
             )
         }
 
@@ -147,7 +157,7 @@ private fun ConSesion(
             InicioSesionScreen(
                 state = estado,
                 onRetry = sesionViewModel::restaurar,
-                onGuest = navController::irAlCatalogo,
+                onGuest = {navController.irAlCatalogo(quitarActual = true)},
             )
         }
 
@@ -209,11 +219,11 @@ fun AppNavigation() {
             LoginScreen(
                 onBackToCatalog = {
                     destinoTrasLogin = null
-                    navController.irAlCatalogo()
+                    navController.irAlCatalogo(quitarActual = true)
                 },
                 onExploreWithoutAccount = {
                     destinoTrasLogin = null
-                    navController.irAlCatalogo()
+                    navController.irAlCatalogo(quitarActual = true)
                 },
                 onRegister = {
                     navController.navigate(Screen.Registro.ruta) { launchSingleTop = true }
@@ -222,13 +232,9 @@ fun AppNavigation() {
                 onConfirmEmail = { correo -> navController.navigate(Screen.Correo.crearRuta(correo, false)) },
                 onAuthenticated = { sesion ->
                     sesionViewModel.autenticado(sesion)
-                    // Si venía de una pantalla protegida (p. ej. adoptar un perro), vuelve ahí.
-                    val destino = destinoTrasLogin ?: Screen.Cuenta.ruta
+                    // Después de iniciar sesión siempre se regresa al catálogo, con la pila limpia.
                     destinoTrasLogin = null
-                    navController.navigate(destino) {
-                        popUpTo(Screen.Catalogo.ruta) { inclusive = false }
-                        launchSingleTop = true
-                    }
+                    navController.reiniciarEnCatalogo()
                 },
             )
         }
@@ -265,11 +271,10 @@ fun AppNavigation() {
             ConfiguracionScreen(
                 onNavSelect = navController::irAOpcionBarra,
                 onMiCuenta = { navController.navigate(Screen.Cuenta.ruta) },
-                onMisSolicitudes = { navController.navigate(Screen.MisSolicitudes.ruta) },
+                onMisSolicitudes = { navController.navigate(Screen.MisSolicitudes.ruta) {launchSingleTop = true} },
                 onMisProgramas = {
-                    // Primero Programas, para que "atrás" en Mis programas tenga a dónde regresar.
-                    navController.navigate(Screen.GrafoVoluntariado.ruta)
-                    navController.navigate(Screen.MisVoluntariados.ruta)
+
+                    navController.navigate(Screen.MisVoluntariados.ruta){launchSingleTop = true}
                 },
                 onDatosFiscales = { navController.navigate(Screen.DatosFiscales.ruta) },
                 onMisDonativos = { navController.navigate(Screen.MisDonativos.ruta) },
@@ -307,7 +312,7 @@ fun AppNavigation() {
                 CuentaScreen(
                     state = estadoSesion,
                     onRetry = sesionViewModel::consultarPerfil,
-                    onCatalog = navController::irAlCatalogo,
+                    onCatalog = {navController.irAlCatalogo()},
                     onLogout = {
                         destinoTrasLogin = null
                         sesionViewModel.salir()
@@ -552,10 +557,10 @@ fun AppNavigation() {
             ) { _ ->
                 EnviadaRoute(
                     solicitudId = solicitudId,
-                    onBack = navController::irAlCatalogo,
+                    onBack = {navController.irAlCatalogo(quitarActual = true)},
                     onVerSolicitudes = { navController.irAOpcionBarra(3) },
                     onNavSelect = navController::irAOpcionBarra,
-                    onVerCatalogo = navController::irAlCatalogo,
+                    onVerCatalogo = {navController.irAlCatalogo(quitarActual = true)},
                 )
             }
         }
@@ -573,7 +578,7 @@ fun AppNavigation() {
                 MisSolicitudesRoute(
                     idUsuario = sesion.usuario.id,
                     onIrAConfirmar = { navController.navigate(Screen.Confirmar.ruta) },
-                    onVerCatalogo = { navController.popBackStack(Screen.Catalogo.ruta, inclusive = false) },
+                    onVerCatalogo = { navController.irAlCatalogo() },
                     onNavSelect = navController::irAOpcionBarra,
                 )
             }
@@ -623,7 +628,11 @@ fun AppNavigation() {
                 DonativoEnviadoScreen(
                     monto = "\$$monto MXN",
                     onBackClick = { navController.popBackStack() },
-                    onVolverDonarClick = { navController.navigate(Screen.DonarDinero.ruta) },
+                    onVolverDonarClick = {
+                        if (!navController.popBackStack(Screen.DonarDinero.ruta, inclusive = false)) {
+                            navController.navigate(Screen.DonarDinero.ruta) { launchSingleTop = true }
+                        }
+                    },
                     onVerMisDonativosClick = { navController.navigate(Screen.MisDonativos.ruta) },
                     onNavSelect = navController::irAOpcionBarra,
                 )
@@ -739,7 +748,7 @@ fun AppNavigation() {
                     { destinoTrasLogin = it },
                 ) { _ ->
                     MisProgramasScreen(
-                        onBackClick = { navController.popBackStack(Screen.Programas.ruta, inclusive = false) },
+                        onBackClick = { navController.popBackStack() },
                         onNavSelect = navController::irAOpcionBarra,
                         onVerDetalle = { idPrograma ->
                             navController.navigate(Screen.DetallePrograma.crearRuta(idPrograma))
@@ -770,6 +779,7 @@ fun AppNavigation() {
                         onNavSelect = navController::irAOpcionBarra,
                         onInscripcionExitosa = {
                             navController.navigate(Screen.ConfirmacionInscripcion.ruta) {
+                                popUpTo(Screen.DetallePrograma.ruta) { inclusive = true }
                                 launchSingleTop = true
                             }
                         },
