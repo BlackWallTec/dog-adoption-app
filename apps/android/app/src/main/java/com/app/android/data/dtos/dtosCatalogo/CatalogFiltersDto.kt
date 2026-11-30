@@ -66,7 +66,9 @@ fun FilterChoiceDto.toDomain(): FilterChoice? {
 }
 
 fun FilteredDogDto.toDomain(): DogSummary {
-    val primeraImagen = fotoUrl ?: multimedia?.firstOrNull()?.url
+    val primeraImagen =
+        fotoUrl?.trim()?.takeIf { it.isNotBlank() }
+            ?: multimedia?.mapNotNull { it.url?.trim() }?.firstOrNull { it.isNotBlank() }
 
     return DogSummary(
         id = idPerro ?: "",
