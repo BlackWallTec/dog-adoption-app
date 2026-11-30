@@ -50,9 +50,10 @@ export const getDogById = async (req, res) => {
         .trim()
         .toLowerCase() === "adoptado"
     ) {
-      return res.status(404).json({
+      return res.status(409).json({
         success: false,
-        message: "El perro no está disponible.",
+        code: "DOG_NOT_AVAILABLE",
+        message: "Este perrito ya no se encuentra disponible o fue adoptado.",
       });
     }
 

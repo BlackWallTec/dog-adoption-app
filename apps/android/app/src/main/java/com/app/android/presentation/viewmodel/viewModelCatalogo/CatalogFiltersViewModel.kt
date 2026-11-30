@@ -16,8 +16,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.math.ceil
 
-// filtros
 @HiltViewModel
 class CatalogFiltersViewModel
     @Inject
@@ -28,22 +28,19 @@ class CatalogFiltersViewModel
         private val _uiState = MutableStateFlow<CatalogUiState>(CatalogUiState.Loading)
         val uiState: StateFlow<CatalogUiState> = _uiState.asStateFlow()
 
-        // === Vals de paginación ==
+        // ===== Paginación =====
         private var currentPage = 1
         private var pageSize = 6
         private var hasMore = true
         private var isFetchingNextPage = false
         private val accumulatedDogs = mutableListOf<DogCardUi>()
 
-        // ya aplicados
         private val _appliedFilters = MutableStateFlow(FilterSelection())
         val appliedFilters: StateFlow<FilterSelection> = _appliedFilters.asStateFlow()
 
-        // se muestra al realizar la consulta
         private val _options = MutableStateFlow(FilterOptions())
         val options: StateFlow<FilterOptions> = _options.asStateFlow()
 
-        // opciones con sus ids
         private var choices = FilterChoices()
         private var loadJob: Job? = null
 
@@ -65,14 +62,12 @@ class CatalogFiltersViewModel
 
         /**
          * Carga inicial o al cambiar/limpiar filtros.
-         * Resetea la paginación y la lista acumulada.
+         * Resetea la paginación y recolecta tanto Caché como datos frescos de Red.
          */
         private fun reload(withOptions: Boolean = false) {
-            // si se hace una busqueda nueva, borrar la pasada
             loadJob?.cancel()
             loadJob =
                 viewModelScope.launch {
-                    // === Reinicia la paginación ===
                     currentPage = 1
                     hasMore = true
                     accumulatedDogs.clear()
@@ -92,39 +87,44 @@ class CatalogFiltersViewModel
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
-                            // Se guarda la consulta anterior
                         }
                     }
 
                     try {
                         val filters = toDogFilters(_appliedFilters.value, _options.value, page = currentPage)
-                        val result = getFilteredDogs(filters)
 
-                        val nuevosPerros = result.dogs.map { it.toCardUi() }
-                        accumulatedDogs.addAll(nuevosPerros)
+                        // 👈 Recolecta tanto la emisión del Caché como la respuesta fresca de la Red
+                        getFilteredDogs(filters).collect { result ->
+                            accumulatedDogs.clear()
+                            val nuevosPerros = result.dogs.map { it.toCardUi() }
+                            accumulatedDogs.addAll(nuevosPerros)
 
-                        // Ajuste de paginacion + cache
-                        currentPage =
-                            if (accumulatedDogs.isNotEmpty()) {
-                                Math.ceil(accumulatedDogs.size.toDouble() / pageSize).toInt()
-                            } else {
-                                1
-                            }
+                            currentPage =
+                                if (accumulatedDogs.isNotEmpty()) {
+                                    ceil(accumulatedDogs.size.toDouble() / pageSize).toInt()
+                                } else {
+                                    1
+                                }
 
-                        hasMore = result.meta.hasMore || nuevosPerros.size >= pageSize
+                            hasMore = result.meta.hasMore || nuevosPerros.size >= pageSize
 
-                        _uiState.value =
-                            if (accumulatedDogs.isEmpty()) {
-                                CatalogUiState.Empty
-                            } else {
-                                CatalogUiState.Success(accumulatedDogs.toList(), hasMore = hasMore)
-                            }
+                            _uiState.value =
+                                if (accumulatedDogs.isEmpty()) {
+                                    CatalogUiState.Empty
+                                } else {
+                                    CatalogUiState.Success(
+                                        perros = accumulatedDogs.toList(),
+                                        hasMore = hasMore,
+                                    )
+                                }
+                        }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        // Los filtros aplicados se conservan para poder reintentar
                         _uiState.value =
-                            CatalogUiState.Error("No pudimos cargar los perros. Revisa tu conexión e intenta de nuevo.")
+                            CatalogUiState.Error(
+                                "No pudimos cargar los perros. Revisa tu conexión e intenta de nuevo.",
+                            )
                     }
                 }
         }
@@ -142,18 +142,28 @@ class CatalogFiltersViewModel
             viewModelScope.launch {
                 try {
                     val filters = toDogFilters(_appliedFilters.value, _options.value, page = nextPage)
-                    val result = getFilteredDogs(filters)
-                    val nuevosPerros = result.dogs.map { it.toCardUi() }
 
-                    if (nuevosPerros.isNotEmpty()) {
-                        currentPage = nextPage
-                        accumulatedDogs.addAll(nuevosPerros)
-                        hasMore = result.meta.hasMore || nuevosPerros.size >= pageSize
-                        _uiState.value = CatalogUiState.Success(accumulatedDogs.toList(), hasMore = hasMore)
-                    } else {
-                        hasMore = false
-                        // Avisa a la vista que ya no hay más páginas
-                        _uiState.value = CatalogUiState.Success(accumulatedDogs.toList(), hasMore = false)
+                    // 👈 Usamos .collect aquí también para consumir el Flow
+                    getFilteredDogs(filters).collect { result ->
+                        val nuevosPerros = result.dogs.map { it.toCardUi() }
+
+                        if (nuevosPerros.isNotEmpty()) {
+                            currentPage = nextPage
+                            accumulatedDogs.addAll(nuevosPerros)
+                            hasMore = result.meta.hasMore || nuevosPerros.size >= pageSize
+                            _uiState.value =
+                                CatalogUiState.Success(
+                                    perros = accumulatedDogs.toList(),
+                                    hasMore = hasMore,
+                                )
+                        } else {
+                            hasMore = false
+                            _uiState.value =
+                                CatalogUiState.Success(
+                                    perros = accumulatedDogs.toList(),
+                                    hasMore = false,
+                                )
+                        }
                     }
                 } catch (e: CancellationException) {
                     throw e
@@ -170,7 +180,6 @@ class CatalogFiltersViewModel
             }
         }
 
-        // pasar de seleccion a valores
         private fun toDogFilters(
             seleccion: FilterSelection,
             opciones: FilterOptions,
@@ -192,7 +201,7 @@ class CatalogFiltersViewModel
                         .sorted()
                         .mapNotNull { idDe(choices.caracteristicas, opciones.caracteristicas.getOrNull(it)) },
                 limit = pageSize,
-                offset = (page - 1) * pageSize, // Aqui calculamos el offset para el backend
+                offset = (page - 1) * pageSize,
             )
 
         private fun idDe(

@@ -123,6 +123,7 @@ class DogModel {
     `)
       .eq("activo", true)
       .eq("multimedia.tipo", "imagen")
+      .neq("estado", "adoptado")
       .order("fecha_subida", { referencedTable: "multimedia", ascending: true })
       .limit(1, { foreignTable: "multimedia" });
 
