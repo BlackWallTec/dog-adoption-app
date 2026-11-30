@@ -125,10 +125,10 @@ fun QDonarDineroPage(
 
 private val previewBankData =
     listOf(
-        "Banco" to "[BANCO]",
-        "Titular" to "[TITULAR]",
-        "CLABE" to "[CLABE]",
-        "Cuenta" to "[CUENTA]",
+        "Banco" to "Banregio",
+        "Titular" to "Cariño Animal",
+        "CLABE" to "058680000003005979",
+        "Depósito en OXXO" to "4347983300136141",
     )
 
 @Preview(showBackground = true, heightDp = 1300, name = "QDonarDineroPage - sin comprobante")

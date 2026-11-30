@@ -22,13 +22,13 @@ import com.app.android.presentation.viewmodel.viewModelDonativos.DonarDineroUiSt
 import com.app.android.presentation.viewmodel.viewModelDonativos.DonarDineroViewModel
 import kotlinx.coroutines.launch
 
-// DATOS TEMPORALES: los reales los captura el admin en la HU42
+// Datos que dio el refugio (30-nov). Si cambian se editan aquí; lo ideal es que el admin los capture (HU42)
 private val datosBancarios =
     listOf(
-        "Banco" to "[BANCO]",
-        "Titular" to "[TITULAR]",
-        "CLABE" to "[CLABE]",
-        "Cuenta" to "[CUENTA]",
+        "Banco" to "Banregio",
+        "Titular" to "Cariño Animal",
+        "CLABE" to "058680000003005979",
+        "Depósito en OXXO" to "4347983300136141",
     )
 
 // ROUTE: conecta el DonarDineroViewModel con la page QDonarDineroPage (HU46)
