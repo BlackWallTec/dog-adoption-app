@@ -4,6 +4,7 @@ import { initFeedbackModal, mostrarErrorFeedback } from "../utils/feedbackHelper
 import { initDogRegisterModal } from "./ModalsJS/registerModal.controller.js";
 import { initDogSummaryModal } from "./ModalsJS/summaryModal.controller.js";
 import { abrirEdicion } from "./adminPerros.edit.js";
+import { descargarPoster } from "./adminPerros.poster.js";
 import { escaparHtml } from "./perroForm.js";
 import * as apiService from "./ModalsJS/Api.service.js";
 import {
@@ -162,6 +163,9 @@ function renderizarTabla(perros) {
               <span class="material-symbols-rounded">edit</span>
               Editar
             </button>
+            <button type="button" class="action-btn action-poster" title="Descargar póster" aria-label="Descargar póster">
+              <span class="material-symbols-rounded" aria-hidden="true">ios_share</span>
+            </button>
             <button type="button" class="action-btn action-delete" title="Eliminar">
               <span class="material-symbols-rounded">delete</span>
               Eliminar
@@ -258,6 +262,42 @@ tablaBody?.addEventListener("click", (evento) => {
   if (!boton) return;
   const id = boton.closest("tr")?.dataset.id;
   if (id) abrirEdicion(id, cargarPerros);
+});
+
+// HU26: botón de póster de cada fila. Consulta la ficha en la API y descarga el JPG.
+// Solo un póster a la vez: evita el doble clic aunque la tabla se vuelva a pintar.
+let generandoPoster = false;
+tablaBody?.addEventListener("click", async (evento) => {
+  const boton = evento.target.closest(".action-poster");
+  if (!boton || generandoPoster) return;
+  const id = boton.closest("tr")?.dataset.id;
+  if (!id) return;
+
+  generandoPoster = true;
+  boton.disabled = true;
+  boton.setAttribute("aria-busy", "true");
+  try {
+    const respuesta = await fetch(`/api/catalogo/admin/perros/${encodeURIComponent(id)}`, {
+      credentials: "same-origin",
+    });
+    const data = await respuesta.json().catch(() => ({}));
+    if (!respuesta.ok) {
+      throw Object.assign(
+        new Error(
+          data.message || data.error || `No se pudo consultar el perro (${respuesta.status}).`,
+        ),
+        { status: respuesta.status },
+      );
+    }
+    await descargarPoster(data.data);
+  } catch (error) {
+    console.error("Error al generar el póster:", error);
+    mostrarErrorFeedback(error, "No se pudo generar el póster");
+  } finally {
+    generandoPoster = false;
+    boton.disabled = false;
+    boton.removeAttribute("aria-busy");
+  }
 });
 
 // ========== HU27 ========= //

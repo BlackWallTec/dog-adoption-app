@@ -29,14 +29,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import com.app.android.domain.entities.entitiesPerfiles.Sesion
-import com.app.android.presentation.view.atomicDesign.page.ConfirmarRoute
-import com.app.android.presentation.view.atomicDesign.page.DonativoEnviadoScreen
-import com.app.android.presentation.view.atomicDesign.page.SeccionSolicitud
-import com.app.android.presentation.view.atomicDesign.page.TuHogarScreen
-import com.app.android.presentation.view.atomicDesign.page.UploadDocumentsRoute
+import com.app.android.presentation.view.viewsSolicitudes.ConfirmarRoute
+import com.app.android.presentation.view.viewsDonativos.DonativoEnviadoScreen
+import com.app.android.presentation.view.viewsSolicitudes.UploadDocumentsRoute
 import com.app.android.presentation.view.viewsCatalogo.CatalogoFiltrosRoute
 import com.app.android.presentation.view.viewsCatalogo.DogDetailScreenView
-import com.app.android.presentation.view.viewsCatalogo.PerroScreen
 import com.app.android.presentation.view.viewsConfiguracion.ConfiguracionScreen
 import com.app.android.presentation.view.viewsDonativos.DatosFiscalesRoute
 import com.app.android.presentation.view.viewsDonativos.DonarDineroRoute
@@ -58,6 +55,7 @@ import com.app.android.presentation.view.viewsVoluntariado.MisProgramasScreen
 import com.app.android.presentation.view.viewsVoluntariado.ProgramasScreen
 import com.app.android.presentation.viewmodel.viewModelPerfiles.SesionUiState
 import com.app.android.presentation.viewmodel.viewModelPerfiles.SesionViewModel
+import com.app.android.presentation.viewmodel.viewModelSolicitudes.SeccionSolicitud
 import com.app.android.presentation.viewmodel.viewModelVoluntariado.DetalleProgramaViewModel
 
 // Regreso al catálogo sin dejar pantallas anteriores encima.
@@ -349,6 +347,7 @@ fun AppNavigation() {
                 onAdoptClick = { dogId ->
                     navController.navigate(Screen.Requisitos.crearRuta(dogId))
                 },
+                onNavSelect = navController::irAOpcionBarra,
             )
         }
 
@@ -555,6 +554,7 @@ fun AppNavigation() {
                     onBack = navController::irAlCatalogo,
                     onVerSolicitudes = { navController.irAOpcionBarra(3) },
                     onNavSelect = navController::irAOpcionBarra,
+                    onVerCatalogo = navController::irAlCatalogo,
                 )
             }
         }
@@ -641,6 +641,7 @@ fun AppNavigation() {
                 MisDonativosRoute(
                     onBack = { navController.navigateUp() },
                     onNavSelect = navController::irAOpcionBarra,
+                    onDatosFiscales = { navController.navigate(Screen.DatosFiscales.ruta) },
                 )
             }
         }
