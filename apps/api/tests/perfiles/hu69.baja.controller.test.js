@@ -55,11 +55,13 @@ describe("HU69 / HU69b - DELETE /api/perfiles/cuenta", () => {
     expect(eliminarCuentaMock).not.toHaveBeenCalled();
   });
 
-  it("con un id que no es UUID responde 400 y no toca la base", async () => {
+  it("entrega el id a la base, aunque no tenga forma de UUID", async () => {
+    eliminarCuentaMock.mockResolvedValue("ok");
+
     const res = await borrar(ROOT, { confirmar: true, id_usuario: "no-es-uuid" });
 
-    expect(res.status).toHaveBeenCalledWith(400);
-    expect(eliminarCuentaMock).not.toHaveBeenCalled();
+    expect(eliminarCuentaMock).toHaveBeenCalledWith(ROOT.uuid, "no-es-uuid");
+    expect(res.status).toHaveBeenCalledWith(200);
   });
 
   it("Root borra a un Administrador: 200 y conserva su propia cookie", async () => {
@@ -86,7 +88,6 @@ describe("HU69 / HU69b - DELETE /api/perfiles/cuenta", () => {
   it.each([
     ["prohibido", 403, ERROR_CODES.FORBIDDEN],
     ["no_existe", 404, ERROR_CODES.NOT_FOUND],
-    ["tiene_programas", 409, ERROR_CODES.ADMIN_HAS_PROGRAMS],
     ["tiene_cfdi", 409, ERROR_CODES.ACCOUNT_HAS_CFDI],
   ])("si la base devuelve %s responde %i con %s", async (resultado, status, code) => {
     eliminarCuentaMock.mockResolvedValue(resultado);

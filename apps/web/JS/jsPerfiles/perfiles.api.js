@@ -18,13 +18,11 @@ const MENSAJES_LISTADO = {
 };
 
 const MENSAJES_BAJA = {
-  ADMIN_HAS_PROGRAMS:
-    "Esta persona tiene programas de voluntariado a su cargo. Reasígnalos antes de eliminar la cuenta.",
   ACCOUNT_HAS_CFDI: "La cuenta tiene solicitudes de CFDI registradas y no puede eliminarse.",
-  400: "La cuenta indicada no es válida.",
   401: "Tu sesión terminó. Inicia sesión de nuevo.",
   403: "No puedes eliminar esta cuenta.",
   404: "La cuenta ya no existe.",
+  422: "La cuenta indicada no es válida.",
   500: "No pudimos eliminar la cuenta. Inténtalo de nuevo.",
 };
 

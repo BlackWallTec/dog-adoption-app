@@ -78,6 +78,18 @@ export default class Usuario {
     return data === true;
   }
 
+  // La sesión solo sigue vigente mientras la fila exista.
+  static async existe(id) {
+    const { data, error } = await supabaseAdmin
+      .from("usuario")
+      .select("id_usuario")
+      .eq("id_usuario", id)
+      .maybeSingle();
+
+    if (error) instanciarError("Error al comprobar la cuenta", error.code);
+    return Boolean(data);
+  }
+
   // La base decide si quien llama puede borrar esa cuenta y devuelve el resultado como texto.
   static async eliminarCuenta(actor, objetivo) {
     const { data, error } = await supabaseAdmin.rpc("eliminar_cuenta", {
@@ -88,7 +100,7 @@ export default class Usuario {
     return data;
   }
 
-  // Solo rol Administrador; `programas` permite avisar antes de que la baja responda 409.
+  // Solo rol Administrador; `programas` avisa cuántos quedarán sin responsable.
   static async fetchAdministradores() {
     const { data, error } = await supabaseAdmin
       .from("usuario")

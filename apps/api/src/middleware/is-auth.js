@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import { supabaseAdmin } from "../config/supabaseClient.js";
+import Usuario from "../modules/perfiles/http/modelosPerfiles/user.model.js";
 
 /*
 IMPORTANTE
@@ -44,13 +44,13 @@ export default async function verificarToken(req, res, next) {
   }
 
   // Una cuenta eliminada no autentica aunque su token sea válido
-  const { data, error } = await supabaseAdmin
-    .from("usuario")
-    .select("id_usuario")
-    .eq("id_usuario", payload.uuid)
-    .maybeSingle();
-  if (error) return res.status(500).json({ error: "Error interno del servidor" });
-  if (!data) return res.status(401).json({ error: "Token inválido o expirado" });
+  try {
+    if (!(await Usuario.existe(payload.uuid))) {
+      return res.status(401).json({ error: "Token inválido o expirado" });
+    }
+  } catch {
+    return res.status(500).json({ error: "Error interno del servidor" });
+  }
 
   req.user = payload;
   next();

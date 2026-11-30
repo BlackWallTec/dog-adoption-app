@@ -12,8 +12,6 @@ import {
   BAD_REQUEST,
 } from "@qarino/shared/errores.js";
 
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /*
 IMPORTANTE
 Considerar que desde el cliente, se declara el x-client. Si esto no se
@@ -151,11 +149,6 @@ export const getMe = async (req, res) => {
 const RESPUESTAS_BAJA = {
   prohibido: [403, ERROR_CODES.FORBIDDEN, "No puedes eliminar esta cuenta"],
   no_existe: [404, ERROR_CODES.NOT_FOUND, "La cuenta no existe"],
-  tiene_programas: [
-    409,
-    ERROR_CODES.ADMIN_HAS_PROGRAMS,
-    "El administrador tiene programas a su cargo",
-  ],
   tiene_cfdi: [
     409,
     ERROR_CODES.ACCOUNT_HAS_CFDI,
@@ -168,8 +161,6 @@ export const deleteCuenta = async (req, res) => {
   try {
     const { confirmar, id_usuario } = req.body ?? {};
     if (confirmar !== true) throw new BAD_REQUEST("Confirma la eliminación de la cuenta");
-    if (id_usuario !== undefined && !UUID_REGEX.test(String(id_usuario)))
-      throw new BAD_REQUEST("La cuenta indicada no es válida");
     const { uuid } = req.user;
     const objetivo = id_usuario ?? uuid;
     const resultado = await Usuario.eliminarCuenta(uuid, objetivo);
@@ -185,6 +176,7 @@ export const deleteCuenta = async (req, res) => {
     return res.status(respuesta.status).json(respuesta.body);
   }
 };
+
 export const getAdministradores = async (_req, res) => {
   try {
     const administradores = await Usuario.fetchAdministradores();

@@ -87,9 +87,9 @@ function fila({ id_usuario, nombre, apellidos, correo, programas }) {
       <div class="drawer-item-info">
         <span class="user-name">${completo}</span>
         <span class="user-role">${esc(correo)}</span>
-        ${conProgramas ? `<span class="drawer-tag">Tiene ${programas} programa${programas === 1 ? "" : "s"}: reasígnalos para eliminarla</span>` : ""}
+        ${conProgramas ? `<span class="drawer-tag">Tiene ${programas} programa${programas === 1 ? "" : "s"}; quedarán sin responsable</span>` : ""}
       </div>
-      <button type="button" class="btn-text btn-text-danger" data-eliminar ${conProgramas ? "disabled" : ""}>
+      <button type="button" class="btn-text btn-text-danger" data-eliminar>
         Eliminar cuenta
       </button>
     </li>`;
