@@ -1,7 +1,13 @@
 package com.app.android.presentation.navigation
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
+import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -10,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
@@ -167,6 +174,31 @@ fun AppNavigation() {
     // Sesión compartida entre las pantallas de la aplicación.
     val sesionViewModel: SesionViewModel = hiltViewModel()
     val estadoSesion by sesionViewModel.state.collectAsStateWithLifecycle()
+    val isClienteLoggedIn = estadoSesion.sesion != null && estadoSesion.sesion?.usuario?.rol == "Cliente"
+
+    // Notificaciones push
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val launcher =
+            rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.RequestPermission(),
+            ) { granted ->
+                if (granted) {
+                    Log.d("NotificationPermission", "Permission granted successfully")
+                } else {
+                    Log.d("NotificationPermission", "Permission denied by user")
+                }
+            }
+
+        LaunchedEffect(isClienteLoggedIn) {
+            if (isClienteLoggedIn) {
+                val permission = Manifest.permission.POST_NOTIFICATIONS
+                val hasPermission = ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+                if (!hasPermission) {
+                    launcher.launch(permission)
+                }
+            }
+        }
+    }
 
     // 2. El NavHost donde defines la pantalla de inicio (startDestination)
     NavHost(
@@ -629,7 +661,6 @@ fun AppNavigation() {
                 )
             }
         }
-
 
         // ========= Pantallas Voluntariado ========
 
