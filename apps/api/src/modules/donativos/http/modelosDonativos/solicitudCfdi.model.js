@@ -17,12 +17,9 @@ function tieneContenido(valor) {
   return typeof valor === "string" && valor.trim().length > 0;
 }
 
-function obtenerMotivosRevision(donativo, idUsuario, datosFiscales) {
+// Lo que el refugio necesita para poder facturar: los 5 datos y la CSF
+function motivosDatosFiscales(idUsuario, datosFiscales) {
   const motivos = [];
-
-  if (!donativo || donativo.estado !== ESTADO_DONATIVO_VALIDADO) {
-    motivos.push("El donativo ya no está validado.");
-  }
 
   if (
     !tieneContenido(datosFiscales?.rfc) ||
@@ -35,10 +32,20 @@ function obtenerMotivosRevision(donativo, idUsuario, datosFiscales) {
   }
 
   if (!DatosFiscalesModel.esRutaConstanciaValida(idUsuario, datosFiscales?.constancia_url)) {
-    motivos.push("No hay una constancia fiscal disponible.");
+    motivos.push("No hay una CSF disponible.");
   }
 
   return motivos;
+}
+
+function obtenerMotivosRevision(donativo, idUsuario, datosFiscales) {
+  const motivos = [];
+
+  if (!donativo || donativo.estado !== ESTADO_DONATIVO_VALIDADO) {
+    motivos.push("El donativo ya no está validado.");
+  }
+
+  return [...motivos, ...motivosDatosFiscales(idUsuario, datosFiscales)];
 }
 
 class SolicitudCfdiModel {
@@ -160,7 +167,7 @@ class SolicitudCfdiModel {
           datosFiscales.constancia_url,
         );
       } catch {
-        motivosRevision.push("No se pudo generar el acceso temporal a la constancia fiscal.");
+        motivosRevision.push("No se pudo generar el acceso temporal a la CSF.");
       }
     }
 
@@ -215,6 +222,10 @@ class SolicitudCfdiModel {
 
     if (!donativo) return "no-existe";
     if (donativo.estado !== "Validado") return "no-validado";
+
+    // sin datos fiscales completos el refugio no puede facturar, mejor no crear la solicitud
+    const datosFiscales = await DatosFiscalesModel.getByUsuario(idUsuario);
+    if (motivosDatosFiscales(idUsuario, datosFiscales).length > 0) return "sin-datos-fiscales";
 
     const { error } = await supabaseAdmin.from("solicitud_cfdi").insert({
       id_donativo: idDonativo,

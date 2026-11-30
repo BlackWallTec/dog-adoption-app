@@ -5,7 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import com.app.android.presentation.view.ui.theme.AndroidTheme
+import com.app.android.presentation.designsystem.theme.QarinoTheme
 import com.app.android.presentation.view.viewsConfiguracion.ConfiguracionScreen
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -21,7 +21,7 @@ class AccesoDatosFiscalesTest {
         onMiCuenta: () -> Unit = {},
     ) {
         composeRule.setContent {
-            AndroidTheme {
+            QarinoTheme {
                 ConfiguracionScreen(
                     onNavSelect = {},
                     onMiCuenta = onMiCuenta,

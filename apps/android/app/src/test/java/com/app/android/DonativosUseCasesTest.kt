@@ -186,7 +186,7 @@ class DatosFiscalesUseCasesTest {
     fun `sin constancia nueva ni guardada no deja guardar`() =
         runBlocking {
             val errores = guardar(datosBien.copy(constanciaUrl = null), null)
-            assertEquals("Sube tu constancia de situación fiscal", errores.constancia)
+            assertEquals("Sube tu Constancia de Situación Fiscal (CSF)", errores.constancia)
             assertNull(repo.guardados)
         }
 
@@ -219,6 +219,7 @@ class DatosFiscalesUseCasesTest {
         assertTrue(datosBien.completos)
         assertFalse(datosBien.copy(constanciaUrl = null).completos)
         assertFalse(datosBien.copy(rfc = "").completos)
+        assertTrue(datosBien.copy(correo = "").completos)
         assertFalse(DatosFiscales().completos)
     }
 }

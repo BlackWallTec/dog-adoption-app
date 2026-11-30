@@ -92,7 +92,7 @@ export const putConstancia = async (req, res) => {
     if (!TIPOS_CONSTANCIA.includes(tipo) || !Buffer.isBuffer(req.body) || req.body.length === 0) {
       return res.status(400).json({
         success: false,
-        message: "Sube tu constancia en PDF, JPG o PNG.",
+        message: "Sube tu CSF en PDF, JPG o PNG.",
       });
     }
 
@@ -105,12 +105,12 @@ export const putConstancia = async (req, res) => {
 
     return res
       .status(200)
-      .json({ success: true, message: "Constancia guardada.", data: { constancia_url: ruta } });
+      .json({ success: true, message: "CSF guardada.", data: { constancia_url: ruta } });
   } catch (error) {
     console.error("Error al guardar la constancia:", error);
     return res.status(500).json({
       success: false,
-      message: "No fue posible guardar la constancia.",
+      message: "No fue posible guardar tu CSF.",
     });
   }
 };

@@ -52,7 +52,7 @@ class GuardarDatosFiscalesUseCase
                     codigoPostal = if (!CP_REGEX.matches(limpios.codigoPostal)) "El código postal tiene 5 números" else null,
                     constancia =
                         if (constanciaNueva == null && limpios.constanciaUrl == null) {
-                            "Sube tu constancia de situación fiscal"
+                            "Sube tu Constancia de Situación Fiscal (CSF)"
                         } else {
                             null
                         },
