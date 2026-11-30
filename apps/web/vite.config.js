@@ -90,6 +90,7 @@ export default defineConfig({
         main: r("index.html"),
         login: r("HTML/htmlPerfiles/login.html"),
         registro: r("HTML/htmlPerfiles/registro.html"),
+        deleteAccount: r("HTML/htmlPerfiles/deleteAccount.html"),
         adminInicio: r("HTML/htmlInicio/adminInicio.html"),
         adminPerros: r("HTML/htmlCatalogo/adminPerros.html"),
         adminDonativos: r("HTML/htmlDonativos/adminDonativos.html"),
