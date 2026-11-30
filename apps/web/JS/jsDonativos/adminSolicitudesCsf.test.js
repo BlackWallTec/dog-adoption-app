@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import {
   obtenerDetalleSolicitudCfdi,
   obtenerSolicitudesCfdiPendientes,
-} from "./adminSolicitudesCfdi.js";
+} from "./adminSolicitudesCsf.js";
 
 const fetchMock = vi.fn();
 

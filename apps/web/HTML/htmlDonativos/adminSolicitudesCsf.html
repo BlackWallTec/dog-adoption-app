@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Solicitudes CFDI pendientes | Qariño Animal</title>
+    <title>Solicitudes CSF pendientes | Qariño Animal</title>
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Roboto:wght@400;500;700&display=swap"
@@ -13,7 +13,7 @@
       href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded"
     />
     <link rel="stylesheet" href="../../CSS/layoutAdmin.css" />
-    <link rel="stylesheet" href="../../CSS/cssDonativos/adminSolicitudesCfdi.css" />
+    <link rel="stylesheet" href="../../CSS/cssDonativos/adminSolicitudesCsf.css" />
     <script type="module" src="../../components/admin-sidebar.js"></script>
     <script type="module" src="../../components/admin-topbar.js"></script>
   </head>
@@ -25,7 +25,7 @@
         <main class="content-area cfdi-content">
           <div class="section-header">
             <div>
-              <h1 class="section-title">Solicitudes CFDI pendientes</h1>
+              <h1 class="section-title">Solicitudes CSF pendientes</h1>
               <p id="solicitudes-cfdi-contador" class="section-subtitle" role="status">
                 Cargando solicitudes...
               </p>
@@ -54,7 +54,7 @@
                 </thead>
                 <tbody id="solicitudes-cfdi-body" aria-live="polite">
                   <tr>
-                    <td colspan="7">Cargando solicitudes CFDI pendientes...</td>
+                    <td colspan="7">Cargando solicitudes CSF pendientes...</td>
                   </tr>
                 </tbody>
               </table>
@@ -71,7 +71,7 @@
     >
       <header class="cfdi-dialog-header">
         <div>
-          <h2 id="solicitud-cfdi-detalle-titulo">Detalle de solicitud CFDI</h2>
+          <h2 id="solicitud-cfdi-detalle-titulo">Detalle de solicitud CSF</h2>
           <p id="solicitud-cfdi-detalle-estado" role="status"></p>
         </div>
         <button id="solicitud-cfdi-cerrar" class="cfdi-close" type="button" aria-label="Cerrar">
@@ -106,64 +106,35 @@
             <dd id="detalle-cfdi-regimen">—</dd>
             <dt>Código postal</dt>
             <dd id="detalle-cfdi-codigo-postal">—</dd>
-            <dt>Correo de facturación</dt>
+            <dt>Correo registrado en la cuenta</dt>
             <dd id="detalle-cfdi-correo">—</dd>
-            <dt>Constancia de situación fiscal</dt>
+            <dt>CSF (Constancia de situación fiscal)</dt>
             <dd>
               <a id="detalle-cfdi-constancia" href="#" target="_blank" rel="noopener" hidden>
-                Abrir constancia
+                Abrir CSF
               </a>
               <span id="detalle-cfdi-constancia-faltante">No disponible</span>
             </dd>
           </dl>
         </section>
         <section id="cfdi-upload-section" hidden>
-          <h3>Cargar CFDI emitido</h3>
-          <form id="cfdi-upload-form">
+          <h3>Adjuntar archivos CSF</h3>
+          <div id="cfdi-attachments">
             <label class="cfdi-file-field" for="cfdi-pdf">
-              PDF del CFDI
-              <input id="cfdi-pdf" name="pdf" type="file" accept=".pdf,application/pdf" required />
+              PDF de la CSF
+              <input id="cfdi-pdf" name="pdf" type="file" accept=".pdf,application/pdf" />
             </label>
             <label class="cfdi-file-field" for="cfdi-xml">
-              XML del CFDI
-              <input
-                id="cfdi-xml"
-                name="xml"
-                type="file"
-                accept=".xml,application/xml,text/xml"
-                required
-              />
+              XML de la CSF
+              <input id="cfdi-xml" name="xml" type="file" accept=".xml,application/xml,text/xml" />
             </label>
-            <button id="cfdi-validar" class="cfdi-reload" type="button">Validar archivos</button>
-            <p id="cfdi-carga-mensaje" role="status" aria-live="polite"></p>
-            <div id="cfdi-preview" class="cfdi-preview" hidden>
-              <h4>Datos leídos del XML</h4>
-              <dl class="cfdi-fields">
-                <dt>UUID</dt>
-                <dd id="cfdi-preview-uuid"></dd>
-                <dt>RFC receptor</dt>
-                <dd id="cfdi-preview-rfc"></dd>
-                <dt>Total CFDI</dt>
-                <dd id="cfdi-preview-total"></dd>
-              </dl>
-              <h4>Revisa que el PDF corresponda al comprobante</h4>
-              <iframe id="cfdi-pdf-preview" title="Vista previa del PDF del CFDI"></iframe>
-              <label class="cfdi-confirmation" for="cfdi-confirmar-pdf">
-                <input id="cfdi-confirmar-pdf" type="checkbox" />
-                Confirmo que revisé el PDF y corresponde a los datos del XML.
-              </label>
-              <button id="cfdi-confirmar-carga" class="cfdi-reload" type="submit" disabled>
-                Guardar CFDI y enviar por correo
-              </button>
-            </div>
-          </form>
-        </section>
-        <section id="cfdi-delivery-section" hidden>
-          <h3>Entrega del CFDI</h3>
-          <p id="cfdi-correo-estado" role="status"></p>
-          <button id="cfdi-reintentar-correo" class="cfdi-reload" type="button" hidden>
-            Reintentar envío por correo
-          </button>
+            <p id="cfdi-carga-mensaje" role="status" aria-live="polite">
+              Adjunta el PDF y el XML. No se subirán ni enviarán hasta que se apruebe el flujo.
+            </p>
+            <button id="cfdi-enviar-correo" class="cfdi-reload" type="button" disabled hidden>
+              Enviar por correo
+            </button>
+          </div>
         </section>
       </div>
       <footer class="cfdi-dialog-footer">
@@ -171,6 +142,6 @@
       </footer>
     </dialog>
 
-    <script type="module" src="../../JS/jsDonativos/adminSolicitudesCfdi.view.js"></script>
+    <script type="module" src="../../JS/jsDonativos/adminSolicitudesCsf.view.js"></script>
   </body>
 </html>
