@@ -27,6 +27,14 @@ data class UserDTO(
     @SerializedName("rol") val rol: String?,
 )
 
+data class EliminarCuentaDTO(
+    @SerializedName("confirmar") val confirmar: Boolean,
+)
+
+data class EliminarCuentaResponseDTO(
+    @SerializedName("ok") val ok: Boolean?,
+)
+
 private fun respuestaInvalida(): Nothing =
     throw ErrorApi("No pudimos interpretar la respuesta del servidor.")
 

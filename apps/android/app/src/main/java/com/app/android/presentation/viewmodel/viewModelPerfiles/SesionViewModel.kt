@@ -6,6 +6,7 @@ import com.app.android.domain.entities.entitiesPerfiles.ErrorApi
 import com.app.android.domain.entities.entitiesPerfiles.Perfil
 import com.app.android.domain.entities.entitiesPerfiles.Sesion
 import com.app.android.domain.useCases.useCasesPerfiles.CerrarSesionUseCase
+import com.app.android.domain.useCases.useCasesPerfiles.EliminarCuentaUseCase
 import com.app.android.domain.useCases.useCasesPerfiles.ObtenerPerfilUseCase
 import com.app.android.domain.useCases.useCasesPerfiles.RestaurarSesionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,6 +24,8 @@ data class SesionUiState(
     val cargandoPerfil: Boolean = false,
     val cerrando: Boolean = false,
     val error: String? = null,
+    val eliminando: Boolean = false,
+    val avisoCuenta: String? = null,
 )
 
 @HiltViewModel
@@ -30,11 +33,14 @@ class SesionViewModel @Inject constructor(
     private val restaurarSesion: RestaurarSesionUseCase,
     private val obtenerPerfil: ObtenerPerfilUseCase,
     private val cerrarSesion: CerrarSesionUseCase,
-) : ViewModel() {
+    private val eliminarCuentaUseCase: EliminarCuentaUseCase,
+
+    ) : ViewModel() {
     // Iniciando MutableStateFlow con un valor inicial de SesionUiState(),
     // que será observado y actualizado conforme a cambios
     // No quieres que tu _state quede expuesto más allá del viewmodel
     private val _state = MutableStateFlow(SesionUiState())
+
     // Por eso se representa como un StateFlow READONLY
     val state = _state.asStateFlow()
 
@@ -50,7 +56,7 @@ class SesionViewModel @Inject constructor(
     //
     fun restaurar() {
 
-        if (_state.value.cerrando) return
+        if (_state.value.cerrando || _state.value.eliminando) return
 
         sesionJob?.cancel()
         perfilJob?.cancel()
@@ -78,14 +84,15 @@ class SesionViewModel @Inject constructor(
     }
 
     fun consultarPerfil() {
-        if (_state.value.sesion == null || _state.value.cerrando || perfilJob?.isActive == true)
+        if (_state.value.sesion == null || _state.value.cerrando || _state.value.eliminando || perfilJob?.isActive == true)
             return
 
         _state.update { it.copy(cargandoPerfil = true, error = null) }
 
         perfilJob = viewModelScope.launch {
             obtenerPerfil().fold(
-                onSuccess = { perfil -> _state.update {
+                onSuccess = { perfil ->
+                    _state.update {
                         it.copy(perfil = perfil, cargandoPerfil = false)
                     }
                 },
@@ -102,18 +109,63 @@ class SesionViewModel @Inject constructor(
     }
 
     fun salir() {
-        if (_state.value.cerrando) return
+        if (_state.value.cerrando || _state.value.eliminando) return
         sesionJob?.cancel()
         perfilJob?.cancel()
         _state.update { it.copy(cerrando = true, cargandoPerfil = false, error = null) }
         sesionJob = viewModelScope.launch {
             cerrarSesion().fold(
                 onSuccess = { _state.value = SesionUiState(comprobando = false) },
-                onFailure = { error -> _state.update {
+                onFailure = { error ->
+                    _state.update {
                         it.copy(cerrando = false, error = error.message)
                     }
                 },
             )
         }
+    }
+
+    fun eliminarCuenta() {
+        val estado = _state.value
+        if (estado.sesion?.usuario?.rol != "Cliente" || estado.cerrando || estado.eliminando) return
+
+        sesionJob?.cancel()
+        perfilJob?.cancel()
+        _state.update { it.copy(eliminando = true, cargandoPerfil = false, error = null) }
+
+        sesionJob = viewModelScope.launch {
+            eliminarCuentaUseCase().fold(
+                onSuccess = {
+                    val limpieza = cerrarSesion()
+                    _state.value = SesionUiState(
+                        comprobando = false,
+                        avisoCuenta = if (limpieza.isSuccess) {
+                            "Tu cuenta se eliminó correctamente."
+                        } else {
+                            "Tu cuenta se eliminó. No pudimos borrar la sesión guardada."
+                        },
+                    )
+                },
+                onFailure = { error ->
+                    if ((error as? ErrorApi)?.sesionExpirada == true) {
+                        _state.value = SesionUiState(
+                            comprobando = false,
+                            avisoCuenta = "Tu sesión expiró. Inicia sesión de nuevo.",
+                        )
+                    } else {
+                        _state.update {
+                            it.copy(
+                                eliminando = false,
+                                error = error.message ?: "No pudimos confirmar la eliminación.",
+                            )
+                        }
+                    }
+                },
+            )
+        }
+    }
+
+    fun limpiarAvisoCuenta() {
+        _state.update { it.copy(avisoCuenta = null) }
     }
 }

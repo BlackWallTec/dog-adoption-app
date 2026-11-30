@@ -21,15 +21,19 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.app.android.BuildConfig
+import androidx.core.net.toUri
 import com.app.android.domain.entities.entitiesPerfiles.Sesion
 import com.app.android.presentation.view.atomicDesign.page.ConfirmarRoute
 import com.app.android.presentation.view.atomicDesign.page.DonativoEnviadoScreen
 import com.app.android.presentation.view.atomicDesign.page.SeccionSolicitud
-import com.app.android.presentation.view.atomicDesign.page.TuHogarScreen
 import com.app.android.presentation.view.atomicDesign.page.UploadDocumentsRoute
 import com.app.android.presentation.view.viewsCatalogo.CatalogoFiltrosRoute
 import com.app.android.presentation.view.viewsCatalogo.DogDetailScreenView
-import com.app.android.presentation.view.viewsCatalogo.PerroScreen
 import com.app.android.presentation.view.viewsConfiguracion.ConfiguracionScreen
 import com.app.android.presentation.view.viewsDonativos.DatosFiscalesRoute
 import com.app.android.presentation.view.viewsDonativos.DonarDineroRoute
@@ -272,6 +276,13 @@ fun AppNavigation() {
 
         // Conecto los botones de cuenta sin meter peticiones de red en la vista.
         composable(route = Screen.Cuenta.ruta) {
+            var revisarSesionAlVolver by rememberSaveable { mutableStateOf(false) }
+            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+                if (revisarSesionAlVolver) {
+                    revisarSesionAlVolver = false
+                    sesionViewModel.restaurar()
+                }
+            }
             ConSesion(estadoSesion, navController, sesionViewModel, { destinoTrasLogin = it }) {
                 CuentaScreen(
                     state = estadoSesion,
@@ -282,6 +293,21 @@ fun AppNavigation() {
                         sesionViewModel.salir()
                     },
                     onLogin = navController::irAlLogin,
+                    onDelete = abrir@{
+                        val enlace = "${BuildConfig.BASE_URL.trimEnd('/')}/HTML/htmlPerfiles/deleteAccount.html"
+                        if ( enlace.isBlank()) {
+                            Toast.makeText(context, "El enlace no esta disponible", Toast.LENGTH_SHORT).show()
+                            return@abrir
+                        }
+
+                        try {
+                            revisarSesionAlVolver = true
+                            context.startActivity(Intent(Intent.ACTION_VIEW, enlace.toUri()))
+                        } catch (_ : ActivityNotFoundException) {
+                            revisarSesionAlVolver = false
+                            Toast.makeText(context, "No se pudo abrir el enlace", Toast.LENGTH_SHORT).show()
+                        }
+                    },
                 )
             }
         }

@@ -3,8 +3,14 @@ package com.app.android.presentation.view.viewsPerfiles
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -25,6 +31,7 @@ fun CuentaScreen(
     onCatalog: () -> Unit,
     onLogout: () -> Unit,
     onLogin: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     // Mientras se revisa la sesión, todavía no muestro datos de la cuenta.
     if (state.comprobando) {
@@ -35,6 +42,7 @@ fun CuentaScreen(
     val sesion = state.sesion
     // Si ya no hay sesión, ofrezco entrar otra vez sin mostrar datos anteriores.
     if (sesion == null) {
+        var mostrarConfirmacion by remember { mutableStateOf(false) }
         Column(
             Modifier.fillMaxSize().padding(24.dp),
             verticalArrangement = Arrangement.Center,
@@ -73,6 +81,15 @@ fun CuentaScreen(
             }
             AppButton("Ver catálogo", onCatalog, Modifier.fillMaxWidth(), enabled = !state.cerrando)
             AppButton("Cerrar sesión", onLogout, Modifier.fillMaxWidth().testTag("account_logout"), variant = ButtonVariant.Outlined, isLoading = state.cerrando)
+            if (sesion.usuario.rol == "Cliente") {
+                AppButton(
+                    text = "Eliminar Cuenta",
+                    onClick = onDelete,
+                    modifier = Modifier.fillMaxWidth().testTag("account_delete"),
+                    variant = ButtonVariant.Danger,
+                    enabled = !state.cerrando,
+                    )
+            }
         }
     }
 }
@@ -110,7 +127,7 @@ private fun CuentaPreview() {
     AndroidTheme {
         CuentaScreen(
             state = SesionUiState(sesion = sesion, comprobando = false, cargandoPerfil = true),
-            onRetry = {}, onCatalog = {}, onLogout = {}, onLogin = {},
+            onRetry = {}, onCatalog = {}, onLogout = {}, onLogin = {}, onDelete = {},
         )
     }
 }
