@@ -240,6 +240,7 @@ fun AppNavigation() {
                     navController.navigate(Screen.MisVoluntariados.ruta)
                 },
                 onDatosFiscales = { navController.navigate(Screen.DatosFiscales.ruta) },
+                onMisDonativos = { navController.navigate(Screen.MisDonativos.ruta) },
             )
         }
 

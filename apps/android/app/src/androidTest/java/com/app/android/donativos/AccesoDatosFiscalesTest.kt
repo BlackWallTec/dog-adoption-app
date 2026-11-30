@@ -11,7 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-// HU45: el donante entra a sus datos fiscales desde Configuración
+// HU45: el donante entra a sus datos fiscales (y a sus donativos) desde Configuración
 class AccesoDatosFiscalesTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -19,6 +19,7 @@ class AccesoDatosFiscalesTest {
     private fun mostrarConfiguracion(
         onDatosFiscales: () -> Unit = {},
         onMiCuenta: () -> Unit = {},
+        onMisDonativos: () -> Unit = {},
     ) {
         composeRule.setContent {
             QarinoTheme {
@@ -28,6 +29,7 @@ class AccesoDatosFiscalesTest {
                     onMisSolicitudes = {},
                     onMisProgramas = {},
                     onDatosFiscales = onDatosFiscales,
+                    onMisDonativos = onMisDonativos,
                 )
             }
         }
@@ -49,10 +51,27 @@ class AccesoDatosFiscalesTest {
     }
 
     @Test
-    fun al_tocar_mi_cuenta_navega() {
+    fun al_tocar_mis_datos_navega_a_mi_cuenta() {
         var abrio = false
         mostrarConfiguracion(onMiCuenta = { abrio = true })
-        composeRule.onNodeWithText("Mi cuenta").performScrollTo().performClick()
+        composeRule.onNodeWithText("Mis datos").performScrollTo().performClick()
+        assertTrue(abrio)
+    }
+
+    @Test
+    fun agrupa_en_mi_cuenta_y_mi_actividad() {
+        mostrarConfiguracion()
+        composeRule.onNodeWithText("Mi cuenta").assertIsDisplayed()
+        composeRule.onNodeWithText("Mi actividad").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Mi perfil").assertDoesNotExist()
+        composeRule.onNodeWithText("Tu cuenta").assertDoesNotExist()
+    }
+
+    @Test
+    fun al_tocar_mis_donativos_navega() {
+        var abrio = false
+        mostrarConfiguracion(onMisDonativos = { abrio = true })
+        composeRule.onNodeWithText("Mis donativos").performScrollTo().performClick()
         assertTrue(abrio)
     }
 }

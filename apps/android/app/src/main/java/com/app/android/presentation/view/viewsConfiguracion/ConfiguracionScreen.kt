@@ -13,12 +13,14 @@ fun ConfiguracionScreen(
     onMisSolicitudes: () -> Unit,
     onMisProgramas: () -> Unit,
     onDatosFiscales: () -> Unit,
+    onMisDonativos: () -> Unit,
 ) {
     QConfiguracionPage(
         onMyAccountClick = onMiCuenta,
         onMyRequestsClick = onMisSolicitudes,
         onMyProgramsClick = onMisProgramas,
         onFiscalDataClick = onDatosFiscales,
+        onMyDonationsClick = onMisDonativos,
         onTabSelected = { onNavSelect(it.ordinal) },
     )
 }
@@ -33,6 +35,7 @@ private fun ConfiguracionPreview() {
             onMisSolicitudes = {},
             onMisProgramas = {},
             onDatosFiscales = {},
+            onMisDonativos = {},
         )
     }
 }

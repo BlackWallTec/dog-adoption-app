@@ -309,6 +309,7 @@ private val galleryPages: List<Pair<String, @Composable () -> Unit>> =
                 onMyRequestsClick = {},
                 onMyProgramsClick = {},
                 onFiscalDataClick = {},
+                onMyDonationsClick = {},
                 onTabSelected = {},
             )
         },
