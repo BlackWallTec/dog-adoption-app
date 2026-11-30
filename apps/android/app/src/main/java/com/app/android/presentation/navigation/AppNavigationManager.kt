@@ -172,6 +172,12 @@ fun AppNavigation() {
     val sesionViewModel: SesionViewModel = hiltViewModel()
     val estadoSesion by sesionViewModel.state.collectAsStateWithLifecycle()
 
+    LaunchedEffect(estadoSesion.avisoCuenta) {
+        val aviso = estadoSesion.avisoCuenta ?: return@LaunchedEffect
+        Toast.makeText(context, aviso, Toast.LENGTH_LONG).show()
+        sesionViewModel.limpiarAvisoCuenta()
+    }
+
     // 2. El NavHost donde defines la pantalla de inicio (startDestination)
     NavHost(
         navController = navController,
@@ -276,13 +282,6 @@ fun AppNavigation() {
 
         // Conecto los botones de cuenta sin meter peticiones de red en la vista.
         composable(route = Screen.Cuenta.ruta) {
-            var revisarSesionAlVolver by rememberSaveable { mutableStateOf(false) }
-            LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-                if (revisarSesionAlVolver) {
-                    revisarSesionAlVolver = false
-                    sesionViewModel.restaurar()
-                }
-            }
             ConSesion(estadoSesion, navController, sesionViewModel, { destinoTrasLogin = it }) {
                 CuentaScreen(
                     state = estadoSesion,
@@ -293,21 +292,7 @@ fun AppNavigation() {
                         sesionViewModel.salir()
                     },
                     onLogin = navController::irAlLogin,
-                    onDelete = abrir@{
-                        val enlace = "${BuildConfig.BASE_URL.trimEnd('/')}/HTML/htmlPerfiles/deleteAccount.html"
-                        if ( enlace.isBlank()) {
-                            Toast.makeText(context, "El enlace no esta disponible", Toast.LENGTH_SHORT).show()
-                            return@abrir
-                        }
-
-                        try {
-                            revisarSesionAlVolver = true
-                            context.startActivity(Intent(Intent.ACTION_VIEW, enlace.toUri()))
-                        } catch (_ : ActivityNotFoundException) {
-                            revisarSesionAlVolver = false
-                            Toast.makeText(context, "No se pudo abrir el enlace", Toast.LENGTH_SHORT).show()
-                        }
-                    },
+                    onDelete = sesionViewModel::eliminarCuenta,
                 )
             }
         }

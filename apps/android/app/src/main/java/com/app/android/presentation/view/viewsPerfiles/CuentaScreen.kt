@@ -3,14 +3,12 @@ package com.app.android.presentation.view.viewsPerfiles
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -20,6 +18,7 @@ import com.app.android.domain.entities.entitiesPerfiles.Sesion
 import com.app.android.domain.entities.entitiesPerfiles.Usuario
 import com.app.android.presentation.view.atomicDesign.atomic.AppButton
 import com.app.android.presentation.view.atomicDesign.atomic.ButtonVariant
+import com.app.android.presentation.view.atomicDesign.organism.ConfirmActionDialog
 import com.app.android.presentation.view.ui.theme.AndroidTheme
 import com.app.android.presentation.viewmodel.viewModelPerfiles.SesionUiState
 
@@ -41,8 +40,8 @@ fun CuentaScreen(
 
     val sesion = state.sesion
     // Si ya no hay sesión, ofrezco entrar otra vez sin mostrar datos anteriores.
+
     if (sesion == null) {
-        var mostrarConfirmacion by remember { mutableStateOf(false) }
         Column(
             Modifier.fillMaxSize().padding(24.dp),
             verticalArrangement = Arrangement.Center,
@@ -55,6 +54,21 @@ fun CuentaScreen(
         return
     }
 
+    var mostrarConfirmacion by remember(sesion.usuario.id) { mutableStateOf(false) }
+
+    if (mostrarConfirmacion) {
+        ConfirmActionDialog(
+            titulo = "¿Eliminar tu cuenta?",
+            descripcion = "Perderás el acceso a tu perfil. Esta acción es permanente.",
+            textoConfirmar = "Eliminar",
+            textoVolver = "Cancelar",
+            onConfirmar = {
+                mostrarConfirmacion = false
+                onDelete()
+            },
+            onDismiss = { mostrarConfirmacion = false },
+        )
+    }
     Scaffold(containerColor = MaterialTheme.colorScheme.surface, topBar = {
         TopAppBar(title = { Text("Mi cuenta") }, colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface))
     }) { padding ->
@@ -84,10 +98,11 @@ fun CuentaScreen(
             if (sesion.usuario.rol == "Cliente") {
                 AppButton(
                     text = "Eliminar Cuenta",
-                    onClick = onDelete,
+                    onClick = { mostrarConfirmacion = true},
+                    isLoading = state.eliminando,
+                    enabled = !state.cerrando && !state.eliminando,
                     modifier = Modifier.fillMaxWidth().testTag("account_delete"),
                     variant = ButtonVariant.Danger,
-                    enabled = !state.cerrando,
                     )
             }
         }
