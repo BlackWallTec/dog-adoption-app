@@ -7,7 +7,7 @@ data class DatosFiscales(
     val razonSocial: String = "",
     val regimenFiscal: String = "", // la clave del SAT, ej. "626"
     val codigoPostal: String = "",
-    val correoFacturacion: String = "",
+    val correo: String = "",
     val constanciaUrl: String? = null, // null = todavía no sube su constancia
 ) {
     // Si falta algo se le muestra el aviso de "aún no has guardado tus datos"

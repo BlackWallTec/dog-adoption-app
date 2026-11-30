@@ -23,7 +23,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.CircularProgressIndicator
@@ -95,7 +94,6 @@ fun DatosFiscalesScreen(
     onRazonSocialChange: (String) -> Unit,
     onRegimenChange: (String) -> Unit,
     onCodigoPostalChange: (String) -> Unit,
-    onCorreoChange: (String) -> Unit,
     onConstanciaSeleccionada: (ConstanciaArchivo, String) -> Unit,
     onConstanciaInvalida: (String) -> Unit,
     onMensajeMostrado: () -> Unit,
@@ -201,7 +199,6 @@ fun DatosFiscalesScreen(
                     onRazonSocialChange = onRazonSocialChange,
                     onRegimenChange = onRegimenChange,
                     onCodigoPostalChange = onCodigoPostalChange,
-                    onCorreoChange = onCorreoChange,
                     onSubirClick = { selectorArchivo.launch(TIPOS_CONSTANCIA) },
                     onGuardarClick = onGuardarClick,
                     onCancelarClick = onBackClick,
@@ -224,7 +221,6 @@ private fun FormularioDatosFiscales(
     onRazonSocialChange: (String) -> Unit,
     onRegimenChange: (String) -> Unit,
     onCodigoPostalChange: (String) -> Unit,
-    onCorreoChange: (String) -> Unit,
     onSubirClick: () -> Unit,
     onGuardarClick: () -> Unit,
     onCancelarClick: () -> Unit,
@@ -297,19 +293,28 @@ private fun FormularioDatosFiscales(
                 teclado = KeyboardType.Number,
             )
             HorizontalDivider(color = Surface)
-            CampoFiscal(
-                etiqueta = "Correo de facturación",
-                valor = datos.correoFacturacion,
-                onValueChange = onCorreoChange,
-                placeholder = "correo@ejemplo.com",
-                error = errores.correoFacturacion,
-                icono = Icons.Outlined.Email,
-                teclado = KeyboardType.Email,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "Correo de tu cuenta",
+                    color = InverseSurface.copy(alpha = 0.7f),
+                    fontSize = 12.sp,
+                )
+                Text(
+                    text = datos.correo.ifBlank { "No disponible" },
+                    color = InverseSurface,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+                Text(
+                    text = "El CFDI se enviará al correo asociado a tu cuenta.",
+                    color = InverseSurface.copy(alpha = 0.7f),
+                    fontSize = 12.sp,
+                )
+            }
         }
 
         Text(
-            text = "Constancia de situación fiscal",
+            text = "CSF (Constancia de situación fiscal)",
             color = InverseSurface,
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
@@ -318,7 +323,7 @@ private fun FormularioDatosFiscales(
         when {
             constanciaNueva != null -> {
                 FileUploadCard(
-                    title = "Constancia",
+                    title = "CSF",
                     fileName = constanciaNueva,
                     fileInfo = infoConstancia,
                     onClick = onSubirClick,
@@ -326,7 +331,7 @@ private fun FormularioDatosFiscales(
             }
             datos.constanciaUrl != null -> {
                 FileUploadCard(
-                    title = "Constancia",
+                    title = "CSF",
                     fileName = datos.constanciaUrl.substringAfterLast("/"),
                     fileInfo = "Guardada · Toca para cambiarla",
                     onClick = onSubirClick,
@@ -521,7 +526,7 @@ private fun SubirConstanciaVacia(onClick: () -> Unit) {
             modifier = Modifier.size(24.dp),
         )
         Text(
-            text = "Subir constancia",
+            text = "Subir CSF",
             color = InverseSurface,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
@@ -560,7 +565,7 @@ fun DatosFiscalesScreenVacioPreview() {
         DatosFiscalesScreen(
             cargando = false,
             errorCarga = null,
-            datos = DatosFiscales(correoFacturacion = "sofia.garcia@correo.com"),
+            datos = DatosFiscales(correo = "sofia.garcia@correo.com"),
             yaGuardados = false,
             constanciaNueva = null,
             infoConstancia = "",
@@ -572,7 +577,6 @@ fun DatosFiscalesScreenVacioPreview() {
             onRazonSocialChange = {},
             onRegimenChange = {},
             onCodigoPostalChange = {},
-            onCorreoChange = {},
             onConstanciaSeleccionada = { _, _ -> },
             onConstanciaInvalida = {},
             onMensajeMostrado = {},
@@ -590,7 +594,7 @@ fun DatosFiscalesScreenErroresPreview() {
         DatosFiscalesScreen(
             cargando = false,
             errorCarga = null,
-            datos = DatosFiscales(rfc = "GALS95", regimenFiscal = "626", correoFacturacion = "sofia.garcia@correo.com"),
+            datos = DatosFiscales(rfc = "GALS95", regimenFiscal = "626", correo = "sofia.garcia@correo.com"),
             yaGuardados = false,
             constanciaNueva = null,
             infoConstancia = "",
@@ -608,7 +612,6 @@ fun DatosFiscalesScreenErroresPreview() {
             onRazonSocialChange = {},
             onRegimenChange = {},
             onCodigoPostalChange = {},
-            onCorreoChange = {},
             onConstanciaSeleccionada = { _, _ -> },
             onConstanciaInvalida = {},
             onMensajeMostrado = {},

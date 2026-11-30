@@ -8,7 +8,6 @@ import javax.inject.Inject
 // RFC: 3 letras (empresa) o 4 (persona) + fecha + homoclave. Igual que en el backend
 private val RFC_REGEX = Regex("^[A-ZÑ&]{3,4}\\d{6}[A-Z\\d]{3}$")
 private val CP_REGEX = Regex("^\\d{5}$")
-private val CORREO_REGEX = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
 
 // CA-02: si falta un dato se le marca cuál. null = está bien
 data class ErroresDatosFiscales(
@@ -16,13 +15,11 @@ data class ErroresDatosFiscales(
     val razonSocial: String? = null,
     val regimenFiscal: String? = null,
     val codigoPostal: String? = null,
-    val correoFacturacion: String? = null,
     val constancia: String? = null,
 ) {
     val hayErrores: Boolean
         get() =
-            listOf(rfc, razonSocial, regimenFiscal, codigoPostal, correoFacturacion, constancia)
-                .any { it != null }
+            listOf(rfc, razonSocial, regimenFiscal, codigoPostal, constancia).any { it != null }
 }
 
 class GuardarDatosFiscalesUseCase
@@ -40,7 +37,6 @@ class GuardarDatosFiscalesUseCase
                     rfc = datos.rfc.trim().uppercase(),
                     razonSocial = datos.razonSocial.trim(),
                     codigoPostal = datos.codigoPostal.trim(),
-                    correoFacturacion = datos.correoFacturacion.trim(),
                 )
 
             val errores =
@@ -54,8 +50,6 @@ class GuardarDatosFiscalesUseCase
                     razonSocial = if (limpios.razonSocial.isEmpty()) "Escribe tu razón social" else null,
                     regimenFiscal = if (limpios.regimenFiscal.isEmpty()) "Selecciona tu régimen fiscal" else null,
                     codigoPostal = if (!CP_REGEX.matches(limpios.codigoPostal)) "El código postal tiene 5 números" else null,
-                    correoFacturacion =
-                        if (!CORREO_REGEX.matches(limpios.correoFacturacion)) "Escribe un correo válido" else null,
                     constancia =
                         if (constanciaNueva == null && limpios.constanciaUrl == null) {
                             "Sube tu constancia de situación fiscal"

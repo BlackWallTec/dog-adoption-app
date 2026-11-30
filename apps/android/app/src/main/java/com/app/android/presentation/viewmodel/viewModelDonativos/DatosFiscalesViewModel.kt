@@ -93,11 +93,6 @@ class DatosFiscalesViewModel
                 it.copy(datos = it.datos.copy(codigoPostal = limpio), errores = it.errores.copy(codigoPostal = null))
             }
 
-        fun onCorreoChange(valor: String) =
-            editar {
-                it.copy(datos = it.datos.copy(correoFacturacion = valor), errores = it.errores.copy(correoFacturacion = null))
-            }
-
         fun onConstanciaSeleccionada(
             archivo: ConstanciaArchivo,
             info: String,

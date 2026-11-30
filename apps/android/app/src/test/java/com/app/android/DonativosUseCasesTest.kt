@@ -84,7 +84,7 @@ class DatosFiscalesUseCasesTest {
             razonSocial = "Sofía Gómez",
             regimenFiscal = "626",
             codigoPostal = "76000",
-            correoFacturacion = "sofia@gmail.com",
+            correo = "sofia@gmail.com",
             constanciaUrl = "usuario1/constancia.pdf",
         )
 
@@ -105,7 +105,6 @@ class DatosFiscalesUseCasesTest {
                     rfc = "  goms990101ab1 ",
                     razonSocial = " Sofía Gómez ",
                     codigoPostal = " 76000 ",
-                    correoFacturacion = " sofia@gmail.com ",
                 )
             guardar(sucios, null)
             assertEquals(datosBien, repo.guardados)
@@ -142,7 +141,6 @@ class DatosFiscalesUseCasesTest {
             assertNotNull(errores.razonSocial)
             assertNotNull(errores.regimenFiscal)
             assertNotNull(errores.codigoPostal)
-            assertNotNull(errores.correoFacturacion)
             assertNotNull(errores.constancia)
             assertNull(repo.guardados)
         }
@@ -174,11 +172,14 @@ class DatosFiscalesUseCasesTest {
         }
 
     @Test
-    fun `correo sin arroba o sin dominio se marca`() =
+    fun `el correo de cuenta no se valida como dato fiscal`() =
         runBlocking {
-            assertNotNull(guardar(datosBien.copy(correoFacturacion = "sofia.com"), null).correoFacturacion)
-            assertNotNull(guardar(datosBien.copy(correoFacturacion = "sofia@gmail"), null).correoFacturacion)
-            assertNull(repo.guardados)
+            val datos = datosBien.copy(correo = "")
+
+            val errores = guardar(datos, null)
+
+            assertFalse(errores.hayErrores)
+            assertEquals(datos, repo.guardados)
         }
 
     @Test

@@ -43,7 +43,6 @@ fun DatosFiscalesRoute(
         onRazonSocialChange = viewModel::onRazonSocialChange,
         onRegimenChange = viewModel::onRegimenChange,
         onCodigoPostalChange = viewModel::onCodigoPostalChange,
-        onCorreoChange = viewModel::onCorreoChange,
         onConstanciaSeleccionada = viewModel::onConstanciaSeleccionada,
         onConstanciaInvalida = viewModel::onConstanciaInvalida,
         onMensajeMostrado = viewModel::onMensajeMostrado,
