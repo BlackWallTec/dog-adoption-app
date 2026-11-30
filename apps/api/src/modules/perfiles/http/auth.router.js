@@ -48,4 +48,7 @@ router.get("/codigos-postales", cpController.getCodigosPostales);
 // Notar cómo aquí sí verifica al token. Sólo consulta, por eso es GET
 router.get("/me", verificarToken, authController.getMe);
 
+// Baja de cuenta: el rol se valida en la base (Cliente a sí mismo, Root a Administradores)
+router.delete("/cuenta", verificarToken, authController.deleteCuenta);
+
 export default router;
