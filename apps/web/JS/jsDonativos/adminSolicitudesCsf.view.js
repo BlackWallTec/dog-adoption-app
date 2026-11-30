@@ -15,6 +15,7 @@ const etiquetaPdf = inputPdf?.closest("label");
 const etiquetaXml = inputXml?.closest("label");
 const mensajeCarga = document.getElementById("cfdi-carga-mensaje");
 const botonEnviarCorreo = document.getElementById("cfdi-enviar-correo");
+const botonReemplazar = document.getElementById("cfdi-reemplazar-archivos");
 const seccionCarga = document.getElementById("cfdi-upload-section");
 let solicitudActualId = null;
 
@@ -136,15 +137,23 @@ function actualizarDetalle(detalle) {
   if (inputXml) inputXml.value = "";
   const archivosCargados = detalle.cfdi?.archivos_cargados === true;
   const puedeReintentar =
-    archivosCargados && detalle.cfdi?.correo_estado === "Error" && detalle.listo_para_emitir;
+    archivosCargados &&
+    ["Error", "Pendiente de envío"].includes(detalle.cfdi?.correo_estado) &&
+    detalle.listo_para_emitir;
+  const puedeReemplazar = puedeReintentar && detalle.cfdi?.correo_estado === "Error";
   if (seccionCarga) {
     seccionCarga.hidden =
       detalle.listo_para_emitir !== true || (archivosCargados && !puedeReintentar);
   }
   if (etiquetaPdf) etiquetaPdf.hidden = puedeReintentar;
   if (etiquetaXml) etiquetaXml.hidden = puedeReintentar;
+  if (botonReemplazar) {
+    botonReemplazar.hidden = !puedeReemplazar;
+    botonReemplazar.textContent = "Cambiar PDF y XML";
+  }
   if (botonEnviarCorreo) {
     botonEnviarCorreo.dataset.reintentar = String(puedeReintentar);
+    botonEnviarCorreo.dataset.reemplazar = "false";
     botonEnviarCorreo.textContent = puedeReintentar
       ? "Reintentar envío por correo"
       : "Enviar por correo";
@@ -198,15 +207,41 @@ function activarReintento(mensaje) {
   if (etiquetaXml) etiquetaXml.hidden = true;
   if (botonEnviarCorreo) {
     botonEnviarCorreo.dataset.reintentar = "true";
+    botonEnviarCorreo.dataset.reemplazar = "false";
     botonEnviarCorreo.textContent = "Reintentar envío por correo";
     botonEnviarCorreo.hidden = false;
     botonEnviarCorreo.disabled = false;
+  }
+  if (botonReemplazar) {
+    botonReemplazar.hidden = false;
+    botonReemplazar.disabled = false;
+    botonReemplazar.textContent = "Cambiar PDF y XML";
   }
   if (mensajeCarga) {
     mensajeCarga.textContent = mensaje;
     mensajeCarga.dataset.error = "true";
   }
 }
+
+botonReemplazar?.addEventListener("click", () => {
+  if (botonEnviarCorreo?.dataset.reemplazar === "true") {
+    activarReintento("Se conservan los archivos guardados. Puedes reintentar el correo.");
+    return;
+  }
+  botonReemplazar.textContent = "Usar archivos guardados";
+  if (etiquetaPdf) etiquetaPdf.hidden = false;
+  if (etiquetaXml) etiquetaXml.hidden = false;
+  if (botonEnviarCorreo) {
+    botonEnviarCorreo.dataset.reintentar = "false";
+    botonEnviarCorreo.dataset.reemplazar = "true";
+    botonEnviarCorreo.textContent = "Reemplazar y enviar por correo";
+  }
+  actualizarEstadoAdjuntos();
+  if (mensajeCarga) {
+    mensajeCarga.textContent =
+      "Selecciona un nuevo PDF y XML. Al enviar, reemplazarán los archivos guardados.";
+  }
+});
 
 function mostrarErrorEnvio(error) {
   if (error.message === "NO_AUTENTICADO") {
@@ -240,6 +275,7 @@ botonEnviarCorreo?.addEventListener("click", async () => {
   if (!solicitudActualId) return;
 
   const esReintento = botonEnviarCorreo.dataset.reintentar === "true";
+  const esReemplazo = botonEnviarCorreo.dataset.reemplazar === "true";
   const pdf = inputPdf?.files?.[0];
   const xml = inputXml?.files?.[0];
   if (!esReintento && (!pdf || !xml)) {
@@ -248,6 +284,9 @@ botonEnviarCorreo?.addEventListener("click", async () => {
   }
 
   botonEnviarCorreo.disabled = true;
+  if (botonReemplazar) botonReemplazar.disabled = true;
+  if (inputPdf) inputPdf.disabled = true;
+  if (inputXml) inputXml.disabled = true;
   botonEnviarCorreo.textContent = esReintento ? "Reintentando..." : "Enviando...";
   if (mensajeCarga) {
     mensajeCarga.textContent = "Guardando los archivos y enviando el correo...";
@@ -257,10 +296,11 @@ botonEnviarCorreo?.addEventListener("click", async () => {
   try {
     const resultado = esReintento
       ? await reintentarEnvioCsf(solicitudActualId)
-      : await cargarArchivosCsfYEnviarCorreo(solicitudActualId, pdf, xml);
+      : await cargarArchivosCsfYEnviarCorreo(solicitudActualId, pdf, xml, esReemplazo);
 
     if (resultado.correo.estado === "Enviado") {
       botonEnviarCorreo.hidden = true;
+      if (botonReemplazar) botonReemplazar.hidden = true;
       if (seccionCarga) seccionCarga.hidden = true;
       if (mensajeCarga) {
         mensajeCarga.textContent =
@@ -283,13 +323,21 @@ botonEnviarCorreo?.addEventListener("click", async () => {
       botonEnviarCorreo.textContent = "Reintentar envío por correo";
       botonEnviarCorreo.disabled = false;
     } else {
-      botonEnviarCorreo.textContent = "Enviar por correo";
+      botonEnviarCorreo.textContent = esReemplazo
+        ? "Reemplazar y enviar por correo"
+        : "Enviar por correo";
       botonEnviarCorreo.disabled = !(inputPdf?.files?.length && inputXml?.files?.length);
     }
     if (mensajeCarga) {
-      mensajeCarga.textContent = mostrarErrorEnvio(error);
+      mensajeCarga.textContent = esReemplazo
+        ? `${mostrarErrorEnvio(error)} Actualiza la solicitud para comprobar qué archivos quedaron guardados.`
+        : mostrarErrorEnvio(error);
       mensajeCarga.dataset.error = "true";
     }
+  } finally {
+    if (inputPdf) inputPdf.disabled = false;
+    if (inputXml) inputXml.disabled = false;
+    if (botonReemplazar) botonReemplazar.disabled = false;
   }
 });
 

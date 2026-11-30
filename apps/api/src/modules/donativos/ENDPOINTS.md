@@ -108,3 +108,10 @@ Prefijo: `/api/donativos`
 
 - 200 `{ almacenado, correo: { estado } }`
 - 409 sin CFDI cargado, correo ya enviado o en proceso
+
+**`POST /admin/solicitudes-cfdi/:idSolicitud/reemplazar-archivos`** (HU57)
+
+- Solo para solicitudes pendientes con ambos archivos guardados y correo en estado `Error`.
+- Multipart con un nuevo `pdf` y `xml` (máx. 10 MB cada uno); comprueba sus extensiones, los guarda y vuelve a intentar el envío por Gmail.
+- 200 `{ almacenado, correo: { estado: "Enviado" | "Error" } }`
+- Si falla la carga, los archivos anteriores siguen asociados. Si falla el correo, se conservan los nuevos archivos para reintentar.

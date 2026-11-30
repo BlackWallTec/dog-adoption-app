@@ -89,14 +89,15 @@ export async function obtenerDetalleSolicitudCfdi(idSolicitud) {
   return detalle;
 }
 
-export async function cargarArchivosCsfYEnviarCorreo(idSolicitud, pdf, xml) {
+export async function cargarArchivosCsfYEnviarCorreo(idSolicitud, pdf, xml, reemplazar = false) {
   if (!pdf || !xml) throw new Error("Adjunta el PDF y el XML de la CSF.");
 
   const formulario = new FormData();
   formulario.append("pdf", pdf, pdf.name || "CSF.pdf");
   formulario.append("xml", xml, xml.name || "CSF.xml");
 
-  return enviarPeticionCorreo(`${API_URL}/${encodeURIComponent(idSolicitud)}/cargar-cfdi`, {
+  const accion = reemplazar ? "reemplazar-archivos" : "cargar-cfdi";
+  return enviarPeticionCorreo(`${API_URL}/${encodeURIComponent(idSolicitud)}/${accion}`, {
     body: formulario,
   });
 }

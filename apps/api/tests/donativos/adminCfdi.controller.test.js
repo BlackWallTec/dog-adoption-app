@@ -17,6 +17,13 @@ const { cfdiModel, validarArchivosMock, enviarCorreoMock } = vi.hoisted(() => ({
 
 vi.mock("../../src/modules/donativos/http/modelosDonativos/cfdi.model.js", () => ({
   default: cfdiModel,
+  ErrorFlujoCfdi: class ErrorFlujoCfdi extends Error {
+    constructor(codigo, mensaje, status = 409) {
+      super(mensaje);
+      this.codigo = codigo;
+      this.status = status;
+    }
+  },
 }));
 
 vi.mock("../../src/modules/donativos/http/serviciosDonativos/cfdiXml.service.js", () => ({
@@ -37,9 +44,11 @@ vi.mock("../../src/modules/donativos/http/serviciosDonativos/cfdiMail.service.js
 
 import {
   confirmarCargaCfdi,
+  reemplazarArchivosCfdi,
   reintentarCorreoCfdi,
   validarCargaCfdi,
 } from "../../src/modules/donativos/http/adminCfdi.controller.js";
+import { ErrorFlujoCfdi } from "../../src/modules/donativos/http/modelosDonativos/cfdi.model.js";
 
 const idSolicitud = "b2e87183-0b85-4840-a5e7-5eae19dce391";
 const contexto = {
@@ -155,7 +164,7 @@ describe("HU57 - CFDI administrativo", () => {
     await reintentarCorreoCfdi({ params: { idSolicitud } }, res);
 
     expect(cfdiModel.guardarArchivos).not.toHaveBeenCalled();
-    expect(cfdiModel.iniciarIntentoCorreo).toHaveBeenCalledWith(idSolicitud);
+    expect(cfdiModel.iniciarIntentoCorreo).toHaveBeenCalledWith(idSolicitud, contexto.solicitud);
     expect(enviarCorreoMock).toHaveBeenCalledWith({
       destinatario: "ana-cuenta@example.test",
       nombre: "Ana Luna",
@@ -163,5 +172,91 @@ describe("HU57 - CFDI administrativo", () => {
       xml: archivos.xml.buffer,
     });
     expect(res.status).toHaveBeenCalledWith(200);
+  });
+
+  it("reemplaza ambos archivos y envía los nuevos al correo de la cuenta", async () => {
+    const res = crearRes();
+
+    await reemplazarArchivosCfdi(crearReq(), res);
+
+    expect(validarArchivosMock).toHaveBeenCalledWith(archivos);
+    expect(cfdiModel.guardarArchivos).toHaveBeenCalledWith({
+      idSolicitud,
+      idAdministrador: "admin-1",
+      reemplazar: true,
+      ...archivos,
+    });
+    expect(enviarCorreoMock).toHaveBeenCalledWith({
+      destinatario: "ana-cuenta@example.test",
+      nombre: "Ana Luna",
+      pdf: archivos.pdf.buffer,
+      xml: archivos.xml.buffer,
+    });
+    expect(res.status).toHaveBeenCalledWith(200);
+  });
+
+  it("no envía los archivos si cambian antes de iniciar el correo", async () => {
+    cfdiModel.iniciarIntentoCorreo.mockRejectedValue(
+      new ErrorFlujoCfdi("CORREO_EN_PROCESO", "Los archivos cambiaron"),
+    );
+    const res = crearRes();
+
+    await reemplazarArchivosCfdi(crearReq(), res);
+
+    expect(enviarCorreoMock).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(409);
+  });
+
+  it("permite reintentar con los archivos reemplazados cuando Gmail falla", async () => {
+    const nuevos = {
+      pdf: Buffer.from("nuevo pdf"),
+      xml: Buffer.from("nuevo xml"),
+    };
+    const solicitudReemplazada = {
+      ...contexto.solicitud,
+      pdf_storage_path: "nueva-ruta.pdf",
+      xml_storage_path: "nueva-ruta.xml",
+    };
+    const guardado = { ...contexto, solicitud: solicitudReemplazada };
+    cfdiModel.guardarArchivos.mockResolvedValue(guardado);
+    cfdiModel.obtenerArchivosParaReenvio.mockResolvedValue({ ...guardado, ...nuevos });
+    enviarCorreoMock.mockRejectedValueOnce(new Error("SMTP no disponible"));
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const primeraRespuesta = crearRes();
+
+    try {
+      await reemplazarArchivosCfdi(
+        {
+          ...crearReq(),
+          files: { pdf: [{ buffer: nuevos.pdf }], xml: [{ buffer: nuevos.xml }] },
+        },
+        primeraRespuesta,
+      );
+
+      expect(primeraRespuesta.json).toHaveBeenCalledWith(
+        expect.objectContaining({
+          almacenado: true,
+          correo: expect.objectContaining({ estado: "Error" }),
+        }),
+      );
+      expect(cfdiModel.fallarIntentoCorreo).toHaveBeenCalledWith(idSolicitud);
+
+      const segundaRespuesta = crearRes();
+      await reintentarCorreoCfdi({ params: { idSolicitud } }, segundaRespuesta);
+
+      expect(cfdiModel.iniciarIntentoCorreo).toHaveBeenLastCalledWith(
+        idSolicitud,
+        solicitudReemplazada,
+      );
+      expect(enviarCorreoMock).toHaveBeenLastCalledWith(
+        expect.objectContaining({ pdf: nuevos.pdf, xml: nuevos.xml }),
+      );
+      expect(segundaRespuesta.json).toHaveBeenCalledWith({
+        almacenado: true,
+        correo: { estado: "Enviado" },
+      });
+    } finally {
+      log.mockRestore();
+    }
   });
 });

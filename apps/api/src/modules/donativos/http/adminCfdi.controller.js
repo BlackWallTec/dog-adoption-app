@@ -45,7 +45,7 @@ function normalizarErrorCorreo(error) {
 }
 
 async function enviarCorreoDeSolicitud(idSolicitud, contexto, pdf, xml, res, status) {
-  await CfdiModel.iniciarIntentoCorreo(idSolicitud);
+  await CfdiModel.iniciarIntentoCorreo(idSolicitud, contexto.solicitud);
 
   try {
     await enviarCfdiPorCorreo({
@@ -110,6 +110,33 @@ export async function confirmarCargaCfdi(req, res) {
     );
   } catch (error) {
     return responderError(res, error, "Error al guardar el CFDI:");
+  }
+}
+
+export async function reemplazarArchivosCfdi(req, res) {
+  evitarCache(res);
+  if (!validarIdSolicitud(res, req.params.idSolicitud)) return;
+
+  try {
+    const archivos = obtenerArchivos(req);
+    validarArchivosPdfXml(archivos);
+    const guardado = await CfdiModel.guardarArchivos({
+      idSolicitud: req.params.idSolicitud,
+      idAdministrador: req.user.uuid,
+      reemplazar: true,
+      ...archivos,
+    });
+
+    return await enviarCorreoDeSolicitud(
+      req.params.idSolicitud,
+      guardado,
+      archivos.pdf.buffer,
+      archivos.xml.buffer,
+      res,
+      200,
+    );
+  } catch (error) {
+    return responderError(res, error, "Error al reemplazar los archivos CSF:");
   }
 }
 

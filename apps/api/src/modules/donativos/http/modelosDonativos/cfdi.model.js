@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { supabaseAdmin } from "../../../../config/supabaseClient.js";
 import DatosFiscalesModel from "./datosFiscales.model.js";
 
@@ -48,7 +49,7 @@ async function obtenerContexto(idSolicitud) {
   return { solicitud, donativo, datosFiscales };
 }
 
-function validarContextoCarga(contexto) {
+function validarContextoCarga(contexto, reemplazar = false) {
   if (!contexto) {
     throw new ErrorFlujoCfdi("SOLICITUD_NO_ENCONTRADA", "No se encontró la solicitud CFDI.", 404);
   }
@@ -57,7 +58,21 @@ function validarContextoCarga(contexto) {
   if (solicitud.estado !== ESTADO_PENDIENTE) {
     throw new ErrorFlujoCfdi("SOLICITUD_NO_PENDIENTE", "La solicitud ya no está pendiente.");
   }
-  if (solicitud.pdf_storage_path || solicitud.xml_storage_path || solicitud.cfdi_uuid) {
+  if (
+    reemplazar &&
+    (!solicitud.pdf_storage_path ||
+      !solicitud.xml_storage_path ||
+      solicitud.correo_estado !== "Error")
+  ) {
+    throw new ErrorFlujoCfdi(
+      "REEMPLAZO_NO_DISPONIBLE",
+      "Solo se pueden reemplazar archivos cuando falló el envío por correo.",
+    );
+  }
+  if (
+    !reemplazar &&
+    (solicitud.pdf_storage_path || solicitud.xml_storage_path || solicitud.cfdi_uuid)
+  ) {
     throw new ErrorFlujoCfdi("CFDI_YA_CARGADO", "Esta solicitud ya tiene un CFDI cargado.");
   }
   if (!donativo || donativo.estado !== ESTADO_VALIDADO) {
@@ -95,12 +110,13 @@ class CfdiModel {
     return validarContextoCarga(await obtenerContexto(idSolicitud));
   }
 
-  static async guardarArchivos({ idSolicitud, idAdministrador, pdf, xml }) {
-    const contexto = validarContextoCarga(await obtenerContexto(idSolicitud));
+  static async guardarArchivos({ idSolicitud, idAdministrador, pdf, xml, reemplazar = false }) {
+    const contexto = validarContextoCarga(await obtenerContexto(idSolicitud), reemplazar);
 
+    const nombre = `CSF-${randomUUID()}`;
     const rutas = {
-      pdf: `${idSolicitud}/CSF.pdf`,
-      xml: `${idSolicitud}/CSF.xml`,
+      pdf: `${idSolicitud}/${nombre}.pdf`,
+      xml: `${idSolicitud}/${nombre}.xml`,
     };
     const bucket = supabaseAdmin.storage.from(BUCKET_CFDI);
     const subidas = [];
@@ -124,9 +140,10 @@ class CfdiModel {
     }
     subidas.push(rutas.xml);
 
-    const { data, error } = await supabaseAdmin
+    let consulta = supabaseAdmin
       .from("solicitud_cfdi")
       .update({
+        ...(reemplazar ? { cfdi_uuid: null, rfc_receptor: null, monto_cfdi: null } : {}),
         pdf_storage_path: rutas.pdf,
         xml_storage_path: rutas.xml,
         fecha_carga_cfdi: new Date().toISOString(),
@@ -136,26 +153,48 @@ class CfdiModel {
         correo_error: null,
       })
       .eq("id_solicitud_cfdi", idSolicitud)
-      .eq("estado", ESTADO_PENDIENTE)
-      .is("pdf_storage_path", null)
-      .is("xml_storage_path", null)
-      .select("id_solicitud_cfdi")
-      .maybeSingle();
+      .eq("estado", ESTADO_PENDIENTE);
 
-    if (error || !data) {
+    consulta = reemplazar
+      ? consulta
+          .eq("pdf_storage_path", contexto.solicitud.pdf_storage_path)
+          .eq("xml_storage_path", contexto.solicitud.xml_storage_path)
+          .eq("correo_estado", "Error")
+      : consulta.is("pdf_storage_path", null).is("xml_storage_path", null);
+
+    const { data, error } = await consulta.select("id_solicitud_cfdi").maybeSingle();
+
+    if (error) {
+      throw new Error(`No se pudo confirmar la asociación de los archivos: ${error.message}`);
+    }
+    if (!data) {
       await eliminarSubidas(subidas);
-      if (error) throw new Error(`No se pudo asociar el CFDI a la solicitud: ${error.message}`);
       throw new ErrorFlujoCfdi("SOLICITUD_ACTUALIZADA", "La solicitud cambió durante la carga.");
     }
 
+    if (reemplazar) {
+      try {
+        await eliminarSubidas([
+          contexto.solicitud.pdf_storage_path,
+          contexto.solicitud.xml_storage_path,
+        ]);
+      } catch (error) {
+        console.error("No se pudieron eliminar los archivos reemplazados de la CSF:", error);
+      }
+    }
+
     return {
-      solicitud: contexto.solicitud,
+      solicitud: {
+        ...contexto.solicitud,
+        pdf_storage_path: rutas.pdf,
+        xml_storage_path: rutas.xml,
+      },
       donativo: contexto.donativo,
       datosFiscales: contexto.datosFiscales,
     };
   }
 
-  static async iniciarIntentoCorreo(idSolicitud) {
+  static async iniciarIntentoCorreo(idSolicitud, rutasEsperadas) {
     const solicitud = await obtenerSolicitud(idSolicitud);
     if (!solicitud) {
       throw new ErrorFlujoCfdi("SOLICITUD_NO_ENCONTRADA", "No se encontró la solicitud CFDI.", 404);
@@ -175,6 +214,8 @@ class CfdiModel {
         correo_error: null,
       })
       .eq("id_solicitud_cfdi", idSolicitud)
+      .eq("pdf_storage_path", rutasEsperadas.pdf_storage_path)
+      .eq("xml_storage_path", rutasEsperadas.xml_storage_path)
       .neq("correo_estado", "Enviando")
       .neq("correo_estado", "Enviado")
       .select("id_solicitud_cfdi, correo_intentos")
@@ -184,7 +225,7 @@ class CfdiModel {
     if (!data) {
       throw new ErrorFlujoCfdi(
         "CORREO_EN_PROCESO",
-        "Ya hay un envío de correo en proceso para esta solicitud.",
+        "Los archivos cambiaron o ya hay un envío de correo en proceso. Actualiza la solicitud.",
       );
     }
 
