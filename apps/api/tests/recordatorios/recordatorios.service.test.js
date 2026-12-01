@@ -116,6 +116,7 @@ describe("recordatorios de programas (bloque 12)", () => {
     expect(enviarAviso).toHaveBeenCalledWith("u1", {
       titulo: "Recordatorio de voluntariado",
       cuerpo: 'Mañana comienza "Programa p1" a las 09:30 en Refugio.',
+      tipo: "Recordatorio",
     });
     expect(r.programas).toEqual({
       programas: 1,
@@ -220,6 +221,7 @@ describe("recordatorios de periodo de prueba (bloque 12)", () => {
     expect(enviarAviso).toHaveBeenCalledWith("u1", {
       titulo: "Seguimiento de tu adopción",
       cuerpo: "Mañana termina el periodo de prueba de Rex. Ponte en contacto con el refugio.",
+      tipo: "Recordatorio",
     });
     expect(r.pruebas).toEqual({
       pruebas: 1,

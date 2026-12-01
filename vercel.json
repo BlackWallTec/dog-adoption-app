@@ -25,5 +25,6 @@
       }
     }
   ],
-  "redirects": [{ "source": "/", "destination": "/admin/login", "permanent": false }]
+  "redirects": [{ "source": "/", "destination": "/admin/login", "permanent": false }],
+  "crons": [{ "path": "/api/recordatorios/ejecutar", "schedule": "0 14 * * *" }]
 }

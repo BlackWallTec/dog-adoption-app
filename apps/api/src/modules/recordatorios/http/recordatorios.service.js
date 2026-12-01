@@ -100,7 +100,7 @@ async function enviarSinRepetir(avisos, modelo, enviar) {
     const resultados = await Promise.allSettled(
       lote.map(async ({ clave, idUsuario, mensaje }) => {
         if (!(await modelo.reservarAviso(clave, idUsuario))) return "repetido";
-        await enviar(idUsuario, mensaje);
+        await enviar(idUsuario, { ...mensaje, tipo: "Recordatorio" });
         return "enviado";
       }),
     );

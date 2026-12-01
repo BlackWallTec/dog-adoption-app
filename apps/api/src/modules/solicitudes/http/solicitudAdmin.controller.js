@@ -265,7 +265,12 @@ export async function adoptionRequest(req, res) {
 
     // Se espera (await) el envío antes de responder: Vercel congela la función al responder.
     // notificarResolucion nunca lanza, así que un fallo de FCM no cambia la respuesta.
-    await notificarResolucion({ contexto, state, idEstadoNuevo: resultado?.id_estado });
+    await notificarResolucion({
+      contexto,
+      state,
+      idEstadoNuevo: resultado?.id_estado,
+      comentario: state === "rechazada" ? String(comment).trim() : null,
+    });
 
     //If it is done correctly, then it is sent that everything was done correctly
     return res.status(200).json({ message: "Resolución guardada", data: resultado });

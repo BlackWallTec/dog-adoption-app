@@ -1,5 +1,4 @@
-import { enviarPushAUsuario } from "../../perfiles/index.js";
-
+import { enviarAviso } from "../../../utils/avisos.js";
 /*
 Aviso por push cuando el admin resuelve una solicitud de adopción (HU07).
 
@@ -39,17 +38,20 @@ export function armarMensaje(nombrePerro) {
 
 /**
  * @param {{ contexto: {idUsuario: string, idEstadoAnterior: string, nombrePerro: string|null}|null,
- *           state: string, idEstadoNuevo: string }} datos
+ *           state: string, idEstadoNuevo: string, comentario?: string|null }} datos
  * @returns {Promise<boolean>} true si se intentó enviar
  */
-export async function notificarResolucion({ contexto, state, idEstadoNuevo }) {
+export async function notificarResolucion({ contexto, state, idEstadoNuevo, comentario }) {
   try {
     if (!contexto) return false;
     if (!debeNotificar({ state, idEstadoAnterior: contexto.idEstadoAnterior, idEstadoNuevo })) {
       return false;
     }
 
-    await enviarPushAUsuario(contexto.idUsuario, armarMensaje(contexto.nombrePerro));
+    // La push es genérica; el comentario del rechazo sólo se guarda en la bandeja de la app.
+    const mensaje = armarMensaje(contexto.nombrePerro);
+    const detalle = comentario ? `${mensaje.cuerpo}. Comentario: ${comentario}` : undefined;
+    await enviarAviso(contexto.idUsuario, { ...mensaje, detalle });
     return true;
   } catch {
     console.error("No se pudo enviar la notificación de la solicitud.");
