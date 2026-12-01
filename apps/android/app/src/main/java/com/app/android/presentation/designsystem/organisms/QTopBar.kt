@@ -54,6 +54,9 @@ fun QTopBar(
     notificationCount: Int = 0,
 ) {
     val colors = QTheme.colors
+    val campana = LocalCampana.current
+    val alTocarCampana = campana?.alTocar ?: onNotificationsClick
+    val noLeidas = campana?.noLeidas ?: notificationCount
     Column(
         modifier =
             modifier
@@ -91,8 +94,8 @@ fun QTopBar(
             QIconButton(
                 icon = QIcons.Notifications,
                 contentDescription = "Notificaciones",
-                onClick = onNotificationsClick,
-                badgeCount = notificationCount,
+                onClick = alTocarCampana,
+                badgeCount = noLeidas,
             )
         }
         if (subtitle != null) {

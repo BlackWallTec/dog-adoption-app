@@ -57,6 +57,12 @@ import com.app.android.presentation.viewmodel.viewModelPerfiles.SesionUiState
 import com.app.android.presentation.viewmodel.viewModelPerfiles.SesionViewModel
 import com.app.android.presentation.viewmodel.viewModelSolicitudes.SeccionSolicitud
 import com.app.android.presentation.viewmodel.viewModelVoluntariado.DetalleProgramaViewModel
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.app.android.presentation.designsystem.organisms.LocalCampana
+import com.app.android.presentation.designsystem.organisms.QCampana
+import com.app.android.presentation.view.viewsNotificaciones.NotificacionesRoute
+import com.app.android.presentation.viewmodel.viewModelNotificaciones.ConteoNotificacionesViewModel
 
 // Regreso al catálogo sin dejar pantallas anteriores encima(despues de login).
 private fun NavController.reiniciarEnCatalogo() {
@@ -183,6 +189,14 @@ fun AppNavigation() {
     val sesionViewModel: SesionViewModel = hiltViewModel()
     val estadoSesion by sesionViewModel.state.collectAsStateWithLifecycle()
     val isClienteLoggedIn = estadoSesion.sesion != null && estadoSesion.sesion?.usuario?.rol == "Cliente"
+    // Campana (bloque 8): un solo contador para toda la app.
+    // Se refresca al cambiar de pantalla (incluye volver de Avisos) y se limpia al cerrar sesión.
+    val conteoViewModel: ConteoNotificacionesViewModel = hiltViewModel()
+    val noLeidas by conteoViewModel.noLeidas.collectAsStateWithLifecycle()
+    val entradaActual by navController.currentBackStackEntryAsState()
+    LaunchedEffect(entradaActual?.destination?.route, estadoSesion.sesion) {
+        if (estadoSesion.sesion != null) conteoViewModel.refrescar() else conteoViewModel.limpiar()
+    }
 
     // Notificaciones push
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -207,7 +221,14 @@ fun AppNavigation() {
             }
         }
     }
-
+    // Campana de la top bar para todas las pantallas (QTopBar la lee de LocalCampana).
+    CompositionLocalProvider(
+        LocalCampana provides
+                QCampana(
+                    noLeidas = noLeidas,
+                    alTocar = { navController.navigate(Screen.Notificaciones.ruta) { launchSingleTop = true } },
+                ),
+    ){
     // 2. El NavHost donde defines la pantalla de inicio (startDestination)
     NavHost(
         navController = navController,
@@ -673,6 +694,13 @@ fun AppNavigation() {
             }
         }
 
+        // NOTIFICACIONES - bloque 13: avisos del usuario (necesita sesión)                                                                                                      
+        composable(route = Screen.Notificaciones.ruta) {
+            ConSesion(estadoSesion, navController, sesionViewModel, { destinoTrasLogin = it }) { _ ->
+                NotificacionesRoute(onBack = { navController.popBackStack() })
+            }
+        }
+
         // ========= Pantallas Voluntariado ========
 
 // Programas, Detalle y Confirmación comparten la misma instancia de ProgramasViewModel
@@ -802,4 +830,5 @@ fun AppNavigation() {
             // }
         }
     }
+}
 }
