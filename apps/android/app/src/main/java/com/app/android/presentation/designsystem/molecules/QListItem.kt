@@ -54,9 +54,9 @@ fun QListItem(
             QIcon(icon = icon, contentDescription = null, tint = QTheme.colors.onAction)
         }
         Column(modifier = Modifier.weight(1f)) {
-            QText(text = title, style = QTextStyle.BodyStrong)
+            QText(text = title, style = QTextStyle.BodyStrong, maxLines = 2)
             if (subtitle != null) {
-                QText(text = subtitle, style = QTextStyle.Caption)
+                QText(text = subtitle, style = QTextStyle.Caption, maxLines = 3)
             }
         }
         QIcon(icon = QIcons.ChevronRight, contentDescription = null, tint = QTheme.colors.textSecondary)
