@@ -18,6 +18,7 @@ fun CuentaScreen(
     onLogout: () -> Unit,
     onLogin: () -> Unit,
     onDelete: () -> Unit,
+
 ) {
     if (state.comprobando) {
         InicioSesionScreen(state, onRetry, onCatalog)
