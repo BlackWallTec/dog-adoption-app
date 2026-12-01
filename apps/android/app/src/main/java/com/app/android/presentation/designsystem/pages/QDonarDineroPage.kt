@@ -111,7 +111,7 @@ fun QDonarDineroPage(
                 onClick = onPickReceipt,
                 modifier = Modifier.fillMaxWidth(),
                 text = "Subir comprobante",
-                helperText = "Captura o PDF de tu transferencia · JPG, PNG o PDF · Máx. 10 MB",
+                helperText = "Captura o PDF de tu transferencia · PDF hasta 2 MB · JPG o PNG hasta 10 MB",
                 fileName = receiptFileName,
                 onRemoveFile = onRemoveReceipt,
                 enabled = !isSending,

@@ -159,7 +159,7 @@ fun QDatosFiscalesPage(
                             when {
                                 newCertificateName != null -> certificateInfo
                                 savedName != null -> "Guardada · Toca Cambiar para reemplazarla"
-                                else -> "PDF, JPG o PNG · Máx. 10 MB"
+                                else -> "PDF hasta 2 MB · JPG o PNG hasta 10 MB"
                             },
                         fileName = newCertificateName ?: savedName,
                         enabled = !isSaving,
