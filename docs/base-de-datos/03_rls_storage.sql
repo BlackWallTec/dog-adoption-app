@@ -1,6 +1,6 @@
 -- ==========================================================
 -- 03_rls_storage.sql  ·  Proyecto: Prueba BD2
--- Generado: 2026-11-19
+-- Generado: 2026-12-01
 -- ==========================================================
 
 -- ---------- 1) Estado de RLS en tablas de public ----------
@@ -9,9 +9,11 @@
 -- caracter: RLS activado
 -- catalogo_de_cps: RLS activado
 -- cliente: RLS activado
--- cuidado_especial: RLS activado
+-- correo_movil_desafio: RLS activado
+-- correo_movil_estado: RLS activado
 -- datos_confidenciales: RLS activado
 -- direcciones_fisicas: RLS activado
+-- dispositivo: RLS activado
 -- documento: RLS activado
 -- documento_tiene_solicitud_adopcion: RLS activado
 -- donativo: RLS activado
@@ -23,7 +25,6 @@
 -- periodo_prueba: RLS activado
 -- perro: RLS activado
 -- perro_tiene_caracter: RLS activado
--- perro_tiene_cuidado_especial: RLS activado
 -- privilegio: RLS activado
 -- programa: RLS activado
 -- raza: RLS activado
@@ -74,11 +75,6 @@ drop policy if exists "signup_service puede insertar cliente" on public.cliente;
 create policy "signup_service puede insertar cliente" on public.cliente as PERMISSIVE for INSERT to signup_service
   with check (true);
 
--- Tabla: cuidado_especial
-drop policy if exists "Enable read access for all users" on public.cuidado_especial;
-create policy "Enable read access for all users" on public.cuidado_especial as PERMISSIVE for SELECT to public
-  using (true);
-
 -- Tabla: datos_confidenciales
 drop policy if exists "signup_service puede insertar datos_confidenciales" on public.datos_confidenciales;
 create policy "signup_service puede insertar datos_confidenciales" on public.datos_confidenciales as PERMISSIVE for INSERT to signup_service
@@ -112,11 +108,6 @@ create policy ver_documento_tiene_solicitud_adopcion on public.documento_tiene_s
   using (((EXISTS ( SELECT 1
    FROM solicitud_adopcion s
   WHERE ((s.id_solicitud = documento_tiene_solicitud_adopcion.id_solicitud) AND (s.id_usuario = ( SELECT auth.uid() AS uid))))) OR ( SELECT solicitudes_es_admin() AS solicitudes_es_admin)));
-
--- Tabla: donativo
-drop policy if exists "HU44_lectura_donativos_prueba" on public.donativo;
-create policy "HU44_lectura_donativos_prueba" on public.donativo as PERMISSIVE for SELECT to authenticated
-  using ((( SELECT auth.uid() AS uid) = '7f630a30-0696-4fb6-9975-f5bca4874abc'::uuid));
 
 -- Tabla: estado_solicitud
 drop policy if exists ver_estado_solicitud on public.estado_solicitud;
@@ -317,11 +308,6 @@ create policy ver_tamano on public.tamano as PERMISSIVE for SELECT to public
   using (true);
 
 -- Tabla: usuario
-drop policy if exists "HU44_lectura_usuarios_prueba" on public.usuario;
-create policy "HU44_lectura_usuarios_prueba" on public.usuario as PERMISSIVE for SELECT to authenticated
-  using ((auth.uid() = '7f630a30-0696-4fb6-9975-f5bca4874abc'::uuid));
-
--- Tabla: usuario
 drop policy if exists "signup_service puede insertar clientes" on public.usuario;
 create policy "signup_service puede insertar clientes" on public.usuario as PERMISSIVE for INSERT to signup_service
   with check (((rol)::text = 'Cliente'::text));
@@ -329,7 +315,7 @@ create policy "signup_service puede insertar clientes" on public.usuario as PERM
 -- ---------- 3) Buckets de Storage ----------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('cfdi-documentos', 'cfdi-documentos', f, 10485760, '{application/pdf,application/xml}'::text[]) on conflict (id) do nothing;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('constancias-fiscales', 'constancias-fiscales', f, 10485760, '{application/pdf,image/jpeg,image/png}'::text[]) on conflict (id) do nothing;
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('documento', 'documento', t, null, null) on conflict (id) do nothing;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('documento', 'documento', f, 20971520, null) on conflict (id) do nothing;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('multimedia_perros', 'multimedia_perros', t, null, null) on conflict (id) do nothing;
 
 -- ---------- 4) Políticas de Storage ----------
