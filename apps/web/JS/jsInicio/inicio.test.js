@@ -2,6 +2,7 @@ import { expect, test } from "vite-plus/test";
 import { FORBIDDEN, UNAUTHENTICATED } from "@qarino/shared/errores.js";
 import { crearInicio, debeRefrescar, elegirFuenteInicio } from "./inicio.js";
 import { COPY } from "./inicio.presentar.js";
+import { esInicioRepository } from "./domain/repositories/InicioRepository.js";
 
 const AHORA = new Date("2026-11-26T14:15:00-06:00");
 
@@ -317,13 +318,27 @@ test("fuera de desarrollo no publica el ejemplo ni los conteos", async () => {
   expect(vm.estado().usuario.datos?.saludo).toBe("¡Buenas tardes, Ana!");
 });
 
-test("elegirFuenteInicio ignora el ejemplo fuera de desarrollo", async () => {
+test("elegirFuenteInicio fuera de desarrollo usa datos reales e ignora el ejemplo", () => {
   const fuente = elegirFuenteInicio(new URLSearchParams("escenario=ok&fuente=mock"), {
     DEV: false,
   });
-  expect(fuente.enConstruccion).toBe(true);
-  await expect(fuente.repositorio.obtenerPendientes()).resolves.toEqual([]);
-  await expect(fuente.repositorio.obtenerPerroDestacado()).resolves.toBeNull();
+  expect(fuente.enConstruccion).toBe(false);
+  expect(esInicioRepository(fuente.repositorio)).toBe(true);
+});
+
+test("elegirFuenteInicio en desarrollo acepta la fuente compuesta", () => {
+  const porParametro = elegirFuenteInicio(new URLSearchParams("fuente=compuesto"), { DEV: true });
+  const porEntorno = elegirFuenteInicio(new URLSearchParams(), {
+    DEV: true,
+    VITE_FUENTE_INICIO: "compuesto",
+  });
+  expect(porParametro.enConstruccion).toBe(false);
+  expect(esInicioRepository(porParametro.repositorio)).toBe(true);
+  expect(porEntorno.enConstruccion).toBe(false);
+});
+
+test("elegirFuenteInicio en desarrollo rechaza una fuente desconocida", () => {
+  expect(() => elegirFuenteInicio(new URLSearchParams("fuente=api"), { DEV: true })).toThrow(/api/);
 });
 
 test("elegirFuenteInicio en desarrollo usa el ejemplo con pendientes", async () => {

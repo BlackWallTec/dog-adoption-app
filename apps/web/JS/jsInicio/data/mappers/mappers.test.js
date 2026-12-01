@@ -39,6 +39,18 @@ test("un pendiente recorta char, junta el nombre y conserva el perro nulo", () =
   expect(tarea.perro).toBeNull();
 });
 
+test("un timestamp sin zona se lee en Ciudad de México", () => {
+  const tarea = mapearPendiente({
+    id: "a",
+    tipo: "adopcion",
+    creadaEn: "2026-11-01T10:00:00.000000",
+    persona: { nombre: "Sofía", apellidos: "García" },
+    perro: null,
+    monto: null,
+  });
+  expect(tarea.creadaEn).toEqual(new Date("2026-11-01T10:00:00-06:00"));
+});
+
 test("una fecha imposible y un tipo ajeno no se convierten en entidad", () => {
   expect(() =>
     mapearPendiente({ id: "x", tipo: "otro", creadaEn: "ayer", persona: { nombre: "Ana" } }),
