@@ -1,56 +1,11 @@
-.cfdi-content {
-  padding: 36px 40px;
-}
-
 .cfdi-header-actions {
   display: flex;
   align-items: center;
   gap: 16px;
 }
 
-.cfdi-link,
-.cfdi-reload {
-  border: 0;
-  border-radius: 10px;
-  padding: 10px 16px;
-  background: var(--md-sys-color-secondary);
-  color: #ffffff;
-  font: 700 14px var(--font-body);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.cfdi-link {
-  background: transparent;
-  color: var(--md-sys-color-secondary);
-}
-
-.cfdi-link:hover {
-  text-decoration: underline;
-}
-
 .cfdi-table {
-  width: 100%;
   min-width: 760px;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.cfdi-table thead {
-  background: var(--md-sys-color-surface-container);
-}
-
-.cfdi-table th,
-.cfdi-table td {
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--md-sys-color-surface-container-low);
-  font: 14px var(--font-body);
-}
-
-.cfdi-table th {
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: 12px;
-  font-weight: 700;
 }
 
 .cfdi-table td[colspan] {
@@ -73,16 +28,6 @@
 .cfdi-review-ok {
   background: #e6f4ea;
   color: #1e4620;
-}
-
-.cfdi-detail-button {
-  border: 0;
-  padding: 6px 0;
-  background: transparent;
-  color: var(--md-sys-color-secondary);
-  font: 700 14px var(--font-body);
-  cursor: pointer;
-  text-decoration: underline;
 }
 
 .cfdi-dialog {
@@ -168,11 +113,6 @@
   font: 14px var(--font-body);
 }
 
-.cfdi-reload:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
 #cfdi-carga-mensaje[data-error="true"] {
   color: #a12622;
 }
@@ -212,10 +152,6 @@
 }
 
 @media (max-width: 640px) {
-  .cfdi-content {
-    padding: 24px 16px;
-  }
-
   .section-header {
     align-items: flex-start;
     flex-direction: column;

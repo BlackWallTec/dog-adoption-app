@@ -4,6 +4,7 @@ import {
   aprobarDonativoPendiente,
   obtenerDonativosPendientes,
   obtenerResumenDonativosPendientes,
+  rechazarDonativoPendiente,
 } from "./adminDonativos.controller.js";
 import {
   confirmarCargaCfdi,
@@ -88,6 +89,12 @@ router.patch(
   verificarToken,
   requireRole(ROLES.ADMIN, ROLES.ROOT),
   aprobarDonativoPendiente,
+);
+router.patch(
+  "/admin/pendientes/:idDonativo/rechazar",
+  verificarToken,
+  requireRole(ROLES.ADMIN, ROLES.ROOT),
+  rechazarDonativoPendiente,
 );
 
 router.get(

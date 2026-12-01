@@ -41,6 +41,32 @@ export async function aprobarDonativoPendiente(req, res) {
   }
 }
 
+export async function rechazarDonativoPendiente(req, res) {
+  const { idDonativo } = req.params;
+  if (!UUID_REGEX.test(idDonativo)) {
+    return res.status(400).json({ error: "Identificador de donativo inválido." });
+  }
+
+  const motivo = typeof req.body?.motivo === "string" ? req.body.motivo.trim() : "";
+  if (!motivo || motivo.length > 1000) {
+    return res
+      .status(400)
+      .json({ error: "Escribe un motivo de rechazo de hasta 1000 caracteres." });
+  }
+
+  try {
+    const donativo = await DonativoModel.rechazarPendiente(idDonativo, motivo);
+    if (!donativo) {
+      return res.status(409).json({ error: "El donativo ya no está pendiente o no existe." });
+    }
+
+    return res.status(200).json(donativo);
+  } catch (error) {
+    console.error("Error al rechazar el donativo:", error);
+    return res.status(500).json({ error: "No fue posible rechazar el donativo." });
+  }
+}
+
 export async function obtenerResumenDonativosPendientes(req, res) {
   try {
     const totalPendientes = await DonativoModel.countPendientes();

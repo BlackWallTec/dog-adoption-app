@@ -13,6 +13,7 @@
       href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded"
     />
     <link rel="stylesheet" href="../../CSS/layoutAdmin.css" />
+    <link rel="stylesheet" href="../../CSS/cssDonativos/adminDonativos.css" />
     <link rel="stylesheet" href="../../CSS/cssDonativos/adminSolicitudesCsf.css" />
     <script type="module" src="../../components/admin-sidebar.js"></script>
     <script type="module" src="../../components/admin-topbar.js"></script>
@@ -31,8 +32,8 @@
               </p>
             </div>
             <div class="cfdi-header-actions">
-              <a class="cfdi-link" href="/admin/donativos">Volver a donativos</a>
-              <button id="solicitudes-cfdi-recargar" class="cfdi-reload" type="button">
+              <a class="donativos-button" href="/admin/donativos">Volver a donativos</a>
+              <button id="solicitudes-cfdi-recargar" class="donativos-button" type="button">
                 Actualizar
               </button>
             </div>
@@ -40,7 +41,7 @@
 
           <div class="table-card">
             <div class="table-scroll">
-              <table class="cfdi-table">
+              <table class="donations-table cfdi-table">
                 <thead>
                   <tr>
                     <th>Solicitud</th>
@@ -131,17 +132,19 @@
             <p id="cfdi-carga-mensaje" role="status" aria-live="polite">
               Adjunta el PDF y el XML de la CSF para habilitar el envío.
             </p>
-            <button id="cfdi-enviar-correo" class="cfdi-reload" type="button" disabled hidden>
+            <button id="cfdi-enviar-correo" class="donativos-button" type="button" disabled hidden>
               Enviar por correo
             </button>
-            <button id="cfdi-reemplazar-archivos" class="cfdi-reload" type="button" hidden>
+            <button id="cfdi-reemplazar-archivos" class="donativos-button" type="button" hidden>
               Cambiar PDF y XML
             </button>
           </div>
         </section>
       </div>
       <footer class="cfdi-dialog-footer">
-        <button id="solicitud-cfdi-cerrar-pie" class="cfdi-reload" type="button">Cerrar</button>
+        <button id="solicitud-cfdi-cerrar-pie" class="donativos-button" type="button">
+          Cerrar
+        </button>
       </footer>
     </dialog>
 

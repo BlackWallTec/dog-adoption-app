@@ -1,4 +1,8 @@
-import { aprobarDonativoPendiente, obtenerDonativosPendientes } from "./adminDonativos.js";
+import {
+  aprobarDonativoPendiente,
+  obtenerDonativosPendientes,
+  rechazarDonativoPendiente,
+} from "./adminDonativos.js";
 import { obtenerMensajeListaVacia, prepararFilaDonativo } from "./adminDonativos.utils.js";
 
 const tablaBody = document.getElementById("tabla-donativos-body");
@@ -64,7 +68,13 @@ function renderizarTabla(donativos) {
     botonAprobar.type = "button";
     botonAprobar.dataset.aprobarDonativo = String(donativo.id);
     botonAprobar.textContent = "Aprobar";
-    celdaAccion.append(botonAprobar);
+    const botonRechazar = document.createElement("button");
+    botonRechazar.className = "donativo-rechazar";
+    botonRechazar.type = "button";
+    botonRechazar.dataset.rechazarDonativo = String(donativo.id);
+    botonRechazar.textContent = "Rechazar";
+    celdaAccion.className = "donativo-acciones";
+    celdaAccion.append(botonAprobar, botonRechazar);
     fila.append(celdaAccion);
 
     tablaBody.append(fila);
@@ -106,26 +116,48 @@ async function cargarDonativos() {
 }
 
 tablaBody?.addEventListener("click", async (evento) => {
-  const boton = evento.target.closest("[data-aprobar-donativo]");
+  const boton = evento.target.closest("[data-aprobar-donativo], [data-rechazar-donativo]");
   if (!boton || boton.disabled) return;
 
-  const idDonativo = boton.dataset.aprobarDonativo;
-  if (!window.confirm("¿Aprobar este donativo? Su estado cambiará a «Validado».")) return;
+  const esRechazo = boton.dataset.rechazarDonativo !== undefined;
+  const idDonativo = esRechazo ? boton.dataset.rechazarDonativo : boton.dataset.aprobarDonativo;
+  let motivo;
+  if (esRechazo) {
+    motivo = window.prompt("Escribe el motivo del rechazo (máximo 1000 caracteres):");
+    if (motivo === null) return;
+    motivo = motivo.trim();
+    if (!motivo || motivo.length > 1000) {
+      mostrarMensajeAccion("Escribe un motivo de rechazo de hasta 1000 caracteres.", true);
+      return;
+    }
+  } else if (!window.confirm("¿Aprobar este donativo? Su estado cambiará a «Validado».")) {
+    return;
+  }
 
-  boton.disabled = true;
+  const botones = boton.parentElement.querySelectorAll("button");
+  botones.forEach((elemento) => {
+    elemento.disabled = true;
+  });
   try {
-    await aprobarDonativoPendiente(idDonativo);
-    mostrarMensajeAccion("Donativo aprobado y marcado como Validado.");
+    if (esRechazo) {
+      await rechazarDonativoPendiente(idDonativo, motivo);
+      mostrarMensajeAccion("Donativo rechazado y motivo guardado.");
+    } else {
+      await aprobarDonativoPendiente(idDonativo);
+      mostrarMensajeAccion("Donativo aprobado y marcado como Validado.");
+    }
     await cargarDonativos();
   } catch (error) {
     if (error.message === "NO_AUTENTICADO") {
       mostrarMensajeAccion("Tu sesión administrativa expiró. Inicia sesión nuevamente.", true);
     } else if (error.message === "SIN_PERMISOS") {
-      mostrarMensajeAccion("Tu cuenta no tiene permisos para aprobar donativos.", true);
+      mostrarMensajeAccion("Tu cuenta no tiene permisos para gestionar donativos.", true);
     } else {
-      mostrarMensajeAccion(error.message || "No fue posible aprobar el donativo.", true);
+      mostrarMensajeAccion(error.message || "No fue posible actualizar el donativo.", true);
     }
-    boton.disabled = false;
+    botones.forEach((elemento) => {
+      elemento.disabled = false;
+    });
   }
 });
 
