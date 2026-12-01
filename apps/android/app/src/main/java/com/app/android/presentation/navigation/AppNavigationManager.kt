@@ -28,12 +28,6 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
-import com.app.android.BuildConfig
-import androidx.core.net.toUri
 import com.app.android.domain.entities.entitiesPerfiles.Sesion
 import com.app.android.presentation.view.viewsSolicitudes.ConfirmarRoute
 import com.app.android.presentation.view.viewsDonativos.DonativoEnviadoScreen
