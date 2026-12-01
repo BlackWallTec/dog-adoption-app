@@ -111,6 +111,42 @@ test("permite reintentar solo el envío de correo de archivos ya guardados", asy
   );
 });
 
+test("envía ambos archivos nuevos al endpoint de reemplazo", async () => {
+  fetchMock.mockResolvedValue({
+    ok: true,
+    status: 200,
+    headers: { get: () => "application/json" },
+    json: async () => ({ almacenado: true, correo: { estado: "Enviado" } }),
+  });
+  const pdf = new Blob(["nuevo pdf"], { type: "application/pdf" });
+  const xml = new Blob(["nuevo xml"], { type: "application/xml" });
+
+  await cargarArchivosCsfYEnviarCorreo("solicitud-1", pdf, xml, true);
+
+  const [url, opciones] = fetchMock.mock.calls[0];
+  expect(url).toBe("/api/donativos/admin/solicitudes-cfdi/solicitud-1/reemplazar-archivos");
+  expect(await opciones.body.get("pdf").text()).toBe("nuevo pdf");
+  expect(await opciones.body.get("xml").text()).toBe("nuevo xml");
+});
+
+test("conserva los nombres de los archivos para que la API compruebe sus extensiones", async () => {
+  fetchMock.mockResolvedValue({
+    ok: false,
+    status: 415,
+    headers: { get: () => "application/json" },
+    json: async () => ({ error: "El archivo XML debe tener extensión .xml." }),
+  });
+  const pdf = new File(["pdf"], "nuevo.pdf");
+  const xml = new File(["xml"], "nuevo.txt");
+
+  await expect(cargarArchivosCsfYEnviarCorreo("solicitud-1", pdf, xml, true)).rejects.toThrow(
+    "El archivo XML debe tener extensión .xml.",
+  );
+  const formulario = fetchMock.mock.calls[0][1].body;
+  expect(formulario.get("pdf").name).toBe("nuevo.pdf");
+  expect(formulario.get("xml").name).toBe("nuevo.txt");
+});
+
 test("devuelve el estado de error del correo para habilitar el reintento en la vista", async () => {
   fetchMock.mockResolvedValue({
     ok: true,

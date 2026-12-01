@@ -5,6 +5,9 @@ const { supabaseAdmin, downloadMock, uploadMock, removeMock, getDatosFiscalesMoc
     const solicitudQuery = {
       select: vi.fn(),
       eq: vi.fn(),
+      update: vi.fn(),
+      is: vi.fn(),
+      neq: vi.fn(),
       maybeSingle: vi.fn(),
     };
     const donativoQuery = {
@@ -31,6 +34,9 @@ const { supabaseAdmin, downloadMock, uploadMock, removeMock, getDatosFiscalesMoc
 
     solicitudQuery.select.mockReturnValue(solicitudQuery);
     solicitudQuery.eq.mockReturnValue(solicitudQuery);
+    solicitudQuery.update.mockReturnValue(solicitudQuery);
+    solicitudQuery.is.mockReturnValue(solicitudQuery);
+    solicitudQuery.neq.mockReturnValue(solicitudQuery);
     donativoQuery.select.mockReturnValue(donativoQuery);
     donativoQuery.eq.mockReturnValue(donativoQuery);
     fromMock.mockImplementation((table) =>
@@ -71,6 +77,9 @@ const solicitudSinCfdi = {
 describe("CfdiModel", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    solicitudQuery.maybeSingle.mockReset();
+    donativoQuery.maybeSingle.mockReset();
+    uploadMock.mockReset();
     solicitudQuery.maybeSingle.mockResolvedValue({ data: solicitud, error: null });
     donativoQuery.maybeSingle.mockResolvedValue({
       data: { id_usuario: "titular-1" },
@@ -146,6 +155,208 @@ describe("CfdiModel", () => {
       }),
     ).rejects.toThrow("No se pudo guardar el XML del CFDI: Fallo de almacenamiento");
 
-    expect(removeMock).toHaveBeenCalledWith([`${idSolicitud}/CSF.pdf`]);
+    expect(removeMock).toHaveBeenCalledWith([uploadMock.mock.calls[0][0]]);
+  });
+
+  it("reemplaza solo tras asociar ambos archivos nuevos y elimina los anteriores", async () => {
+    solicitudQuery.maybeSingle
+      .mockResolvedValueOnce({
+        data: { ...solicitud, estado: "Pendiente de atención", correo_estado: "Error" },
+        error: null,
+      })
+      .mockResolvedValueOnce({ data: { id_solicitud_cfdi: idSolicitud }, error: null });
+    donativoQuery.maybeSingle.mockResolvedValue({
+      data: { id_usuario: "titular-1", estado: "Validado" },
+      error: null,
+    });
+    uploadMock.mockResolvedValue({ error: null });
+    removeMock.mockResolvedValue({ error: null });
+
+    const resultado = await CfdiModel.guardarArchivos({
+      idSolicitud,
+      idAdministrador: "admin-1",
+      reemplazar: true,
+      pdf: { buffer: Buffer.from("nuevo pdf") },
+      xml: { buffer: Buffer.from("nuevo xml") },
+    });
+
+    expect(resultado.solicitud.pdf_storage_path).toMatch(
+      new RegExp(`^${idSolicitud}/CSF-[0-9a-f-]+\\.pdf$`),
+    );
+    expect(resultado.solicitud.xml_storage_path).toBe(
+      resultado.solicitud.pdf_storage_path.replace(/\.pdf$/, ".xml"),
+    );
+    expect(solicitudQuery.eq).toHaveBeenCalledWith("pdf_storage_path", solicitud.pdf_storage_path);
+    expect(solicitudQuery.eq).toHaveBeenCalledWith("xml_storage_path", solicitud.xml_storage_path);
+    expect(solicitudQuery.eq).toHaveBeenCalledWith("correo_estado", "Error");
+    expect(removeMock).toHaveBeenCalledWith([
+      solicitud.pdf_storage_path,
+      solicitud.xml_storage_path,
+    ]);
+
+    solicitudQuery.maybeSingle.mockResolvedValueOnce({
+      data: { ...resultado.solicitud, correo_estado: "Error" },
+      error: null,
+    });
+    downloadMock
+      .mockResolvedValueOnce({ data: new Blob(["nuevo pdf"]), error: null })
+      .mockResolvedValueOnce({ data: new Blob(["nuevo xml"]), error: null });
+    const archivosGuardados = await CfdiModel.obtenerArchivosParaReenvio(idSolicitud);
+    expect(downloadMock).toHaveBeenCalledWith(resultado.solicitud.pdf_storage_path);
+    expect(downloadMock).toHaveBeenCalledWith(resultado.solicitud.xml_storage_path);
+    expect(archivosGuardados.pdf).toEqual(Buffer.from("nuevo pdf"));
+    expect(archivosGuardados.xml).toEqual(Buffer.from("nuevo xml"));
+  });
+
+  it("conserva los archivos anteriores si falla la primera subida", async () => {
+    solicitudQuery.maybeSingle.mockResolvedValueOnce({
+      data: { ...solicitud, estado: "Pendiente de atención", correo_estado: "Error" },
+      error: null,
+    });
+    donativoQuery.maybeSingle.mockResolvedValue({
+      data: { id_usuario: "titular-1", estado: "Validado" },
+      error: null,
+    });
+    uploadMock.mockResolvedValueOnce({ error: { message: "Fallo de almacenamiento" } });
+
+    await expect(
+      CfdiModel.guardarArchivos({
+        idSolicitud,
+        idAdministrador: "admin-1",
+        reemplazar: true,
+        pdf: { buffer: Buffer.from("nuevo pdf") },
+        xml: { buffer: Buffer.from("nuevo xml") },
+      }),
+    ).rejects.toThrow("No se pudo guardar el PDF");
+    expect(uploadMock).toHaveBeenCalledOnce();
+    expect(solicitudQuery.update).not.toHaveBeenCalled();
+    expect(removeMock).not.toHaveBeenCalled();
+  });
+
+  it("conserva los archivos anteriores si falla la segunda subida", async () => {
+    solicitudQuery.maybeSingle.mockResolvedValueOnce({
+      data: { ...solicitud, estado: "Pendiente de atención", correo_estado: "Error" },
+      error: null,
+    });
+    donativoQuery.maybeSingle.mockResolvedValue({
+      data: { id_usuario: "titular-1", estado: "Validado" },
+      error: null,
+    });
+    uploadMock
+      .mockResolvedValueOnce({ error: null })
+      .mockResolvedValueOnce({ error: { message: "Fallo de almacenamiento" } });
+    removeMock.mockResolvedValue({ error: null });
+
+    await expect(
+      CfdiModel.guardarArchivos({
+        idSolicitud,
+        idAdministrador: "admin-1",
+        reemplazar: true,
+        pdf: { buffer: Buffer.from("nuevo pdf") },
+        xml: { buffer: Buffer.from("nuevo xml") },
+      }),
+    ).rejects.toThrow("No se pudo guardar el XML");
+    expect(solicitudQuery.update).not.toHaveBeenCalled();
+    expect(removeMock).toHaveBeenCalledWith([uploadMock.mock.calls[0][0]]);
+    expect(removeMock).not.toHaveBeenCalledWith([
+      solicitud.pdf_storage_path,
+      solicitud.xml_storage_path,
+    ]);
+  });
+
+  it("no reemplaza archivos mientras un correo está en proceso", async () => {
+    solicitudQuery.maybeSingle.mockResolvedValueOnce({
+      data: { ...solicitud, estado: "Pendiente de atención", correo_estado: "Enviando" },
+      error: null,
+    });
+    await expect(
+      CfdiModel.guardarArchivos({ idSolicitud, idAdministrador: "admin-1", reemplazar: true }),
+    ).rejects.toThrow("Solo se pueden reemplazar archivos cuando falló el envío");
+    expect(uploadMock).not.toHaveBeenCalled();
+  });
+
+  it("no reemplaza archivos de una solicitud ya atendida", async () => {
+    solicitudQuery.maybeSingle.mockResolvedValueOnce({
+      data: { ...solicitud, estado: "Atendida", correo_estado: "Enviado" },
+      error: null,
+    });
+
+    await expect(
+      CfdiModel.guardarArchivos({ idSolicitud, idAdministrador: "admin-1", reemplazar: true }),
+    ).rejects.toThrow("La solicitud ya no está pendiente");
+    expect(uploadMock).not.toHaveBeenCalled();
+    expect(solicitudQuery.update).not.toHaveBeenCalled();
+  });
+
+  it("descarta la nueva pareja si otra operación cambió la solicitud durante la carga", async () => {
+    solicitudQuery.maybeSingle
+      .mockResolvedValueOnce({
+        data: { ...solicitud, estado: "Pendiente de atención", correo_estado: "Error" },
+        error: null,
+      })
+      .mockResolvedValueOnce({ data: null, error: null });
+    donativoQuery.maybeSingle.mockResolvedValue({
+      data: { id_usuario: "titular-1", estado: "Validado" },
+      error: null,
+    });
+    uploadMock.mockResolvedValue({ error: null });
+    removeMock.mockResolvedValue({ error: null });
+
+    await expect(
+      CfdiModel.guardarArchivos({
+        idSolicitud,
+        idAdministrador: "admin-1",
+        reemplazar: true,
+        pdf: { buffer: Buffer.from("nuevo pdf") },
+        xml: { buffer: Buffer.from("nuevo xml") },
+      }),
+    ).rejects.toThrow("La solicitud cambió durante la carga");
+    expect(removeMock).toHaveBeenCalledWith([
+      uploadMock.mock.calls[0][0],
+      uploadMock.mock.calls[1][0],
+    ]);
+  });
+
+  it("no elimina los archivos nuevos si no se pudo confirmar la actualización de la base de datos", async () => {
+    solicitudQuery.maybeSingle
+      .mockResolvedValueOnce({
+        data: { ...solicitud, estado: "Pendiente de atención", correo_estado: "Error" },
+        error: null,
+      })
+      .mockResolvedValueOnce({ data: null, error: { message: "Conexión perdida" } });
+    donativoQuery.maybeSingle.mockResolvedValue({
+      data: { id_usuario: "titular-1", estado: "Validado" },
+      error: null,
+    });
+    uploadMock.mockResolvedValue({ error: null });
+
+    await expect(
+      CfdiModel.guardarArchivos({
+        idSolicitud,
+        idAdministrador: "admin-1",
+        reemplazar: true,
+        pdf: { buffer: Buffer.from("nuevo pdf") },
+        xml: { buffer: Buffer.from("nuevo xml") },
+      }),
+    ).rejects.toThrow("No se pudo confirmar la asociación");
+    expect(removeMock).not.toHaveBeenCalled();
+  });
+
+  it("no inicia un envío con archivos que ya fueron reemplazados", async () => {
+    solicitudQuery.maybeSingle
+      .mockResolvedValueOnce({
+        data: { ...solicitud, correo_estado: "Pendiente de envío", correo_intentos: 0 },
+        error: null,
+      })
+      .mockResolvedValueOnce({ data: null, error: null });
+
+    await expect(
+      CfdiModel.iniciarIntentoCorreo(idSolicitud, {
+        pdf_storage_path: "anteriores.pdf",
+        xml_storage_path: "anteriores.xml",
+      }),
+    ).rejects.toThrow("Los archivos cambiaron");
+    expect(solicitudQuery.eq).toHaveBeenCalledWith("pdf_storage_path", "anteriores.pdf");
+    expect(solicitudQuery.eq).toHaveBeenCalledWith("xml_storage_path", "anteriores.xml");
   });
 });
