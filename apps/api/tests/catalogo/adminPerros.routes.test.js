@@ -10,7 +10,13 @@ const { getDogsMock } = vi.hoisted(() => ({
 
 vi.mock("../../src/config/supabaseClient.js", () => ({
   supabase: {},
-  supabaseAdmin: {},
+  supabaseAdmin: {
+    from: () => ({
+      select: () => ({
+        eq: () => ({ maybeSingle: async () => ({ data: { id_usuario: "x" }, error: null }) }),
+      }),
+    }),
+  },
 }));
 
 vi.mock("../../src/modules/catalogo/http/modelosCatalogo/dog.model.js", () => ({

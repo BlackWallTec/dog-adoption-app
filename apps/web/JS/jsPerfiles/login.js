@@ -11,9 +11,6 @@ const passwordToggle = byId("toggle-password");
 
 let activeRequest = 0;
 
-// Ahora que la página se sirve de otra forma, el enlace relativo ya no funciona. Arreglado.
-byId("login-registro-link").href = rutaDe("registro");
-
 function validateEmail(input) {
   const message = !input.value.trim()
     ? "Ingresa tu correo."

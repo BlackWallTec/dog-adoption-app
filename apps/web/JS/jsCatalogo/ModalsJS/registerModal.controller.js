@@ -1,5 +1,6 @@
 import * as apiService from "./Api.service.js";
 import { initDropzone } from "./dropZone.controller.js";
+import { escaparHtml } from "../perroForm.js";
 
 let archivosMultimediaLocales = [];
 let previewUrls = [];
@@ -227,8 +228,8 @@ function populateBadges(containerId, apiGroup, idKey, labelKey) {
   container.innerHTML = items
     .map(
       (item) => `
-    <span class="badge-item" data-id="${item[idKey]}">
-      ${item[labelKey]}
+    <span class="badge-item" data-id="${escaparHtml(item[idKey])}">
+      ${escaparHtml(item[labelKey])}
     </span>
   `,
     )

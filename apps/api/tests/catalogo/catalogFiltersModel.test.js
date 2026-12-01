@@ -47,7 +47,15 @@ describe("HU24: DogModel.getDogs con filtros", () => {
 
     expect(data).toEqual([{ id_perro: "p1" }]);
     expect(fromMock).toHaveBeenCalledWith("perro");
-    expect(metodos(perros.llamadas)).toEqual(["select", "eq", "eq", "order", "limit", "order"]);
+    expect(metodos(perros.llamadas)).toEqual([
+      "select",
+      "eq",
+      "eq",
+      "neq",
+      "order",
+      "limit",
+      "order",
+    ]);
     expect(buscar(perros.llamadas, "eq").map(([, ...a]) => a)).toContainEqual(["activo", true]);
     expect(buscar(perros.llamadas, "order").map(([, ...a]) => a)).toContainEqual([
       "fecha_ingreso",
@@ -63,7 +71,15 @@ describe("HU24: DogModel.getDogs con filtros", () => {
 
   test("filtros vacíos equivalen a no mandar filtros", async () => {
     await dogModel.getDogs({});
-    expect(metodos(perros.llamadas)).toEqual(["select", "eq", "eq", "order", "limit", "order"]);
+    expect(metodos(perros.llamadas)).toEqual([
+      "select",
+      "eq",
+      "eq",
+      "neq",
+      "order",
+      "limit",
+      "order",
+    ]);
   });
 
   test("sexo -> eq sexo", async () => {

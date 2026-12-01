@@ -106,6 +106,13 @@ class UsuarioRepositoryImpl @Inject constructor(
         } else resultado
     }
 
+    override suspend fun eliminarCuenta(): Result<Unit> = ejecutar(protegida = true) {
+        val respuesta = api.eliminarCuenta(EliminarCuentaDTO(confirmar = true))
+        if (respuesta.ok != true) {
+            throw ErrorApi("No pudimos confirmar la eliminación de tu cuenta.")
+        }
+    }
+
     // Una sola frontera para red, JSON y almacenamiento. Nunca convierte cancelación en error de UI.
     // <T> permite reutilizar este manejo de resultados para Sesion, Usuario, Perfil u otros valores.
     // protegida indica que un rechazo de autenticación debe retirar el token guardado.

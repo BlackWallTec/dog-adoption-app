@@ -10,6 +10,8 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,12 +27,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.app.android.presentation.designsystem.atoms.QLoadingIndicator
 import com.app.android.presentation.designsystem.atoms.QText
+import com.app.android.presentation.designsystem.atoms.QTextLink
 import com.app.android.presentation.designsystem.organisms.QCatalogFilterSheet
 import com.app.android.presentation.designsystem.organisms.QPetCard
-import com.app.android.presentation.designsystem.organisms.QSearchBar
 import com.app.android.presentation.designsystem.organisms.QTab
 import com.app.android.presentation.designsystem.templates.QMainTabTemplate
 import com.app.android.presentation.designsystem.templates.QStateContent
+import com.app.android.presentation.designsystem.theme.QIcons
 import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTextStyle
 import com.app.android.presentation.designsystem.theme.QTheme
@@ -41,13 +44,11 @@ import com.app.android.presentation.viewmodel.viewModelCatalogo.FilterSelection
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
- * Catálogo de perritos (pestaña Catálogo): buscador con botón de filtros arriba y grid de 2 columnas con
- * QPetCard. Maneja cargando, error (Reintentar) y vacío (distingue "sin perros" de "sin coincidencias").
- * El texto del buscador es estado visual local y filtra por nombre la lista que ya llegó.
- * Usa (obligatorio): QMainTabTemplate, QSearchBar, QPetCard, QCatalogFilterSheet, QStateContent.
- * Reemplaza a: CatalogoFiltradoScreen (CatalogoFiltrosRoute).
+ * Catálogo de perritos con botón de filtros y grilla de dos columnas con QPetCard.
+ * Maneja carga, error, catálogo vacío y actualización al deslizar.
  */
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 fun QCatalogoPage(
     dogs: List<DogCardUi>,
     isLoading: Boolean,
@@ -64,9 +65,12 @@ fun QCatalogoPage(
     notificationCount: Int = 0,
     hasMore: Boolean = false,
     onLoadNextPage: () -> Unit = {},
+    isRefreshing: Boolean = false, // 👈 Estado opcional de refresco
 ) {
+    val showLoading = isLoading && dogs.isEmpty()
+    val showError = !showLoading && errorMessage != null
     var query by rememberSaveable { mutableStateOf("") }
-    var showFilters by remember { mutableStateOf(false) }
+    var showFilters by remember(showError) { mutableStateOf(false) }
     val gridState = rememberLazyGridState()
 
     val trimmedQuery = query.trim()
@@ -77,13 +81,17 @@ fun QCatalogoPage(
             dogs.filter { it.nombre.contains(trimmedQuery, ignoreCase = true) }
         }
     val hasFilters = !appliedFilters.isEmpty
+    val showDogs = !showLoading && !showError && visibleDogs.isNotEmpty()
     val currentOnLoadNextPage by rememberUpdatedState(onLoadNextPage)
 
     // Paginación: al ver uno de los últimos 2 perros se pide la siguiente página.
     LaunchedEffect(gridState, visibleDogs.size, hasMore) {
         if (!hasMore) return@LaunchedEffect
-        snapshotFlow { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
-            .distinctUntilChanged()
+        snapshotFlow {
+            gridState.layoutInfo.visibleItemsInfo
+                .lastOrNull()
+                ?.index
+        }.distinctUntilChanged()
             .collect { lastVisible ->
                 if (lastVisible != null && lastVisible >= visibleDogs.size - 2) currentOnLoadNextPage()
             }
@@ -99,61 +107,82 @@ fun QCatalogoPage(
         notificationCount = notificationCount,
         scrollable = false,
     ) {
-        QSearchBar(
-            query = query,
-            onQueryChange = { query = it },
-            onFilterClick = { showFilters = true },
-        )
         if (hasFilters) {
             QText(
                 text = "Filtros aplicados: ${appliedFilters.activeCount}",
                 style = QTextStyle.Caption,
             )
         }
-        QStateContent(
-            isLoading = isLoading,
-            errorMessage = errorMessage,
-            onRetry = onRetry,
-            modifier = Modifier.weight(1f),
-            isEmpty = visibleDogs.isEmpty(),
-            emptyMessage = emptyMessage(hasQuery = trimmedQuery.isNotEmpty(), hasFilters = hasFilters),
-            emptyActionText = if (hasFilters) "Quitar filtros" else null,
-            onEmptyAction = if (hasFilters) onClearFilters else null,
+        if (!showDogs && !showError) {
+            CatalogFilterLink { showFilters = true }
+        }
+
+        PullToRefreshBox(
+            isRefreshing = isRefreshing || (isLoading && dogs.isNotEmpty()),
+            onRefresh = onRetry,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
         ) {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                modifier = Modifier.fillMaxSize(),
-                state = gridState,
-                horizontalArrangement = Arrangement.spacedBy(QSpacing.m),
-                verticalArrangement = Arrangement.spacedBy(QSpacing.m),
-            ) {
-                items(items = visibleDogs, key = { it.id }) { dog ->
-                    QPetCard(
-                        photo = dog.fotoUrl,
-                        name = dog.nombre,
-                        age = dog.edad,
-                        sex = dog.sexo,
-                        onClick = { onDogClick(dog.id) },
-                    )
-                }
-                // Al final de la lista: indicador mientras haya más páginas, o aviso de fin.
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = QSpacing.l),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (hasMore) {
-                            QLoadingIndicator(contentDescription = "Cargando más perritos")
-                        } else {
-                            QText(
-                                text = "Llegaste al final del catálogo. ¡Anímate a adoptar!",
-                                style = QTextStyle.Caption,
-                                color = QTheme.colors.textSecondary,
-                                textAlign = TextAlign.Center,
-                            )
+            if (showDogs) {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier.fillMaxSize(),
+                    state = gridState,
+                    horizontalArrangement = Arrangement.spacedBy(QSpacing.m),
+                    verticalArrangement = Arrangement.spacedBy(QSpacing.m),
+                ) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Box(contentAlignment = Alignment.CenterStart) {
+                            CatalogFilterLink { showFilters = true }
+                        }
+                    }
+
+                    items(items = visibleDogs, key = { it.id }) { dog ->
+                        QPetCard(
+                            photo = dog.fotoUrl,
+                            name = dog.nombre,
+                            age = dog.edad,
+                            sex = dog.sexo,
+                            onClick = { onDogClick(dog.id) },
+                        )
+                    }
+                    // Al final de la lista: indicador mientras haya más páginas, o aviso de fin.
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = QSpacing.l),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (hasMore) {
+                                QLoadingIndicator(contentDescription = "Cargando más perritos")
+                            } else {
+                                QText(
+                                    text = "Llegaste al final del catálogo. ¡Anímate a adoptar! 🐶❤️",
+                                    style = QTextStyle.Caption,
+                                    color = QTheme.colors.textSecondary,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
                         }
                     }
                 }
+            } else {
+                QStateContent(
+                    isLoading = showLoading,
+                    errorMessage = errorMessage,
+                    onRetry = onRetry,
+                    modifier = Modifier.fillMaxSize(),
+                    isEmpty = visibleDogs.isEmpty(),
+                    emptyMessage =
+                        emptyMessage(
+                            hasQuery = trimmedQuery.isNotEmpty(),
+                            hasFilters = hasFilters,
+                        ),
+                    emptyActionText = if (hasFilters) "Quitar filtros" else null,
+                    onEmptyAction = if (hasFilters) onClearFilters else null,
+                ) {}
             }
         }
     }
@@ -165,6 +194,15 @@ fun QCatalogoPage(
         onClear = onClearFilters,
         onDismiss = { showFilters = false },
         isVisible = showFilters,
+    )
+}
+
+@Composable
+private fun CatalogFilterLink(onClick: () -> Unit) {
+    QTextLink(
+        text = "Filtrar",
+        onClick = onClick,
+        trailingIcon = QIcons.Filter,
     )
 }
 
@@ -217,7 +255,7 @@ private fun PreviewCatalogo(
     }
 }
 
-@Preview(showBackground = true, heightDp = 800, name = "QCatalogoPage - lista (filtros: botón Run)")
+@Preview(showBackground = true, heightDp = 800, name = "QCatalogoPage - lista")
 @Composable
 private fun QCatalogoPagePreview() {
     PreviewCatalogo(filters = FilterSelection(sexoIndex = 1))
@@ -226,7 +264,7 @@ private fun QCatalogoPagePreview() {
 @Preview(showBackground = true, heightDp = 800, name = "QCatalogoPage - cargando")
 @Composable
 private fun QCatalogoPageLoadingPreview() {
-    PreviewCatalogo(isLoading = true)
+    PreviewCatalogo(dogs = emptyList(), isLoading = true)
 }
 
 @Preview(showBackground = true, heightDp = 800, name = "QCatalogoPage - sin coincidencias")

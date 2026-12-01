@@ -25,7 +25,7 @@ import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTextStyle
 import com.app.android.presentation.designsystem.theme.QTheme
 import com.app.android.presentation.designsystem.theme.QarinoTheme
-
+import androidx.compose.foundation.layout.Box
 /**
  * Tarjeta de programa de voluntariado: QTag(tipo) + chevron arriba; título (Title); fecha, hora y lugar con
  * QIconLabel; cupo con QCapacity. Toda la tarjeta llama onClick. Botones según estado: inscrito → cancelar
@@ -66,20 +66,22 @@ fun QProgramCard(
         Column(verticalArrangement = Arrangement.spacedBy(QSpacing.s)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(QSpacing.s),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                QTag(text = type)
-                Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
-                    QIconButton(
-                        icon = QIcons.ChevronRight,
-                        contentDescription = "Ver detalles del programa",
-                        onClick = onClick,
-                    )
+                Box(modifier = Modifier.weight(1f)){
+                    QTag(text = type)
                 }
+                QIconButton(
+                    icon = QIcons.ChevronRight,
+                    contentDescription = "Ver detalles del programa",
+                    onClick = onClick,
+                )
             }
             QText(
                 text = title,
                 style = QTextStyle.Title,
+                maxLines = 3,
                 modifier = Modifier.semantics { heading() },
             )
             Column(verticalArrangement = Arrangement.spacedBy(QSpacing.xs)) {

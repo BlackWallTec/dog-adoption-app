@@ -19,4 +19,5 @@ interface PerfilesRepositoryInt {
     suspend fun solicitarCodigo(correo: String, recuperar: Boolean): Result<Unit>
     suspend fun confirmarCorreo(correo: String, codigo: String): Result<Unit>
     suspend fun restablecerContrasena(correo: String, codigo: String, contrasena: String, repetida: String): Result<Unit>
+    suspend fun eliminarCuenta(): Result<Unit>
 }

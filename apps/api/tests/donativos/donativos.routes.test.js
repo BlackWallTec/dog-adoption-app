@@ -4,20 +4,30 @@ import cookieParser from "cookie-parser";
 import jwt from "jsonwebtoken";
 import request from "supertest";
 
-const { getSolicitudesCfdiMock, getDetalleSolicitudCfdiMock } = vi.hoisted(() => ({
-  getSolicitudesCfdiMock: vi.fn().mockResolvedValue([]),
-  getDetalleSolicitudCfdiMock: vi.fn().mockResolvedValue(null),
-}));
+const { getSolicitudesCfdiMock, getDetalleSolicitudCfdiMock, rechazarPendienteMock } = vi.hoisted(
+  () => ({
+    getSolicitudesCfdiMock: vi.fn().mockResolvedValue([]),
+    getDetalleSolicitudCfdiMock: vi.fn().mockResolvedValue(null),
+    rechazarPendienteMock: vi.fn(),
+  }),
+);
 
 vi.mock("../../src/config/supabaseClient.js", () => ({
   supabase: {},
-  supabaseAdmin: {},
+  supabaseAdmin: {
+    from: () => ({
+      select: () => ({
+        eq: () => ({ maybeSingle: async () => ({ data: { id_usuario: "x" }, error: null }) }),
+      }),
+    }),
+  },
 }));
 
 vi.mock("../../src/modules/donativos/http/modelosDonativos/donativo.model.js", () => ({
   default: {
     getPendientes: vi.fn().mockResolvedValue([]),
     aprobarPendiente: vi.fn(),
+    rechazarPendiente: rechazarPendienteMock,
     countPendientes: vi.fn().mockResolvedValue(7),
     registrarMonetario: vi.fn(),
   },
@@ -42,6 +52,7 @@ const JWT_SECRET_ORIGINAL = process.env.JWT_SECRET;
 
 function crearApp() {
   const app = express();
+  app.use(express.json());
   app.use(cookieParser());
   app.use("/api/donativos", donativosRouter);
   return app;
@@ -117,6 +128,54 @@ describe("HU44 - Protección de rutas administrativas", () => {
     expect(sinSesion.status).toBe(401);
     expect(cliente.status).toBe(403);
     expect(DonativoModel.aprobarPendiente).not.toHaveBeenCalled();
+  });
+
+  it("permite rechazar un donativo con motivo y valida los datos", async () => {
+    const id = "b2e87183-0b85-4840-a5e7-5eae19dce391";
+    const path = `/api/donativos/admin/pendientes/${id}/rechazar`;
+    const token = `token=${crearToken("Administrador")}`;
+    rechazarPendienteMock.mockResolvedValue({ id_donativo: id, estado: "Rechazado" });
+
+    for (const motivo of ["", "  ", "x".repeat(1001), 123, null]) {
+      const response = await request(crearApp()).patch(path).set("Cookie", token).send({ motivo });
+      expect(response.status).toBe(400);
+    }
+    expect(rechazarPendienteMock).not.toHaveBeenCalled();
+
+    const response = await request(crearApp())
+      .patch(path)
+      .set("Cookie", token)
+      .send({ motivo: "  Comprobante ilegible  " });
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ id_donativo: id, estado: "Rechazado" });
+    expect(rechazarPendienteMock).toHaveBeenCalledWith(id, "Comprobante ilegible");
+  });
+
+  it("protege el rechazo y detecta identificadores inválidos o conflictos", async () => {
+    const path = "/api/donativos/admin/pendientes/b2e87183-0b85-4840-a5e7-5eae19dce391/rechazar";
+    const sinSesion = await request(crearApp()).patch(path).send({ motivo: "Motivo" });
+    const cliente = await request(crearApp())
+      .patch(path)
+      .set("Cookie", `token=${crearToken("Cliente")}`)
+      .send({ motivo: "Motivo" });
+    expect(sinSesion.status).toBe(401);
+    expect(cliente.status).toBe(403);
+    expect(rechazarPendienteMock).not.toHaveBeenCalled();
+
+    const token = `token=${crearToken("Root")}`;
+    const invalido = await request(crearApp())
+      .patch("/api/donativos/admin/pendientes/invalido/rechazar")
+      .set("Cookie", token)
+      .send({ motivo: "Motivo" });
+    expect(invalido.status).toBe(400);
+    expect(rechazarPendienteMock).not.toHaveBeenCalled();
+
+    rechazarPendienteMock.mockResolvedValue(null);
+    const conflicto = await request(crearApp())
+      .patch(path)
+      .set("Cookie", token)
+      .send({ motivo: "Motivo" });
+    expect(conflicto.status).toBe(409);
   });
 
   it("publica solo el conteo agregado, sin registros individuales", async () => {
@@ -199,6 +258,31 @@ describe("HU53 - Solicitudes CFDI administrativas", () => {
 });
 
 describe("HU57 - Entrega protegida de CFDI", () => {
+  it("protege el reemplazo de archivos con sesión y rol administrativo", async () => {
+    const path =
+      "/api/donativos/admin/solicitudes-cfdi/b2e87183-0b85-4840-a5e7-5eae19dce391/reemplazar-archivos";
+    const sinSesion = await request(crearApp()).post(path);
+    const cliente = await request(crearApp())
+      .post(path)
+      .set("Cookie", `token=${crearToken("Cliente")}`);
+
+    expect(sinSesion.status).toBe(401);
+    expect(cliente.status).toBe(403);
+  });
+
+  it("rechaza archivos con extensiones incorrectas antes de reemplazar", async () => {
+    const response = await request(crearApp())
+      .post(
+        "/api/donativos/admin/solicitudes-cfdi/b2e87183-0b85-4840-a5e7-5eae19dce391/reemplazar-archivos",
+      )
+      .set("Cookie", `token=${crearToken("Administrador")}`)
+      .attach("pdf", Buffer.from("contenido"), "archivo.txt")
+      .attach("xml", Buffer.from("contenido"), "archivo.xml");
+
+    expect(response.status).toBe(415);
+    expect(response.body.codigo).toBe("FORMATO_PDF");
+  });
+
   it("rechaza carga y reintento sin una sesión administrativa", async () => {
     const app = crearApp();
     const validar = await request(app).post(

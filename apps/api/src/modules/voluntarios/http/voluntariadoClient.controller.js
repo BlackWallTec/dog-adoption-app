@@ -4,10 +4,19 @@ import {
   contarInscritosPorProgramasModel,
 } from "./modelosVoluntariado/inscripcion.model.js";
 
+const estaCancelado = (programa) =>
+  String(programa.estado_del_programa ?? "")
+    .trim()
+    .toLowerCase() === "cancelado";
+
 // soloInscritos = true -> solo los programas del usuario
 const responderProgramas = (soloInscritos) => async (req, res) => {
   try {
-    const programas = await programModel.getCurrentPrograms();
+    const vigentes = await programModel.getCurrentPrograms();
+
+    const programas = soloInscritos
+      ? vigentes
+      : vigentes.filter((programa) => !estaCancelado(programa));
 
     const idUsuario = req.user.uuid;
     // Solo los programas con límite necesitan conteo

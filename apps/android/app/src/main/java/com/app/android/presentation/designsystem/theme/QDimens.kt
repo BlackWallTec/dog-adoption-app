@@ -44,7 +44,7 @@ object QSize {
     val buttonSmallHeight = 36.dp
     val fieldHeight = 52.dp
     val chipHeight = 32.dp
-    val navBarHeight = 72.dp
+    val navBarHeight = 60.dp
     val topBarLogo = 26.dp
     val topBarBlob = 200.dp
 }

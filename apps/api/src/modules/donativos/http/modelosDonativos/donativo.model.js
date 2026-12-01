@@ -53,6 +53,22 @@ class DonativoModel {
     return data;
   }
 
+  static async rechazarPendiente(idDonativo, motivo) {
+    const { data, error } = await supabaseAdmin
+      .from("donativo")
+      .update({ estado: "Rechazado", comentario_admin: motivo })
+      .eq("id_donativo", idDonativo)
+      .eq("estado", "Pendiente de validación")
+      .select("id_donativo, estado")
+      .maybeSingle();
+
+    if (error) {
+      throw new Error(`Error al rechazar el donativo: ${error.message}`);
+    }
+
+    return data;
+  }
+
   // HU46: el procedimiento vive en Supabase (donativos_registrar_monetario)
   static async registrarMonetario({ idUsuario, monto, referencia, comprobante }) {
     const { data, error } = await supabaseAdmin.rpc("donativos_registrar_monetario", {

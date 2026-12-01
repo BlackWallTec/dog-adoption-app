@@ -33,8 +33,8 @@ import com.app.android.presentation.designsystem.theme.QTextStyle
 import com.app.android.presentation.designsystem.theme.QarinoTheme
 
 /**
- * Datos fiscales para pedir CFDI: RFC, razón social, régimen (menú desplegable bajo el selector),
- * código postal, correo de facturación y constancia de situación fiscal. Guardar y Cancelar al
+ * Datos fiscales para pedir CSF: RFC, razón social, régimen (menú desplegable bajo el selector),
+ * código postal, correo de la cuenta y constancia de situación fiscal. Guardar y Cancelar al
  * final. El resultado del guardado se muestra en la página (antes era un snackbar). Elegir y validar el
  * archivo de la constancia lo hace quien conecta la página (onPickCertificate).
  *
@@ -54,7 +54,6 @@ fun QDatosFiscalesPage(
     onBusinessNameChange: (String) -> Unit,
     onTaxRegimeChange: (regimeKey: String) -> Unit,
     onPostalCodeChange: (String) -> Unit,
-    onBillingEmailChange: (String) -> Unit,
     onPickCertificate: () -> Unit,
     onSave: () -> Unit,
     onRetry: () -> Unit,
@@ -74,7 +73,7 @@ fun QDatosFiscalesPage(
 
     QDetailTemplate(
         title = "Datos fiscales",
-        subtitle = "Guarda la información que usarás al solicitar un comprobante fiscal (CFDI).",
+        subtitle = "Guarda la información que usarás al solicitar tu CSF.",
         onBack = onBack,
         selectedTab = QTab.Ajustes,
         onTabSelected = onTabSelected,
@@ -139,14 +138,15 @@ fun QDatosFiscalesPage(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
                 QLabeledTextField(
-                    label = "Correo de facturación",
-                    value = data.correoFacturacion,
-                    onValueChange = onBillingEmailChange,
-                    placeholder = "correo@ejemplo.com",
+                    label = "Correo de tu cuenta",
+                    value = data.correo,
+                    onValueChange = {},
+                    placeholder = "Correo asociado a tu cuenta",
                     modifier = Modifier.fillMaxWidth(),
                     leadingIcon = QIcons.Email,
-                    errorText = fieldErrors.correoFacturacion,
+                    helperText = "La confirmación se enviará al correo asociado a tu cuenta.",
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    readOnly = true,
                 )
 
                 QSection(title = "Constancia de Situación Fiscal (CSF)") {
@@ -159,7 +159,7 @@ fun QDatosFiscalesPage(
                             when {
                                 newCertificateName != null -> certificateInfo
                                 savedName != null -> "Guardada · Toca Cambiar para reemplazarla"
-                                else -> "PDF, JPG o PNG · Máx. 10 MB"
+                                else -> "PDF hasta 2 MB · JPG o PNG hasta 10 MB"
                             },
                         fileName = newCertificateName ?: savedName,
                         enabled = !isSaving,
@@ -217,7 +217,6 @@ private fun PreviewDatosFiscales(
             onBusinessNameChange = {},
             onTaxRegimeChange = {},
             onPostalCodeChange = {},
-            onBillingEmailChange = {},
             onPickCertificate = {},
             onSave = {},
             onRetry = {},

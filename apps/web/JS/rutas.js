@@ -55,20 +55,13 @@ export const PANTALLAS = [
     grupo: "donativos",
     titulo: "Donativos",
     ruta: "/admin/donativos/solicitudes-cfdi",
-    archivo: "/HTML/htmlDonativos/adminSolicitudesCfdi.html",
+    archivo: "/HTML/htmlDonativos/adminSolicitudesCsf.html",
   },
   {
     id: "resumenDonativos",
     titulo: "Donativos",
     ruta: "/donativos/resumen",
     archivo: "/HTML/htmlDonativos/resumenDonativos.html",
-  },
-  {
-    id: "configuracion",
-    etiqueta: "Configuración",
-    icono: "settings",
-    ruta: "/admin/configuracion",
-    archivo: "/HTML/htmlPerfiles/adminPerfiles.html",
   },
   {
     id: "login",

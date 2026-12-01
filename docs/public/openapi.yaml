@@ -1417,7 +1417,7 @@ paths:
       tags: [Donativos]
       operationId: guardarDatosFiscales
       summary: Guardar datos fiscales
-      description: Guarda o actualiza los datos fiscales para emitir el CFDI. El RFC se guarda en mayúsculas.
+      description: Guarda o actualiza los datos fiscales para emitir el CFDI. El RFC se guarda en mayúsculas. El CFDI se envía al correo asociado a la cuenta, que no se modifica desde este endpoint.
       security:
         - BearerAuth: []
         - CookieAuth: []
@@ -1432,7 +1432,6 @@ paths:
               razon_social: Ana Pérez López
               regimen_fiscal: "612"
               codigo_postal: "06000"
-              correo_facturacion: ana@gmail.com
       responses:
         "200":
           description: Datos guardados.
@@ -2055,7 +2054,7 @@ paths:
       operationId: cargarCfdi
       summary: Cargar CFDI y enviarlo por correo
       description: |
-        Guarda el PDF y el XML validados y envía el CFDI al correo de facturación del donante. Requiere que el
+        Guarda el PDF y el XML validados y envía el CFDI al correo registrado en la cuenta del donante. Requiere que el
         administrador confirme la revisión del PDF con `confirmar_pdf=true`.
 
         Si el envío de correo falla, el CFDI queda guardado y la respuesta incluye `correo.estado` = `Error`.
@@ -4261,7 +4260,7 @@ components:
           type: boolean
         message:
           type: string
-          # ---------- Catálogo ----------
+    # ---------- Catálogo ----------
     PerroAdmin:
       type: object
       description: Ficha completa del perro para administración.
@@ -4522,7 +4521,7 @@ components:
     # ---------- Donativos ----------
     DatosFiscales:
       type: object
-      required: [id_usuario, rfc, razon_social, regimen_fiscal, codigo_postal, correo_facturacion]
+      required: [id_usuario, rfc, razon_social, regimen_fiscal, codigo_postal, correo]
       properties:
         id_usuario:
           type: string
@@ -4542,17 +4541,13 @@ components:
         correo:
           type: string
           format: email
-        correo_facturacion:
-          type: string
-          format: email
-          example: ana@gmail.com
         constancia_url:
           type: [string, "null"]
           format: uri
     DatosFiscalesEntrada:
       type: object
-      description: Datos fiscales a guardar. El RFC debe tener el formato oficial y se guarda en mayúsculas.
-      required: [rfc, razon_social, regimen_fiscal, codigo_postal, correo_facturacion]
+      description: Datos fiscales a guardar. El RFC debe tener el formato oficial y se guarda en mayúsculas. El correo se toma del perfil de la cuenta.
+      required: [rfc, razon_social, regimen_fiscal, codigo_postal]
       properties:
         rfc:
           type: string
@@ -4567,10 +4562,6 @@ components:
           type: string
           pattern: '^\d{5}$'
           example: "06000"
-        correo_facturacion:
-          type: string
-          format: email
-          example: ana@gmail.com
     DonativoRegistrado:
       type: object
       required: [success, message, data]

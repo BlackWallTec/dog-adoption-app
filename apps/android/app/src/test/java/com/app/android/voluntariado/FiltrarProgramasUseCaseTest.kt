@@ -42,7 +42,7 @@ class FiltrarProgramasUseCaseTest {
 
     // Fijamos un instante determinista en el tiempo para la prueba: 15 de Mayo de 2025 a las 12:00 UTC (06:00 a.m. en CDMX).
     private val ahoraFijo: Instant = Instant.parse("2025-05-15T12:00:00Z")
-    
+
     // Fecha local equivalente en la zona del refugio para "ahoraFijo" -> 2025-05-15
     private val hoy: LocalDate = ahoraFijo.atZone(zonaRefugio).toLocalDate()
 
@@ -104,22 +104,34 @@ class FiltrarProgramasUseCaseTest {
     // ============================================================================================
 
     @Test
-    fun `dado filtros vacios (todos nulos), devuelve todos los programas disponibles y futuros`() {
+    fun `dado filtros vacios (todos nulos), devuelve los programas disponibles que no han terminado`() {
         // EXPLICACIÓN:
         // En Kotlin, un atributo nulo en `FiltrosProgramas` significa "sin filtro aplicado".
         // Si todos los filtros son `null`, solo se aplican las reglas base del catálogo:
-        // programas que estén DISPONIBLES y cuya fecha de inicio sea posterior al instante actual.
+        // programas DISPONIBLES cuya fecha de fin todavía no pasó. Los que ya comenzaron se muestran.
 
-        val programaValido = crearPrograma(id = "p1", fechaInicio = crearInstant("2025-05-16"))
-        val programaPasado = crearPrograma(id = "p2", fechaInicio = crearInstant("2025-05-10"))
+        val programaFuturo = crearPrograma(id = "p1", fechaInicio = crearInstant("2025-05-16"))
+        // Ya comenzó (10 de mayo) pero termina el 16 de mayo: se sigue mostrando.
+        val programaEnCurso = crearPrograma(id = "p2", fechaInicio = crearInstant("2025-05-10"))
         val programaNoDisponible = crearPrograma(id = "p3", estado = EstadoPrograma.NO_DISPONIBLE)
+        val programaTerminado = crearPrograma(
+            id = "p4",
+            fechaInicio = crearInstant("2025-05-10"),
+            fechaFin = crearInstant("2025-05-12"),
+        )
 
-        val resultado = useCase(listOf(programaValido, programaPasado, programaNoDisponible), FiltrosProgramas())
+        val resultado = useCase(
+            listOf(programaFuturo, programaEnCurso, programaNoDisponible, programaTerminado),
+            FiltrosProgramas(),
+        )
 
         assertTrue("El resultado debe ser Exito", resultado is ResultadoFiltrado.Exito)
         val exito = resultado as ResultadoFiltrado.Exito
-        assertEquals("Debe incluir únicamente el programa futuro disponible", 1, exito.programas.size)
-        assertEquals("p1", exito.programas[0].id)
+        assertEquals(
+            "Debe incluir el programa en curso y el futuro, ordenados por fecha de inicio",
+            listOf("p2", "p1"),
+            exito.programas.map { it.id },
+        )
     }
 
     @Test
@@ -310,18 +322,54 @@ class FiltrarProgramasUseCaseTest {
     }
 
     @Test
-    fun `dado programa cuya fechaInicio es exactamente igual a ahora, se excluye`() {
+    fun `dado programa cuya fechaFin es exactamente igual a ahora, se excluye`() {
         // ANÁLISIS DE VALOR LÍMITE (BVA):
-        // Regla base: `programa.fechaInicio.isAfter(ahora)`.
-        // Si fechaInicio == ahoraFijo, `isAfter` retorna FALSE. El programa debe ser excluido.
+        // Regla base: `programa.fechaFin.isAfter(ahora)`.
+        // Si fechaFin == ahoraFijo, `isAfter` retorna FALSE. El programa ya terminó y debe ser excluido.
 
-        val programaExacto = crearPrograma(fechaInicio = ahoraFijo)
+        val programaExacto = crearPrograma(fechaInicio = crearInstant("2025-05-14"), fechaFin = ahoraFijo)
 
         val resultado = useCase(listOf(programaExacto), FiltrosProgramas())
 
         assertTrue(resultado is ResultadoFiltrado.Exito)
         val exito = resultado as ResultadoFiltrado.Exito
         assertTrue(exito.programas.isEmpty())
+    }
+
+    @Test
+    fun `dado programa cuya fechaFin es un milisegundo posterior a ahora, se incluye aunque ya haya comenzado`() {
+        // ANÁLISIS DE VALOR LÍMITE (BVA):
+        // Si fechaFin == ahoraFijo + 1 ms, `isAfter` retorna TRUE. El programa sigue vigente.
+
+        val programaPorTerminar = crearPrograma(
+            id = "p_por_terminar",
+            fechaInicio = ahoraFijo.minusSeconds(3600),
+            fechaFin = ahoraFijo.plusMillis(1),
+        )
+
+        val resultado = useCase(listOf(programaPorTerminar), FiltrosProgramas())
+
+        assertTrue(resultado is ResultadoFiltrado.Exito)
+        val exito = resultado as ResultadoFiltrado.Exito
+        assertEquals(1, exito.programas.size)
+        assertEquals("p_por_terminar", exito.programas[0].id)
+    }
+
+    @Test
+    fun `dado programa que ya comenzo y no ha terminado, se incluye`() {
+        // Un programa que empezó hace una hora y termina en una hora sigue en el catálogo.
+
+        val programaEnCurso = crearPrograma(
+            id = "p_en_curso",
+            fechaInicio = ahoraFijo.minusSeconds(3600),
+            fechaFin = ahoraFijo.plusSeconds(3600),
+        )
+
+        val resultado = useCase(listOf(programaEnCurso), FiltrosProgramas())
+
+        assertTrue(resultado is ResultadoFiltrado.Exito)
+        val exito = resultado as ResultadoFiltrado.Exito
+        assertEquals(listOf("p_en_curso"), exito.programas.map { it.id })
     }
 
     @Test
@@ -451,19 +499,39 @@ class FiltrarProgramasUseCaseTest {
     // ============================================================================================
 
     @Test
-    fun `evalua todas las combinaciones posibles de estado del programa y fecha de inicio`() {
+    fun `evalua todas las combinaciones posibles de estado del programa y fecha de fin`() {
         // COBERTURA DE DECISIONES COMPUESTAS:
-        // Expresión evaluada: `programa.estado == EstadoPrograma.DISPONIBLE && programa.fechaInicio.isAfter(ahora)`
+        // Expresión evaluada: `programa.estado == EstadoPrograma.DISPONIBLE && programa.fechaFin.isAfter(ahora)`
         // Combinaciones probadas (Tabla de Verdad):
-        // 1) DISPONIBLE (true)  && Futuro (true)  => Pasa el filtro
-        // 2) DISPONIBLE (true)  && Pasado (false) => Rechazado
-        // 3) NO_DISPONIBLE (false) && Futuro (true)  => Rechazado
-        // 4) NO_DISPONIBLE (false) && Pasado (false) => Rechazado
+        // 1) DISPONIBLE (true)  && Vigente (true)    => Pasa el filtro
+        // 2) DISPONIBLE (true)  && Terminado (false) => Rechazado
+        // 3) NO_DISPONIBLE (false) && Vigente (true)    => Rechazado
+        // 4) NO_DISPONIBLE (false) && Terminado (false) => Rechazado
 
-        val p1 = crearPrograma(id = "p_true_true", estado = EstadoPrograma.DISPONIBLE, fechaInicio = crearInstant("2025-05-20"))
-        val p2 = crearPrograma(id = "p_true_false", estado = EstadoPrograma.DISPONIBLE, fechaInicio = crearInstant("2025-05-10"))
-        val p3 = crearPrograma(id = "p_false_true", estado = EstadoPrograma.NO_DISPONIBLE, fechaInicio = crearInstant("2025-05-20"))
-        val p4 = crearPrograma(id = "p_false_false", estado = EstadoPrograma.NO_DISPONIBLE, fechaInicio = crearInstant("2025-05-10"))
+        val p1 = crearPrograma(
+            id = "p_true_true",
+            estado = EstadoPrograma.DISPONIBLE,
+            fechaInicio = crearInstant("2025-05-20"),
+            fechaFin = crearInstant("2025-05-21"),
+        )
+        val p2 = crearPrograma(
+            id = "p_true_false",
+            estado = EstadoPrograma.DISPONIBLE,
+            fechaInicio = crearInstant("2025-05-10"),
+            fechaFin = crearInstant("2025-05-12"),
+        )
+        val p3 = crearPrograma(
+            id = "p_false_true",
+            estado = EstadoPrograma.NO_DISPONIBLE,
+            fechaInicio = crearInstant("2025-05-20"),
+            fechaFin = crearInstant("2025-05-21"),
+        )
+        val p4 = crearPrograma(
+            id = "p_false_false",
+            estado = EstadoPrograma.NO_DISPONIBLE,
+            fechaInicio = crearInstant("2025-05-10"),
+            fechaFin = crearInstant("2025-05-12"),
+        )
 
         val resultado = useCase(listOf(p1, p2, p3, p4), FiltrosProgramas())
 

@@ -88,6 +88,28 @@ export default class Usuario {
     return data;
   }
 
+  // Solo rol Administrador; `programas` avisa cuántos quedarán sin responsable.
+  static async fetchAdministradores() {
+    const { data, error } = await supabaseAdmin
+      .from("usuario")
+      .select(
+        "id_usuario, nombre, apellidos, datos_confidenciales ( correo ), admin ( programa ( count ) )",
+      )
+      .eq("rol", "Administrador")
+      .order("nombre");
+
+    if (error) instanciarError("Error al consultar administradores", error.code);
+
+    const uno = (valor) => (Array.isArray(valor) ? valor[0] : valor);
+    return data.map((u) => ({
+      id_usuario: u.id_usuario,
+      nombre: u.nombre,
+      apellidos: u.apellidos,
+      correo: uno(u.datos_confidenciales)?.correo ?? null,
+      programas: uno(uno(u.admin)?.programa)?.count ?? 0,
+    }));
+  }
+
   // La recuperación sólo sustituye el hash del usuario validado por el código de correo.
   static async updatePassword(id, contrasena) {
     const { error } = await supabaseAdmin

@@ -4,12 +4,14 @@ import {
   aprobarDonativoPendiente,
   obtenerDonativosPendientes,
   obtenerResumenDonativosPendientes,
+  rechazarDonativoPendiente,
 } from "./adminDonativos.controller.js";
 import {
   confirmarCargaCfdi,
   descargarCfdiCliente,
   listarCfdiCliente,
   manejarErrorSubidaCfdi,
+  reemplazarArchivosCfdi,
   reintentarCorreoCfdi,
   validarCargaCfdi,
 } from "./adminCfdi.controller.js";
@@ -88,6 +90,12 @@ router.patch(
   requireRole(ROLES.ADMIN, ROLES.ROOT),
   aprobarDonativoPendiente,
 );
+router.patch(
+  "/admin/pendientes/:idDonativo/rechazar",
+  verificarToken,
+  requireRole(ROLES.ADMIN, ROLES.ROOT),
+  rechazarDonativoPendiente,
+);
 
 router.get(
   "/admin/solicitudes-cfdi",
@@ -117,6 +125,14 @@ router.post(
   subirArchivosCfdi,
   manejarErrorSubidaCfdi,
   confirmarCargaCfdi,
+);
+router.post(
+  "/admin/solicitudes-cfdi/:idSolicitud/reemplazar-archivos",
+  verificarToken,
+  requireRole(ROLES.ADMIN, ROLES.ROOT),
+  subirArchivosCfdi,
+  manejarErrorSubidaCfdi,
+  reemplazarArchivosCfdi,
 );
 router.post(
   "/admin/solicitudes-cfdi/:idSolicitud/reintentar-correo",

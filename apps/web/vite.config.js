@@ -94,7 +94,7 @@ export default defineConfig({
         adminPerros: r("HTML/htmlCatalogo/adminPerros.html"),
         adminDonativos: r("HTML/htmlDonativos/adminDonativos.html"),
         resumenDonativos: r("HTML/htmlDonativos/resumenDonativos.html"),
-        adminSolicitudesCfdi: r("HTML/htmlDonativos/adminSolicitudesCfdi.html"),
+        adminSolicitudesCsf: r("HTML/htmlDonativos/adminSolicitudesCsf.html"),
         adminInscritos: r("HTML/htmlVoluntariado/adminInscritos.html"),
         createVolunteering: r("HTML/htmlVoluntariado/createVolunteering.html"),
         adminCalendario: r("HTML/htmlVoluntariado/adminCalendario.html"),
@@ -107,6 +107,18 @@ export default defineConfig({
   },
 
   server: {
+    proxy: {
+      "/api": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+      },
+    },
+  },
+
+  // `vp preview` sirve la build de producción y no hereda `server.proxy`.
+  // Sin esto, /api en ese puerto no llega a la API local (localhost:3000).
+  // No cambia `vp dev` ni Vercel: allá /api lo resuelve vercel.json.
+  preview: {
     proxy: {
       "/api": {
         target: "http://localhost:3000",

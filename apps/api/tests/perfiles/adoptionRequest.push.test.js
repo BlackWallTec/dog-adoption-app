@@ -45,6 +45,7 @@ describe("HU07 - hook de push en POST /solicitudes/admin/solicitudes/:id/resoluc
 
     await adoptionRequest(reqCon({ state: "aprobada" }), res);
 
+    expect(leerContextoMock).toHaveBeenCalledWith("solicitud-1");
     expect(notificarMock).toHaveBeenCalledWith({
       contexto,
       state: "aprobada",

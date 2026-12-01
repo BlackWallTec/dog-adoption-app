@@ -18,7 +18,10 @@ import com.app.android.presentation.designsystem.pages.QDetallePerroPage
 import com.app.android.presentation.viewmodel.viewModelCatalogo.CompartirViewModel
 import com.app.android.presentation.viewmodel.viewModelCatalogo.DogDetailUiState
 import com.app.android.presentation.viewmodel.viewModelCatalogo.DogDetailViewModel
-
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 private const val SHELTER_NAME = "Refugio Principal"
 
 // Conecta DogDetailViewModel y CompartirViewModel con la página de detalle
@@ -59,6 +62,7 @@ fun DogDetailScreenView(
         status = content.status,
         location = content.location,
         media = content.media,
+        onVideoClick = { openDogVideo(context, it.videoUrl) },
         infoTiles = content.infoTiles,
         onBack = onBackClick,
         onRetry = { viewModel.onLoadDogByID(dogId) },
@@ -151,3 +155,22 @@ private fun formatAge(years: Int): String =
         1 -> "1 año"
         else -> "$years años"
     }
+
+private fun openDogVideo(context: Context, videoUrl: String) {
+    val uri= Uri.parse(videoUrl.trim())
+    if((uri.scheme=="https" || uri.scheme=="http") && !uri.host.isNullOrBlank()){
+        try{
+            val intent=Intent(Intent.ACTION_VIEW).setDataAndType(uri,"video/*")
+            context.startActivity(intent)
+            return
+        } catch(_: ActivityNotFoundException){
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                return
+            } catch(_: ActivityNotFoundException){
+                //se hace un aviso, si se muestras si android no puede abrir el enlace
+            }
+        }
+    }
+    Toast.makeText(context, "No se puede abrir el video", Toast.LENGTH_SHORT).show()
+}

@@ -1,6 +1,6 @@
-// 1. Replace top mock lines (lines 3-5):
-const { enviarAvisoMock } = vi.hoisted(() => ({ enviarAvisoMock: vi.fn() }));
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+
+const { enviarAvisoMock } = vi.hoisted(() => ({ enviarAvisoMock: vi.fn() }));
 
 vi.mock("../../src/utils/avisos.js", () => ({ enviarAviso: enviarAvisoMock }));
 
@@ -27,7 +27,28 @@ describe("HU07 - debeNotificar", () => {
   });
 });
 
-// 2. Replace the entire `describe("HU07 - notificarResolucion", ...)` block:
+describe("HU07 - armarMensaje", () => {
+  it("usa el nombre del perro", () => {
+    expect(armarMensaje("Rocky")).toEqual({
+      titulo: "Qariño Animal",
+      cuerpo: "Actualización de solicitud de Rocky",
+    });
+  });
+
+  it.each([[null], [undefined], [""], ["   "], [42]])(
+    "sin nombre utilizable (%j) usa el texto de respaldo",
+    (nombre) => {
+      expect(armarMensaje(nombre).cuerpo).toBe("Actualización de tu solicitud");
+    },
+  );
+
+  it("recorta nombres muy largos", () => {
+    const { cuerpo } = armarMensaje("A".repeat(200));
+
+    expect(cuerpo).toBe(`Actualización de solicitud de ${"A".repeat(50)}`);
+  });
+});
+
 describe("HU07 - notificarResolucion", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -35,7 +56,7 @@ describe("HU07 - notificarResolucion", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
-  it("envía aviso cuando la solicitud pasa a aprobada", async () => {
+  it("envía la push al usuario de la solicitud cuando el estado cambió", async () => {
     const enviado = await notificarResolucion({
       contexto,
       state: "aprobada",
@@ -50,7 +71,7 @@ describe("HU07 - notificarResolucion", () => {
     });
   });
 
-  it("no envía si el estado no cambió", async () => {
+  it("no envía si el admin guarda el mismo estado", async () => {
     const enviado = await notificarResolucion({
       contexto,
       state: "aprobada",

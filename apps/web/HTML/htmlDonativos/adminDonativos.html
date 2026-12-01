@@ -44,9 +44,8 @@
               ></p>
             </div>
             <div class="donations-header-actions">
-              <a class="public-summary-link" href="/donativos/resumen">Ver resumen público</a>
-              <a class="public-summary-link" href="/admin/donativos/solicitudes-cfdi">
-                Solicitudes CFDI pendientes
+              <a class="donativos-button" href="/admin/donativos/solicitudes-cfdi">
+                Solicitudes CSF pendientes
               </a>
             </div>
           </div>
@@ -80,6 +79,47 @@
         </main>
       </div>
     </div>
+
+    <dialog id="aprobacion-dialogo" class="donativo-dialogo" aria-labelledby="aprobacion-titulo">
+      <form id="aprobacion-formulario">
+        <h2 id="aprobacion-titulo">Aprobar donativo</h2>
+        <p>¿Aprobar este donativo? Su estado cambiará a «Validado».</p>
+        <p id="aprobacion-error" class="donativo-dialogo-error" role="alert" hidden></p>
+        <div class="donativo-dialogo-botones">
+          <button id="aprobacion-cancelar" class="donativo-dialogo-cancelar" type="button">
+            Cancelar
+          </button>
+          <button id="aprobacion-confirmar" class="aprobacion-confirmar" type="submit">
+            Aprobar donativo
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="rechazo-dialogo" class="donativo-dialogo" aria-labelledby="rechazo-titulo">
+      <form id="rechazo-formulario" novalidate>
+        <h2 id="rechazo-titulo">Rechazar donativo</h2>
+        <p>Indica el motivo por el que rechazas este donativo.</p>
+        <label for="rechazo-motivo">Motivo de rechazo</label>
+        <textarea
+          id="rechazo-motivo"
+          rows="4"
+          maxlength="1000"
+          required
+          aria-describedby="rechazo-ayuda rechazo-error"
+        ></textarea>
+        <p id="rechazo-ayuda" class="rechazo-ayuda">Máximo 1000 caracteres.</p>
+        <p id="rechazo-error" class="donativo-dialogo-error" role="alert" hidden></p>
+        <div class="donativo-dialogo-botones">
+          <button id="rechazo-cancelar" class="donativo-dialogo-cancelar" type="button">
+            Cancelar
+          </button>
+          <button id="rechazo-confirmar" class="donativo-rechazar" type="submit">
+            Rechazar donativo
+          </button>
+        </div>
+      </form>
+    </dialog>
 
     <script type="module" src="../../JS/jsDonativos/adminDonativos.view.js"></script>
   </body>
