@@ -1,5 +1,6 @@
 package com.app.android.presentation.designsystem.pages
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,12 +28,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.app.android.presentation.designsystem.atoms.QLoadingIndicator
 import com.app.android.presentation.designsystem.atoms.QText
+import com.app.android.presentation.designsystem.atoms.QTextLink
 import com.app.android.presentation.designsystem.organisms.QCatalogFilterSheet
 import com.app.android.presentation.designsystem.organisms.QPetCard
-import com.app.android.presentation.designsystem.organisms.QSearchBar
 import com.app.android.presentation.designsystem.organisms.QTab
 import com.app.android.presentation.designsystem.templates.QMainTabTemplate
 import com.app.android.presentation.designsystem.templates.QStateContent
+import com.app.android.presentation.designsystem.theme.QIcons
 import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTextStyle
 import com.app.android.presentation.designsystem.theme.QTheme
@@ -103,11 +105,6 @@ fun QCatalogoPage(
         notificationCount = notificationCount,
         scrollable = false,
     ) {
-        QSearchBar(
-            query = query,
-            onQueryChange = { query = it },
-            onFilterClick = { showFilters = true },
-        )
         if (hasFilters) {
             QText(
                 text = "Filtros aplicados: ${appliedFilters.activeCount}",
@@ -115,11 +112,14 @@ fun QCatalogoPage(
             )
         }
 
+
         // 👈 PullToRefreshBox con el parámetro correcto: isRefreshing
         PullToRefreshBox(
             isRefreshing = isRefreshing || (isLoading && dogs.isNotEmpty()),
             onRefresh = onRetry,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
         ) {
             QStateContent(
                 isLoading = isLoading && dogs.isEmpty(), // 👈 Solo pantalla completa de carga si está vacío
@@ -142,6 +142,17 @@ fun QCatalogoPage(
                     horizontalArrangement = Arrangement.spacedBy(QSpacing.m),
                     verticalArrangement = Arrangement.spacedBy(QSpacing.m),
                 ) {
+
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Box(contentAlignment = Alignment.CenterStart) {
+                            QTextLink(
+                                text = "Filtrar",
+                                onClick = { showFilters = true },
+                                trailingIcon = QIcons.Filter,
+                            )
+                        }
+                    }
+
                     items(items = visibleDogs, key = { it.id }) { dog ->
                         QPetCard(
                             photo = dog.fotoUrl,
@@ -154,7 +165,9 @@ fun QCatalogoPage(
                     // Al final de la lista: indicador mientras haya más páginas, o aviso de fin.
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Box(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = QSpacing.l),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = QSpacing.l),
                             contentAlignment = Alignment.Center,
                         ) {
                             if (hasMore) {
