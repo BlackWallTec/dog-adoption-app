@@ -90,6 +90,7 @@ fun QRequestCard(
                         text = statusText,
                         status = status,
                         icon = statusIcon,
+                        modifier = Modifier.align(Alignment.End)
                     )
                 }
             }
