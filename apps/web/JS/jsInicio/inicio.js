@@ -1,6 +1,7 @@
 import { FORBIDDEN, UNAUTHENTICATED } from "@qarino/shared/errores.js";
 import { rutaDe } from "../rutas.js";
 import { rutaAccesoDenegado, usuarioDePanel } from "../jsPerfiles/accesoPanel.js";
+import { crearInicioRepositoryCompuesto } from "./data/repositories/InicioRepositoryCompuesto.js";
 import { crearInicioRepositoryMock } from "./data/repositories/InicioRepositoryMock.js";
 import {
   COPY,
@@ -396,8 +397,8 @@ export function crearInicio(deps) {
 const ESCENARIOS = new Set(["ok", "vacio", "parcial", "error", "lento", "atrasado"]);
 
 /**
- * En desarrollo, `?escenario=` elige el ejemplo. Fuera de desarrollo no se muestra:
- * el resumen dice «Próximamente» y el menú no lleva conteos inventados.
+ * En desarrollo, `?escenario=` elige el ejemplo y `?fuente=compuesto` usa la API.
+ * Fuera de desarrollo siempre se leen los endpoints reales.
  * @param {URLSearchParams} params
  * @param {{ DEV?: boolean, VITE_FUENTE_INICIO?: string }} [env]
  */
@@ -405,16 +406,17 @@ export function elegirFuenteInicio(params, env = import.meta.env) {
   const entorno = /** @type {{ DEV?: boolean, VITE_FUENTE_INICIO?: string }} */ (env);
   const dev = Boolean(entorno?.DEV);
   if (!dev) {
-    return {
-      repositorio: crearInicioRepositoryMock({ escenario: "vacio" }),
-      enConstruccion: true,
-    };
+    return { repositorio: crearInicioRepositoryCompuesto(), enConstruccion: false };
   }
   const pedida = params.get("fuente") || entorno?.VITE_FUENTE_INICIO || "mock";
+  if (pedida === "compuesto") {
+    return { repositorio: crearInicioRepositoryCompuesto(), enConstruccion: false };
+  }
+  if (pedida !== "mock") {
+    throw new Error(`La fuente ${pedida} se conecta cuando exista su repositorio.`);
+  }
   const escenarioPedido = params.get("escenario");
   const escenario = ESCENARIOS.has(escenarioPedido ?? "") ? escenarioPedido : "ok";
-  if (pedida !== "mock")
-    throw new Error(`La fuente ${pedida} se conecta cuando exista su repositorio.`);
   return {
     repositorio: crearInicioRepositoryMock({
       escenario: /** @type {"ok" | "vacio" | "parcial" | "error" | "lento" | "atrasado"} */ (

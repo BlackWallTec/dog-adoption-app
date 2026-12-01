@@ -1,6 +1,7 @@
 import { INTERNAL } from "@qarino/shared/errores.js";
 
-const FECHA_SQL = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
+// Sin zona: día, "AAAA-MM-DD HH:mm:ss" o el timestamp de Supabase "AAAA-MM-DDTHH:mm:ss[.frac]".
+const SIN_ZONA = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}:\d{2})(?:\.\d+)?)?$/;
 
 /** @param {unknown} valor */
 export function texto(valor) {
@@ -18,7 +19,8 @@ export function entero(valor, campo) {
 }
 
 /**
- * ISO 8601, o `AAAA-MM-DD HH:mm:ss` leído en America/Mexico_City.
+ * ISO con zona, o marca sin zona leída en America/Mexico_City.
+ * `timestamp without time zone` llega como `2026-11-21T09:00:00`.
  * @param {unknown} valor
  * @param {string} campo
  * @returns {Date | null}
@@ -27,8 +29,9 @@ export function fecha(valor, campo) {
   if (valor == null || valor === "") return null;
   if (typeof valor !== "string") throw new INTERNAL(`Fecha inválida en ${campo}.`);
 
-  const sql = FECHA_SQL.exec(valor.trim());
-  const iso = sql ? `${sql[1]}T${sql[2]}-06:00` : valor.trim();
+  const limpio = valor.trim();
+  const sinZona = SIN_ZONA.exec(limpio);
+  const iso = sinZona ? `${sinZona[1]}T${sinZona[2] ?? "00:00:00"}-06:00` : limpio;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) throw new INTERNAL(`Fecha inválida en ${campo}.`);
   return date;
