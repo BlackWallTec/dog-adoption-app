@@ -116,20 +116,4 @@ router.get("/cliente/perros", limitarCatalogoPublico, clientController.getDogs);
 // GET /api/catalogo/cliente/filtros
 router.get("/cliente/filtros", limitarCatalogoPublico, clientController.getFiltros);
 
-// ====== Seccion de pruebas de Rate Limiter ======= //
-// Esto limita por IP //
-router.get(
-  "/test-limit",
-  rateLimiter({ max: 3, ventana: "1 m", prefijo: "test", forzarEnDev: true }),
-  (req, res) => {
-    res.json({
-      ok: true,
-      mensaje: "✅ Petición exitosa",
-      peticionesRestantes: req.tokensRestantes,
-    });
-  },
-);
-
-// ===== Fin de seccion de Rate Limiter ====== //
-
 export default router;
