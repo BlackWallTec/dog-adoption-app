@@ -347,6 +347,7 @@ fun AppNavigation() {
                     },
                     onLogin = navController::irAlLogin,
                     onDelete = sesionViewModel::eliminarCuenta,
+                    onNavSelect = navController::irAOpcionBarra,
                 )
             }
         }
