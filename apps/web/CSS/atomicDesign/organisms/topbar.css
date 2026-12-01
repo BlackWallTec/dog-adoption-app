@@ -117,3 +117,21 @@
 .user-menu-item:hover {
   background-color: var(--md-sys-color-surface-container-low);
 }
+
+.user-menu-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.user-menu-item--salir {
+  color: var(--md-sys-color-error);
+}
+
+.user-menu-item--salir:hover {
+  background-color: var(--md-sys-color-error-container);
+}
+
+.user-menu-item + .user-menu-item--salir {
+  margin-top: 4px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}

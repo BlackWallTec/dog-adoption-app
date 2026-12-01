@@ -1,6 +1,11 @@
 import { FORBIDDEN, UNAUTHENTICATED } from "@qarino/shared/errores.js";
-import { tituloDe } from "../JS/rutas.js";
-import { rutaAccesoDenegado, usuarioDePanel } from "../JS/jsPerfiles/accesoPanel.js";
+import { rutaDe, tituloDe } from "../JS/rutas.js";
+import {
+  puedeEntrarAlPanel,
+  rutaAccesoDenegado,
+  usuarioDePanel,
+} from "../JS/jsPerfiles/accesoPanel.js";
+import { perfilesApi } from "../JS/jsPerfiles/perfiles.api.js";
 import { iniciales, nombreCompleto } from "../JS/jsPerfiles/usuarioActual.js";
 
 const SIN_DATO = "—";
@@ -57,10 +62,10 @@ class AdminTopbar extends HTMLElement {
     if (avatar) avatar.textContent = letras || SIN_DATO;
     if (nombre) nombre.textContent = visible || SIN_DATO;
     if (rol) rol.textContent = usuario.rol || SIN_DATO;
-    if (usuario.rol === "Root") this.#activarMenuRoot();
+    if (puedeEntrarAlPanel(usuario.rol)) this.#activarMenu(usuario.rol === "Root");
   }
 
-  #activarMenuRoot() {
+  #activarMenu(esRoot) {
     const perfil = this.querySelector(".user-profile");
     if (!perfil) return;
 
@@ -71,24 +76,47 @@ class AdminTopbar extends HTMLElement {
         <span class="material-symbols-rounded" aria-hidden="true">expand_more</span>
       </summary>
       <div class="user-menu-list">
-        <button type="button" class="user-menu-item" data-accion="administradores">
+        ${
+          esRoot
+            ? `<button type="button" class="user-menu-item" data-accion="administradores">
           <span class="material-symbols-rounded" aria-hidden="true">manage_accounts</span>
           Administradores
+        </button>`
+            : ""
+        }
+        <button type="button" class="user-menu-item user-menu-item--salir" data-accion="salir">
+          <span class="material-symbols-rounded" aria-hidden="true">logout</span>
+          <span data-etiqueta>Cerrar sesión</span>
         </button>
       </div>`;
     perfil.replaceWith(menu);
     menu.querySelector("summary").prepend(perfil);
 
-    menu.querySelector("[data-accion]").addEventListener("click", async () => {
+    menu.querySelector("[data-accion='administradores']")?.addEventListener("click", async () => {
       menu.open = false;
       const { abrirAdministradores } = await import("../JS/jsPerfiles/administradores.js");
       abrirAdministradores();
     });
-    document.addEventListener("click", (e) => {
-      if (!menu.contains(e.target)) menu.open = false;
+
+    const salir = menu.querySelector("[data-accion='salir']");
+    salir.addEventListener("click", async () => {
+      if (salir.disabled) return;
+      salir.disabled = true;
+      try {
+        await perfilesApi.logout();
+        window.location.replace(rutaDe("login"));
+      } catch (error) {
+        salir.disabled = false;
+        salir.querySelector("[data-etiqueta]").textContent =
+          error.message || "No pudimos cerrar la sesión.";
+      }
     });
-    menu.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") menu.open = false;
+
+    document.addEventListener("click", (evento) => {
+      if (!menu.contains(evento.target)) menu.open = false;
+    });
+    menu.addEventListener("keydown", (evento) => {
+      if (evento.key === "Escape") menu.open = false;
     });
   }
 }
