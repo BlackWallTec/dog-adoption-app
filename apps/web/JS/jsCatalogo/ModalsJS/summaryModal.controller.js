@@ -1,6 +1,7 @@
 // summaryModalJS/summaryModal.controller.js
 import * as apiService from "./Api.service.js";
 import { mostrarErrorFeedback } from "../../utils/feedbackHelper.js";
+import { escaparHtml } from "../perroForm.js";
 
 export function initDogSummaryModal({ onBack, onSuccess, onError }) {
   // 1. Centralización de referencias DOM (Estilo @export)
@@ -156,7 +157,9 @@ export function initDogSummaryModal({ onBack, onSuccess, onError }) {
       const caracteristicas = datos.caracteristicas || [];
       ui.characteristicsContainer.innerHTML =
         caracteristicas.length > 0
-          ? caracteristicas.map((c) => `<span class="badge-item active">${c}</span>`).join("")
+          ? caracteristicas
+              .map((c) => `<span class="badge-item active">${escaparHtml(c)}</span>`)
+              .join("")
           : '<span class="badge-item">Sin características</span>';
     }
 

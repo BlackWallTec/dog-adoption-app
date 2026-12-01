@@ -9,10 +9,7 @@ import { check, sleep } from "k6";
 const BASE_URL = __ENV.BASE_URL || "http://localhost:3000";
 const SOLICITUD_ID = __ENV.SOLICITUD_ID || "f3c2672c-59b6-40e2-b95c-8b148e9cae03";
 const RUTA = __ENV.RUTA || `/api/solicitudes/admin/solicitudes/${SOLICITUD_ID}/resolucion`;
-const TOKEN =
-  __ENV.TOKEN ||
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1dWlkIjoiNmZjNmE2YmEtODExNi00OGM3LTllY2UtZWQwYTk0ZDcyZjEwIiwicm9sIjoiUm9vdCIsImlhdCI6MTc5NTU0MjM5OSwiZXhwIjoxNzk1NTQ1OTk5fQ.4TjeJufpRkw6KVMYFxR5RC--SWZYeKCf4Y6pLRVtBiY";
-
+const TOKEN = __ENV.TOKEN;
 const TIPO = (__ENV.TIPO || "carga").toLowerCase(); // 'carga' | 'estres'
 const STATE = __ENV.STATE || "en_revision"; // 'en_revision' | 'aprobada' | 'rechazada' | 'periodo_prueba'
 const COMMENT = __ENV.COMMENT || "Prueba de rendimiento k6: no cumple con espacio cerrado.";
