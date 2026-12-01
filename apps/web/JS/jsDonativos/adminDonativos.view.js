@@ -9,6 +9,14 @@ const tablaBody = document.getElementById("tabla-donativos-body");
 const counterSubtitle = document.getElementById("donativos-counter-subtitle");
 const paginationInfo = document.getElementById("pagination-info");
 const actionMessage = document.getElementById("donativos-action-message");
+const rechazoDialogo = document.getElementById("rechazo-dialogo");
+const rechazoFormulario = document.getElementById("rechazo-formulario");
+const rechazoMotivo = document.getElementById("rechazo-motivo");
+const rechazoError = document.getElementById("rechazo-error");
+const rechazoCancelar = document.getElementById("rechazo-cancelar");
+const rechazoConfirmar = document.getElementById("rechazo-confirmar");
+let donativoARechazar = null;
+let rechazoEnCurso = false;
 
 function actualizarContador(total) {
   const mensaje = `Mostrando ${total} donativos pendientes`;
@@ -119,33 +127,26 @@ tablaBody?.addEventListener("click", async (evento) => {
   const boton = evento.target.closest("[data-aprobar-donativo], [data-rechazar-donativo]");
   if (!boton || boton.disabled) return;
 
-  const esRechazo = boton.dataset.rechazarDonativo !== undefined;
-  const idDonativo = esRechazo ? boton.dataset.rechazarDonativo : boton.dataset.aprobarDonativo;
-  let motivo;
-  if (esRechazo) {
-    motivo = window.prompt("Escribe el motivo del rechazo (máximo 1000 caracteres):");
-    if (motivo === null) return;
-    motivo = motivo.trim();
-    if (!motivo || motivo.length > 1000) {
-      mostrarMensajeAccion("Escribe un motivo de rechazo de hasta 1000 caracteres.", true);
-      return;
-    }
-  } else if (!window.confirm("¿Aprobar este donativo? Su estado cambiará a «Validado».")) {
+  if (boton.dataset.rechazarDonativo !== undefined) {
+    donativoARechazar = boton.dataset.rechazarDonativo;
+    rechazoFormulario.reset();
+    rechazoError.hidden = true;
+    rechazoMotivo.removeAttribute("aria-invalid");
+    rechazoDialogo.showModal();
+    rechazoMotivo.focus();
     return;
   }
+
+  const idDonativo = boton.dataset.aprobarDonativo;
+  if (!window.confirm("¿Aprobar este donativo? Su estado cambiará a «Validado».")) return;
 
   const botones = boton.parentElement.querySelectorAll("button");
   botones.forEach((elemento) => {
     elemento.disabled = true;
   });
   try {
-    if (esRechazo) {
-      await rechazarDonativoPendiente(idDonativo, motivo);
-      mostrarMensajeAccion("Donativo rechazado y motivo guardado.");
-    } else {
-      await aprobarDonativoPendiente(idDonativo);
-      mostrarMensajeAccion("Donativo aprobado y marcado como Validado.");
-    }
+    await aprobarDonativoPendiente(idDonativo);
+    mostrarMensajeAccion("Donativo aprobado y marcado como Validado.");
     await cargarDonativos();
   } catch (error) {
     if (error.message === "NO_AUTENTICADO") {
@@ -158,6 +159,58 @@ tablaBody?.addEventListener("click", async (evento) => {
     botones.forEach((elemento) => {
       elemento.disabled = false;
     });
+  }
+});
+
+rechazoCancelar?.addEventListener("click", () => rechazoDialogo.close());
+rechazoDialogo?.addEventListener("cancel", (evento) => {
+  if (rechazoEnCurso) evento.preventDefault();
+});
+rechazoDialogo?.addEventListener("close", () => {
+  donativoARechazar = null;
+});
+
+rechazoFormulario?.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  if (rechazoEnCurso || !donativoARechazar) return;
+
+  const motivo = rechazoMotivo.value.trim();
+  if (!motivo || motivo.length > 1000) {
+    rechazoError.textContent = "Escribe un motivo de rechazo de hasta 1000 caracteres.";
+    rechazoError.hidden = false;
+    rechazoMotivo.setAttribute("aria-invalid", "true");
+    rechazoMotivo.focus();
+    return;
+  }
+
+  rechazoError.hidden = true;
+  rechazoMotivo.removeAttribute("aria-invalid");
+  rechazoEnCurso = true;
+  rechazoMotivo.disabled = true;
+  rechazoCancelar.disabled = true;
+  rechazoConfirmar.disabled = true;
+  rechazoConfirmar.textContent = "Guardando...";
+
+  try {
+    await rechazarDonativoPendiente(donativoARechazar, motivo);
+    rechazoDialogo.close();
+    mostrarMensajeAccion("Donativo rechazado y motivo guardado.");
+    await cargarDonativos();
+  } catch (error) {
+    if (error.message === "NO_AUTENTICADO") {
+      rechazoError.textContent = "Tu sesión administrativa expiró. Inicia sesión nuevamente.";
+    } else if (error.message === "SIN_PERMISOS") {
+      rechazoError.textContent = "Tu cuenta no tiene permisos para gestionar donativos.";
+    } else {
+      rechazoError.textContent = error.message || "No fue posible rechazar el donativo.";
+    }
+    rechazoError.hidden = false;
+  } finally {
+    rechazoEnCurso = false;
+    rechazoMotivo.disabled = false;
+    rechazoCancelar.disabled = false;
+    rechazoConfirmar.disabled = false;
+    rechazoConfirmar.textContent = "Rechazar donativo";
   }
 });
 
