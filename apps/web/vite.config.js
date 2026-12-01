@@ -114,4 +114,16 @@ export default defineConfig({
       },
     },
   },
+
+  // `vp preview` sirve la build de producción y no hereda `server.proxy`.
+  // Sin esto, /api en ese puerto no llega a la API local (localhost:3000).
+  // No cambia `vp dev` ni Vercel: allá /api lo resuelve vercel.json.
+  preview: {
+    proxy: {
+      "/api": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+      },
+    },
+  },
 });
