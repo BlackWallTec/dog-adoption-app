@@ -77,10 +77,14 @@ function renderizarSolicitudes(solicitudes) {
 
     const celdaAccion = document.createElement("td");
     const boton = document.createElement("button");
-    boton.className = "donativos-button";
+    boton.className = "donativo-accion";
     boton.type = "button";
     boton.dataset.solicitudId = String(solicitud.id_solicitud_cfdi);
-    boton.textContent = "Ver datos fiscales";
+    const icono = document.createElement("span");
+    icono.className = "material-symbols-rounded";
+    icono.setAttribute("aria-hidden", "true");
+    icono.textContent = "visibility";
+    boton.append(icono, "Ver datos fiscales");
     celdaAccion.append(boton);
     fila.append(celdaAccion);
 
