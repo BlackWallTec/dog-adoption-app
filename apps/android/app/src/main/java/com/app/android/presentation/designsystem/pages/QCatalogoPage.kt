@@ -1,6 +1,5 @@
 package com.app.android.presentation.designsystem.pages
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,8 +44,8 @@ import com.app.android.presentation.viewmodel.viewModelCatalogo.FilterSelection
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
- * Catálogo de perritos (pestaña Catálogo): buscador con botón de filtros arriba y grid de 2 columnas con
- * QPetCard. Maneja cargando, error (Reintentar), vacío y gesto Pull-To-Refresh.
+ * Catálogo de perritos con botón de filtros y grilla de dos columnas con QPetCard.
+ * Maneja carga, error, catálogo vacío y actualización al deslizar.
  */
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,8 +67,10 @@ fun QCatalogoPage(
     onLoadNextPage: () -> Unit = {},
     isRefreshing: Boolean = false, // 👈 Estado opcional de refresco
 ) {
+    val showLoading = isLoading && dogs.isEmpty()
+    val showError = !showLoading && errorMessage != null
     var query by rememberSaveable { mutableStateOf("") }
-    var showFilters by remember { mutableStateOf(false) }
+    var showFilters by remember(showError) { mutableStateOf(false) }
     val gridState = rememberLazyGridState()
 
     val trimmedQuery = query.trim()
@@ -80,6 +81,7 @@ fun QCatalogoPage(
             dogs.filter { it.nombre.contains(trimmedQuery, ignoreCase = true) }
         }
     val hasFilters = !appliedFilters.isEmpty
+    val showDogs = !showLoading && !showError && visibleDogs.isNotEmpty()
     val currentOnLoadNextPage by rememberUpdatedState(onLoadNextPage)
 
     // Paginación: al ver uno de los últimos 2 perros se pide la siguiente página.
@@ -111,9 +113,10 @@ fun QCatalogoPage(
                 style = QTextStyle.Caption,
             )
         }
+        if (!showDogs && !showError) {
+            CatalogFilterLink { showFilters = true }
+        }
 
-
-        // 👈 PullToRefreshBox con el parámetro correcto: isRefreshing
         PullToRefreshBox(
             isRefreshing = isRefreshing || (isLoading && dogs.isNotEmpty()),
             onRefresh = onRetry,
@@ -121,20 +124,7 @@ fun QCatalogoPage(
                 .weight(1f)
                 .fillMaxWidth(),
         ) {
-            QStateContent(
-                isLoading = isLoading && dogs.isEmpty(), // 👈 Solo pantalla completa de carga si está vacío
-                errorMessage = errorMessage,
-                onRetry = onRetry,
-                modifier = Modifier.fillMaxSize(),
-                isEmpty = visibleDogs.isEmpty(),
-                emptyMessage =
-                    emptyMessage(
-                        hasQuery = trimmedQuery.isNotEmpty(),
-                        hasFilters = hasFilters,
-                    ),
-                emptyActionText = if (hasFilters) "Quitar filtros" else null,
-                onEmptyAction = if (hasFilters) onClearFilters else null,
-            ) {
+            if (showDogs) {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
                     modifier = Modifier.fillMaxSize(),
@@ -142,14 +132,9 @@ fun QCatalogoPage(
                     horizontalArrangement = Arrangement.spacedBy(QSpacing.m),
                     verticalArrangement = Arrangement.spacedBy(QSpacing.m),
                 ) {
-
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Box(contentAlignment = Alignment.CenterStart) {
-                            QTextLink(
-                                text = "Filtrar",
-                                onClick = { showFilters = true },
-                                trailingIcon = QIcons.Filter,
-                            )
+                            CatalogFilterLink { showFilters = true }
                         }
                     }
 
@@ -183,6 +168,21 @@ fun QCatalogoPage(
                         }
                     }
                 }
+            } else {
+                QStateContent(
+                    isLoading = showLoading,
+                    errorMessage = errorMessage,
+                    onRetry = onRetry,
+                    modifier = Modifier.fillMaxSize(),
+                    isEmpty = visibleDogs.isEmpty(),
+                    emptyMessage =
+                        emptyMessage(
+                            hasQuery = trimmedQuery.isNotEmpty(),
+                            hasFilters = hasFilters,
+                        ),
+                    emptyActionText = if (hasFilters) "Quitar filtros" else null,
+                    onEmptyAction = if (hasFilters) onClearFilters else null,
+                ) {}
             }
         }
     }
@@ -194,6 +194,15 @@ fun QCatalogoPage(
         onClear = onClearFilters,
         onDismiss = { showFilters = false },
         isVisible = showFilters,
+    )
+}
+
+@Composable
+private fun CatalogFilterLink(onClick: () -> Unit) {
+    QTextLink(
+        text = "Filtrar",
+        onClick = onClick,
+        trailingIcon = QIcons.Filter,
     )
 }
 
@@ -255,7 +264,7 @@ private fun QCatalogoPagePreview() {
 @Preview(showBackground = true, heightDp = 800, name = "QCatalogoPage - cargando")
 @Composable
 private fun QCatalogoPageLoadingPreview() {
-    PreviewCatalogo(isLoading = true)
+    PreviewCatalogo(dogs = emptyList(), isLoading = true)
 }
 
 @Preview(showBackground = true, heightDp = 800, name = "QCatalogoPage - sin coincidencias")
