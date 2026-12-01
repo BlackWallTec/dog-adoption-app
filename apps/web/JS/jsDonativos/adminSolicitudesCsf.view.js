@@ -77,7 +77,7 @@ function renderizarSolicitudes(solicitudes) {
 
     const celdaAccion = document.createElement("td");
     const boton = document.createElement("button");
-    boton.className = "cfdi-detail-button";
+    boton.className = "donativos-button";
     boton.type = "button";
     boton.dataset.solicitudId = String(solicitud.id_solicitud_cfdi);
     boton.textContent = "Ver datos fiscales";

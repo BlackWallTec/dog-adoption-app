@@ -15,16 +15,24 @@
   gap: 16px;
 }
 
-.public-summary-link {
-  color: var(--md-sys-color-secondary);
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 700;
+.donativos-button {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  background: var(--md-sys-color-secondary);
+  color: #ffffff;
+  font: 700 14px var(--font-body);
   text-decoration: none;
+  cursor: pointer;
 }
 
-.public-summary-link:hover {
-  text-decoration: underline;
+a.donativos-button {
+  display: inline-block;
+}
+
+.donativos-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .section-title {
@@ -79,6 +87,7 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--md-sys-color-on-surface-variant);
+  text-align: center;
 }
 
 .donations-table td {
@@ -112,7 +121,12 @@
   color: #92400e;
 }
 
-.donativo-aprobar {
+.donativo-acciones {
+  white-space: nowrap;
+}
+
+.donativo-aprobar,
+.donativo-rechazar {
   border: 0;
   border-radius: 8px;
   padding: 8px 12px;
@@ -122,11 +136,21 @@
   cursor: pointer;
 }
 
+.donativo-rechazar {
+  margin-left: 8px;
+  background: #b3261e;
+}
+
 .donativo-aprobar:hover {
   background: #256628;
 }
 
-.donativo-aprobar:disabled {
+.donativo-rechazar:hover {
+  background: #8c1d18;
+}
+
+.donativo-aprobar:disabled,
+.donativo-rechazar:disabled {
   cursor: wait;
   opacity: 0.6;
 }
