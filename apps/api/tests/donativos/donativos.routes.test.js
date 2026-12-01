@@ -11,7 +11,13 @@ const { getSolicitudesCfdiMock, getDetalleSolicitudCfdiMock } = vi.hoisted(() =>
 
 vi.mock("../../src/config/supabaseClient.js", () => ({
   supabase: {},
-  supabaseAdmin: {},
+  supabaseAdmin: {
+    from: () => ({
+      select: () => ({
+        eq: () => ({ maybeSingle: async () => ({ data: { id_usuario: "x" }, error: null }) }),
+      }),
+    }),
+  },
 }));
 
 vi.mock("../../src/modules/donativos/http/modelosDonativos/donativo.model.js", () => ({
