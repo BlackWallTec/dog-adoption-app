@@ -2,6 +2,7 @@ package com.app.android.presentation.designsystem.pages
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -25,15 +26,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import com.app.android.presentation.designsystem.atoms.QFloatingButton
 import com.app.android.presentation.designsystem.atoms.QLoadingIndicator
 import com.app.android.presentation.designsystem.atoms.QText
-import com.app.android.presentation.designsystem.atoms.QTextLink
 import com.app.android.presentation.designsystem.organisms.QCatalogFilterSheet
 import com.app.android.presentation.designsystem.organisms.QPetCard
 import com.app.android.presentation.designsystem.organisms.QTab
 import com.app.android.presentation.designsystem.templates.QMainTabTemplate
 import com.app.android.presentation.designsystem.templates.QStateContent
 import com.app.android.presentation.designsystem.theme.QIcons
+import com.app.android.presentation.designsystem.theme.QSize
 import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTextStyle
 import com.app.android.presentation.designsystem.theme.QTheme
@@ -65,7 +67,7 @@ fun QCatalogoPage(
     notificationCount: Int = 0,
     hasMore: Boolean = false,
     onLoadNextPage: () -> Unit = {},
-    isRefreshing: Boolean = false, // 👈 Estado opcional de refresco
+    isRefreshing: Boolean = false,
 ) {
     val showLoading = isLoading && dogs.isEmpty()
     val showError = !showLoading && errorMessage != null
@@ -113,16 +115,17 @@ fun QCatalogoPage(
                 style = QTextStyle.Caption,
             )
         }
-        if (!showDogs && !showError) {
-            CatalogFilterLink { showFilters = true }
-        }
 
-        PullToRefreshBox(
-            isRefreshing = isRefreshing || (isLoading && dogs.isNotEmpty()),
-            onRefresh = onRetry,
+        // Caja que ocupa el espacio de la lista: el botón de filtros flota encima, abajo a la derecha.
+        Box(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
+        ) {
+        PullToRefreshBox(
+            isRefreshing = isRefreshing || (isLoading && dogs.isNotEmpty()),
+            onRefresh = onRetry,
+            modifier = Modifier.fillMaxSize(),
         ) {
             if (showDogs) {
                 LazyVerticalGrid(
@@ -131,13 +134,9 @@ fun QCatalogoPage(
                     state = gridState,
                     horizontalArrangement = Arrangement.spacedBy(QSpacing.m),
                     verticalArrangement = Arrangement.spacedBy(QSpacing.m),
+                    // Espacio extra abajo para que el botón flotante no tape la última fila.
+                    contentPadding = PaddingValues(bottom = QSize.buttonHeight + QSpacing.xxl),
                 ) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        Box(contentAlignment = Alignment.CenterStart) {
-                            CatalogFilterLink { showFilters = true }
-                        }
-                    }
-
                     items(items = visibleDogs, key = { it.id }) { dog ->
                         QPetCard(
                             photo = dog.fotoUrl,
@@ -185,6 +184,19 @@ fun QCatalogoPage(
                 ) {}
             }
         }
+
+        // Flotante a la derecha; se oculta solo si hubo error (no hay nada que filtrar).
+        if (!showError) {
+            QFloatingButton(
+                text = "Filtrar",
+                icon = QIcons.Filter,
+                onClick = { showFilters = true },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(bottom = QSpacing.l),
+            )
+        }
+        }
     }
 
     QCatalogFilterSheet(
@@ -194,15 +206,6 @@ fun QCatalogoPage(
         onClear = onClearFilters,
         onDismiss = { showFilters = false },
         isVisible = showFilters,
-    )
-}
-
-@Composable
-private fun CatalogFilterLink(onClick: () -> Unit) {
-    QTextLink(
-        text = "Filtrar",
-        onClick = onClick,
-        trailingIcon = QIcons.Filter,
     )
 }
 
