@@ -5,6 +5,7 @@ import {
 } from "./modelosVoluntariado/programaCreacion.model.js";
 import { contarInscritosActivosModel } from "./modelosVoluntariado/inscripcion.model.js";
 import { validarDatosPrograma } from "./validacionPrograma.js";
+import { notificarCancelacionPrograma } from "./notificarCancelacionPrograma.js";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_MOTIVO = 200;
@@ -207,6 +208,9 @@ export async function cancelarPrograma(req, res) {
     }
 
     const inscritosActivos = await contarInscritosActivosModel(idPrograma);
+
+    // Avisa a los inscritos (con el motivo). Nunca lanza: el programa ya quedó cancelado.
+    await notificarCancelacionPrograma(programa);
 
     return res.json({ success: true, data: { programa, inscritosActivos } });
   } catch (error) {
