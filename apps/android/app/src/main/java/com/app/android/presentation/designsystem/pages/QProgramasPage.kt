@@ -30,6 +30,19 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
+//imports de fixes
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.app.android.presentation.designsystem.theme.QShapes
+import com.app.android.presentation.designsystem.theme.QSpacing
+import com.app.android.presentation.designsystem.theme.QTheme
+
+
 private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 private val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 private val SHELTER_ZONE: ZoneId = ZoneId.of("America/Mexico_City")
@@ -46,6 +59,7 @@ private const val DEFAULT_PICKER_HOUR = 9
  * Usa (obligatorio): QMainTabTemplate, QDateTimeFilterPanel, QProgramCard, QStateContent.
  * Reemplaza a: ProgramasPage (ProgramasScreen).
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QProgramasPage(
     isLoading: Boolean,
@@ -53,7 +67,7 @@ fun QProgramasPage(
     programs: List<ProgramaUi>,
     filters: FiltrosProgramasUiState,
     onFiltersChange: (FiltrosProgramas) -> Unit,
-    onApplyFilters: () -> Unit,
+    onApplyFilters: () -> Boolean,
     onClearFilters: () -> Unit,
     onRetry: () -> Unit,
     onProgramClick: (programId: String) -> Unit,
@@ -70,6 +84,7 @@ fun QProgramasPage(
     val selected = filters.seleccionados
     val noMatches = filters.sinCoincidencias
     val errors = filters.errores
+    var filtersVisible by rememberSaveable { mutableStateOf(false) }
     // Programa que espera confirmación para cancelar (null = diálogo cerrado).
     var programToCancel by remember { mutableStateOf<ProgramaUi?>(null) }
 
@@ -89,29 +104,17 @@ fun QProgramasPage(
         QButton(text = "Mis voluntariados", onClick = onMyVolunteeringClick, fillMaxWidth = true)
 
         if (!isLoading && errorMessage == null) {
-            QDateTimeFilterPanel(
-                fromDate = selected.fechaDesde?.format(DATE_FORMAT),
-                toDate = selected.fechaHasta?.format(DATE_FORMAT),
-                fromTime = selected.horaDesde?.format(TIME_FORMAT),
-                toTime = selected.horaHasta?.format(TIME_FORMAT),
-                onFromDateClick = {
-                    pickDate(context, selected.fechaDesde) { onFiltersChange(selected.copy(fechaDesde = it)) }
+            QButton(
+                text=if(filters.aplicados== FiltrosProgramas()){
+                    "Filtrar programas"
+                }else{
+                    "Editar filtros"
                 },
-                onToDateClick = {
-                    pickDate(context, selected.fechaHasta) { onFiltersChange(selected.copy(fechaHasta = it)) }
+                onClick = {
+                    onFiltersChange(filters.aplicados)
+                    filtersVisible=true
                 },
-                onFromTimeClick = {
-                    pickTime(context, selected.horaDesde) { onFiltersChange(selected.copy(horaDesde = it)) }
-                },
-                onToTimeClick = {
-                    pickTime(context, selected.horaHasta) { onFiltersChange(selected.copy(horaHasta = it)) }
-                },
-                onClear = onClearFilters,
-                onApply = onApplyFilters,
-                fromDateError = errors.fechaDesde,
-                toDateError = errors.fechaHasta,
-                fromTimeError = errors.horaDesde,
-                toTimeError = errors.horaHasta,
+                fillMaxWidth = true,
             )
         }
 
@@ -133,6 +136,58 @@ fun QProgramasPage(
                     onCancel = { programToCancel = program },
                 )
             }
+        }
+    }
+    if (filtersVisible && !isLoading && errorMessage == null){
+        ModalBottomSheet(
+            onDismissRequest = {
+                onFiltersChange(filters.aplicados)
+                filtersVisible = false
+            },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            shape = QShapes.large,
+            containerColor = QTheme.colors.surface,
+        ){
+            QDateTimeFilterPanel(
+                fromDate = selected.fechaDesde?.format(DATE_FORMAT),
+                toDate = selected.fechaHasta?.format(DATE_FORMAT),
+                fromTime = selected.horaDesde?.format(TIME_FORMAT),
+                toTime = selected.horaHasta?.format(TIME_FORMAT),
+                onFromDateClick = {
+                    pickDate(context, selected.fechaDesde){
+                        onFiltersChange(selected.copy(fechaDesde = it))
+                    }
+                },
+                onToDateClick = {
+                    pickDate(context, selected.fechaHasta){
+                        onFiltersChange(selected.copy(fechaHasta = it))
+                    }
+                },
+                onFromTimeClick = {
+                    pickTime(context, selected.horaDesde){
+                        onFiltersChange(selected.copy(horaDesde = it))
+                    }
+                },
+                onToTimeClick = {
+                    pickTime(context, selected.horaHasta){
+                        onFiltersChange(selected.copy(horaHasta = it))
+                    }
+                },
+                onClear = onClearFilters,
+                onApply = {
+                    if (onApplyFilters()) {
+                        filtersVisible=false
+                    }
+                },
+                modifier= Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = QSpacing.screenHorizontal)
+                    .padding(bottom=QSpacing.xl),
+                fromDateError=errors.fechaDesde,
+                toDateError=errors.fechaHasta,
+                fromTimeError=errors.horaDesde,
+                toTimeError=errors.horaHasta,
+            )
         }
     }
 
@@ -264,7 +319,7 @@ private fun PreviewProgramas(
             programs = programs,
             filters = filters,
             onFiltersChange = {},
-            onApplyFilters = {},
+            onApplyFilters = { true },
             onClearFilters = {},
             onRetry = {},
             onProgramClick = {},

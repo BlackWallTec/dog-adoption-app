@@ -219,13 +219,14 @@ class ProgramasViewModel @Inject constructor(
             )
     }
 
-    fun aplicarFiltros() {
-        if (!puedeFiltrar()) return
+    fun aplicarFiltros(): Boolean {
+        if (!puedeFiltrar()) return false
 
         publicarProgramas(
             filtros = _filtrosState.value.seleccionados,
             actualizarValidacion = true,
         )
+        return !_filtrosState.value.errores.hayErrores
     }
 
     fun limpiarFiltros() {
