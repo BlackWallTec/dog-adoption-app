@@ -78,7 +78,7 @@ fun QNavBar(
 // Ícono decorativo de cada pestaña; la etiqueta ya dice a dónde lleva.
 private fun QTab.icon(): ImageVector =
     when (this) {
-        QTab.Catalogo -> QIcons.Paw
+        QTab.Catalogo -> QIcons.PawOutline
         QTab.Ayudar -> QIcons.Help
         QTab.Donar -> QIcons.Donate
         QTab.Solicitudes -> QIcons.Requests

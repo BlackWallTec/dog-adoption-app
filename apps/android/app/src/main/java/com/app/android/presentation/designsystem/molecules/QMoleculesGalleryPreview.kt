@@ -164,7 +164,7 @@ private fun QMoleculesGalleryPreview() {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    QNavItem(label = "Catálogo", icon = QIcons.Paw, selected = true, onClick = {})
+                    QNavItem(label = "Catálogo", icon = QIcons.PawOutline, selected = true, onClick = {})
                     QNavItem(label = "Ayudar", icon = QIcons.Help, selected = false, onClick = {})
                     QNavItem(label = "Donar", icon = QIcons.Donate, selected = false, onClick = {})
                 }
