@@ -607,6 +607,116 @@ paths:
               example:
                 error: No se pudo comprobar el cambio de contraseña. Inténtalo de nuevo.
                 code: PASSWORD_UPDATE_FAILED
+  # ============================================================
+  # NOTIFICACIONES (módulo perfiles)
+  # ============================================================
+  /api/notificaciones:
+    get:
+      tags: [Perfiles]
+      operationId: listarNotificaciones
+      summary: Listar mis avisos
+      description: Avisos del cliente en sesión, más nuevos primero (máximo 50). Solo rol `Cliente`.
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Avisos del cliente.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Notificacion"
+        "401":
+          $ref: "#/components/responses/NoAutenticadoSimple"
+        "403":
+          $ref: "#/components/responses/SinPermisos"
+        "500":
+          $ref: "#/components/responses/ErrorNotificaciones"
+
+  /api/notificaciones/no-leidas:
+    get:
+      tags: [Perfiles]
+      operationId: contarNotificacionesNoLeidas
+      summary: Contar mis avisos no leídos
+      description: Número para el globo de la campana. Solo rol `Cliente`.
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Conteo de no leídos.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, data]
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  data:
+                    type: object
+                    required: [no_leidas]
+                    properties:
+                      no_leidas:
+                        type: integer
+                        minimum: 0
+                        example: 3
+        "401":
+          $ref: "#/components/responses/NoAutenticadoSimple"
+        "403":
+          $ref: "#/components/responses/SinPermisos"
+        "500":
+          $ref: "#/components/responses/ErrorNotificaciones"
+
+  /api/notificaciones/{idMensaje}/leida:
+    patch:
+      tags: [Perfiles]
+      operationId: marcarNotificacionLeida
+      summary: Marcar un aviso como leído
+      description: Solo marca avisos del cliente en sesión. Un aviso ajeno o inexistente responde `404`.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: idMensaje
+          in: path
+          required: true
+          description: "`id_mensaje` del aviso."
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Aviso marcado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespuestaNotificacion"
+              example:
+                success: true
+                message: Aviso marcado como leído.
+        "401":
+          $ref: "#/components/responses/NoAutenticadoSimple"
+        "403":
+          $ref: "#/components/responses/SinPermisos"
+        "404":
+          description: El aviso no existe o no es del cliente.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RespuestaNotificacion"
+              example:
+                success: false
+                message: No se encontró el aviso.
+        "500":
+          $ref: "#/components/responses/ErrorNotificaciones"
 
   # ============================================================
   # CATÁLOGO
@@ -3623,6 +3733,15 @@ components:
           example:
             error: El RFC del CFDI no coincide con los datos fiscales.
             codigo: RFC_NO_COINCIDE
+    ErrorNotificaciones:
+      description: Error interno al consultar los avisos.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/RespuestaNotificacion"
+          example:
+            success: false
+            message: No se pudieron cargar tus avisos.
     ProgramaNoEncontrado:
       description: No se encontró el programa.
       content:
@@ -4108,6 +4227,39 @@ components:
           minLength: 1
           maxLength: 1024
           description: Token de registro de Firebase Cloud Messaging del teléfono. Se recortan los espacios.
+    Notificacion:
+      type: object
+      required: [id_mensaje, titulo, texto, tipo, fecha_envio, leido]
+      properties:
+        id_mensaje:
+          type: string
+          format: uuid
+        titulo:
+          type: string
+          maxLength: 100
+          example: Qariño Animal
+        texto:
+          type: string
+          maxLength: 500
+          example: Actualización de solicitud de Rocky
+        tipo:
+          type: [string, "null"]
+          description: "`Notificación` o `Recordatorio`. Es `character(30)`: llega con espacios al final."
+          example: Notificación
+        fecha_envio:
+          type: string
+          example: "2026-12-01T10:15:00"
+        leido:
+          type: boolean
+          example: false
+    RespuestaNotificacion:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
     # ---------- Catálogo ----------
     PerroAdmin:
       type: object

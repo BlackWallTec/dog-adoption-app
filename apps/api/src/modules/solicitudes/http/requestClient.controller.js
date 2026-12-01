@@ -1,5 +1,6 @@
 import adoptionRequestModel from "./modelosSolicitudes/adoptionRequest.model.js";
 import profileModel from "./modelosSolicitudes/profile.model.js";
+import { enviarAviso } from "../../../utils/avisos.js";
 
 // ===== Funciones de apoyo (no son rutas) =====
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -512,6 +513,10 @@ export const submitSolicitud = async (req, res) => {
 
     const idEstadoPendiente = await adoptionRequestModel.getStatusId("Pendiente de Revisión");
     await adoptionRequestModel.submitDraft(idSolicitud, idUsuario, idEstadoPendiente);
+    await enviarAviso(idUsuario, {
+      titulo: "Qariño Animal",
+      cuerpo: "Recibimos tu solicitud de adopción. Te avisaremos cuando la revisemos.",
+    });
 
     return res.status(200).json({
       success: true,

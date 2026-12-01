@@ -8,6 +8,8 @@ import { router as donativos } from "./modules/donativos/index.js";
 import { router as solicitudes } from "./modules/solicitudes/index.js";
 import { router as catalogo } from "./modules/catalogo/index.js";
 import { router as voluntarios } from "./modules/voluntarios/index.js";
+import { router as recordatorios } from "./modules/recordatorios/index.js";
+import { notificacionesRouter as notificaciones } from "./modules/perfiles/index.js";
 
 export function createApp() {
   const app = express();
@@ -41,6 +43,8 @@ export function createApp() {
   app.use("/api/solicitudes", solicitudes);
   app.use("/api/catalogo", catalogo);
   app.use("/api/voluntarios", voluntarios);
+  app.use("/api/recordatorios", recordatorios);
+  app.use("/api/notificaciones", notificaciones);
 
   return app;
 }

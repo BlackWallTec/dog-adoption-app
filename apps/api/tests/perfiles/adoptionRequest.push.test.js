@@ -50,6 +50,7 @@ describe("HU07 - hook de push en POST /solicitudes/admin/solicitudes/:id/resoluc
       contexto,
       state: "aprobada",
       idEstadoNuevo: "estado-B",
+      comentario: null,
     });
     expect(leerContextoMock.mock.invocationCallOrder[0]).toBeLessThan(
       resolverMock.mock.invocationCallOrder[0],
