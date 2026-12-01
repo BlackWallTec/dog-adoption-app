@@ -136,6 +136,13 @@ private fun DonationCard(
                 iconTint = QTheme.colors.textSecondary,
                 style = QTextStyle.Caption,
             )
+            // HU48: si lo rechazaron, se le dice por qué
+            if (donation.rechazado) {
+                QText(
+                    text = donation.comentarioAdmin?.let { "Motivo: $it" } ?: "El refugio no pudo validar este donativo.",
+                    style = QTextStyle.Body,
+                )
+            }
             if (donation.cfdiSolicitado) {
                 QIconLabel(
                     icon = QIcons.CheckCircle,
@@ -172,7 +179,14 @@ private val previewDonations =
         Donativo(id = "1", monto = 500.0, fecha = "2026-11-20", estado = "Validado", cfdiSolicitado = false),
         Donativo(id = "2", monto = 1250.5, fecha = "2026-11-02", estado = "Validado", cfdiSolicitado = true),
         Donativo(id = "3", monto = 200.0, fecha = "2026-10-15", estado = "Pendiente", cfdiSolicitado = false),
-        Donativo(id = "4", monto = 150.0, fecha = "2026-09-30", estado = "Rechazado", cfdiSolicitado = false),
+        Donativo(
+            id = "4",
+            monto = 150.0,
+            fecha = "2026-09-30",
+            estado = "Rechazado",
+            cfdiSolicitado = false,
+            comentarioAdmin = "No encontramos la transferencia en el banco.",
+        ),
     )
 
 @Composable
