@@ -16,7 +16,12 @@ router.use("/correo-movil", correoMovilRouter);
 router.use("/dispositivos", dispositivosRouter);
 
 // Cuotas independientes para autenticar y crear cuentas; el alta administrativa ya exige Root.
-const limitarLogin = rateLimiter({ max: 10, ventana: "15 m", prefijo: "perfiles:login" });
+const limitarLogin = rateLimiter({
+  max: 10,
+  ventana: "15 m",
+  prefijo: "perfiles:login",
+  fallaCerrado: true,
+});
 const limitarRegistro = rateLimiter({ max: 10, ventana: "1 h", prefijo: "perfiles:registro" });
 const limitarAltaAdmin = rateLimiter({
   max: 10,
