@@ -17,7 +17,7 @@ Ahora un ruta que verifica el token:
 router.get("/me", verificarToken, authController.getMe);
 */
 
-export default async function verificarToken(req, res, next) {
+export default function verificarToken(req, res, next) {
   // En capa de request verifica existencia de la cookie y el token
 
   const esMovil = req.get("x-client") === "mobile";
@@ -35,10 +35,14 @@ export default async function verificarToken(req, res, next) {
   }
 
   // JWT verifica validez del token
-  let payload;
   try {
-    payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+    req.user = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
+    next();
   } catch {
-    return res.status(401).json({ error: "Token inválido o expirado" });
+    return res.status(401).json({
+      error: "Token inválido o expirado",
+    });
   }
 }
