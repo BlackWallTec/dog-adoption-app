@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.kotlin.ksp)
     id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
+    id("com.google.gms.google-services")
 }
 
 // Valores de tu máquina (no se suben al repo)
@@ -24,8 +25,7 @@ val defaultProps =
     }
 
 // Primero local.properties; si no existe la clave, local.defaults.properties
-fun getProperty(key: String): String =
-    localProps.getProperty(key) ?: defaultProps.getProperty(key, "")
+fun getProperty(key: String): String = localProps.getProperty(key) ?: defaultProps.getProperty(key, "")
 
 // Dominio de los enlaces https que abren la app (sale de WEB_URL)
 val appLinkHost: String =
@@ -104,6 +104,10 @@ dependencies {
     implementation(libs.converter.gson)
     implementation(libs.logging.interceptor) // Intercepta los json de llamadas HTTP
 
+    // Firebase
+    implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    implementation("com.google.firebase:firebase-messaging")
+
     // Testing & Debug
     testImplementation(libs.junit)
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
@@ -140,6 +144,6 @@ dependencies {
     implementation(libs.converter.gson)
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
-    //test
+    // test
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
 }
