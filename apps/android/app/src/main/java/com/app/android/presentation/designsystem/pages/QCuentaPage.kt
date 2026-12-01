@@ -27,6 +27,8 @@ import com.app.android.presentation.designsystem.theme.QIcons
 import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTextStyle
 import com.app.android.presentation.designsystem.theme.QarinoTheme
+import com.app.android.presentation.designsystem.organisms.QNavBar
+import com.app.android.presentation.designsystem.organisms.QTab
 
 /**
  * Mi cuenta: tipo de cuenta y datos del perfil, con acciones de ver catálogo y cerrar sesión. Si no hay
@@ -51,6 +53,7 @@ fun QCuentaPage(
     onLogin: () -> Unit,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
+    onTabSelected: (QTab) -> Unit = {},
     isDeletingAccount: Boolean = false,
     onDeleteAccount: (() -> Unit)? = null,
 ) {
@@ -63,6 +66,7 @@ fun QCuentaPage(
             )
         },
         modifier = modifier,
+        bottomBar = { QNavBar(selected = QTab.Ajustes, onSelect = onTabSelected) },
     ) {
         if (!hasSession) {
             QStateMessage(

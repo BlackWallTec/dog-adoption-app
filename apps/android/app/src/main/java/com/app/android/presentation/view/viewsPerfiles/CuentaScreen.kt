@@ -18,6 +18,7 @@ fun CuentaScreen(
     onLogout: () -> Unit,
     onLogin: () -> Unit,
     onDelete: () -> Unit,
+    onNavSelect: (Int) -> Unit = {},
 
 ) {
     if (state.comprobando) {
@@ -43,6 +44,7 @@ fun CuentaScreen(
         onLogin = onLogin,
         isDeletingAccount = state.eliminando,
         onDeleteAccount = { mostrarConfirmacion = true },
+        onTabSelected = { onNavSelect(it.ordinal) },
     )
 
     if (mostrarConfirmacion && puedeEliminar) {
