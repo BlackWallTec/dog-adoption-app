@@ -72,15 +72,23 @@ function renderizarTabla(donativos) {
 
     const celdaAccion = document.createElement("td");
     const botonAprobar = document.createElement("button");
-    botonAprobar.className = "donativo-aprobar";
+    botonAprobar.className = "donativo-accion donativo-aprobar";
     botonAprobar.type = "button";
     botonAprobar.dataset.aprobarDonativo = String(donativo.id);
-    botonAprobar.textContent = "Aprobar";
+    const iconoAprobar = document.createElement("span");
+    iconoAprobar.className = "material-symbols-rounded";
+    iconoAprobar.setAttribute("aria-hidden", "true");
+    iconoAprobar.textContent = "check_circle";
+    botonAprobar.append(iconoAprobar, "Aprobar");
     const botonRechazar = document.createElement("button");
-    botonRechazar.className = "donativo-rechazar";
+    botonRechazar.className = "donativo-accion donativo-rechazar";
     botonRechazar.type = "button";
     botonRechazar.dataset.rechazarDonativo = String(donativo.id);
-    botonRechazar.textContent = "Rechazar";
+    const iconoRechazar = document.createElement("span");
+    iconoRechazar.className = "material-symbols-rounded";
+    iconoRechazar.setAttribute("aria-hidden", "true");
+    iconoRechazar.textContent = "cancel";
+    botonRechazar.append(iconoRechazar, "Rechazar");
     celdaAccion.className = "donativo-acciones";
     celdaAccion.append(botonAprobar, botonRechazar);
     fila.append(celdaAccion);

@@ -17,13 +17,14 @@
 
 .donativos-button {
   border: 0;
-  border-radius: 10px;
-  padding: 10px 16px;
+  border-radius: 24px;
+  padding: 12px 24px;
   background: var(--md-sys-color-secondary);
   color: #ffffff;
-  font: 700 14px var(--font-body);
+  font: 500 14px var(--font-body);
   text-decoration: none;
   cursor: pointer;
+  transition: opacity 0.2s ease;
 }
 
 a.donativos-button {
@@ -33,6 +34,10 @@ a.donativos-button {
 .donativos-button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
+}
+
+.donativos-button:hover:not(:disabled) {
+  opacity: 0.9;
 }
 
 .section-title {
@@ -125,32 +130,32 @@ a.donativos-button {
   white-space: nowrap;
 }
 
-.donativo-aprobar,
-.donativo-rechazar {
-  border: 0;
-  border-radius: 8px;
-  padding: 8px 12px;
-  background: #2e7d32;
-  color: #ffffff;
-  font: 700 13px var(--font-body);
+.donativo-accion {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: none;
+  color: var(--md-sys-color-secondary);
+  font: 500 13px var(--font-body);
   cursor: pointer;
 }
 
-.donativo-rechazar {
-  margin-left: 8px;
-  background: #b3261e;
+.donativo-accion span {
+  font-size: 18px;
 }
 
-.donativo-aprobar:hover {
-  background: #256628;
+.donativo-accion.donativo-aprobar {
+  color: #2e7d32;
 }
 
-.donativo-rechazar:hover {
-  background: #8c1d18;
+.donativo-accion.donativo-rechazar {
+  margin-left: 16px;
+  color: var(--md-sys-color-error);
 }
 
-.donativo-aprobar:disabled,
-.donativo-rechazar:disabled {
+.donativo-accion:disabled,
+.rechazo-botones .donativo-rechazar:disabled {
   cursor: wait;
   opacity: 0.6;
 }
@@ -216,18 +221,26 @@ a.donativos-button {
 }
 
 .rechazo-botones .donativo-rechazar {
-  margin-left: 0;
+  border: 0;
+  border-radius: 24px;
   padding: 10px 16px;
-  font-size: 14px;
+  background: #b3261e;
+  color: #ffffff;
+  font: 500 14px var(--font-body);
+  cursor: pointer;
+}
+
+.rechazo-botones .donativo-rechazar:hover:not(:disabled) {
+  background: #8c1d18;
 }
 
 .rechazo-cancelar {
   padding: 10px 16px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 8px;
+  border: 1.5px solid var(--md-sys-color-secondary);
+  border-radius: 24px;
   background: #ffffff;
   color: var(--md-sys-color-secondary);
-  font: 700 14px var(--font-body);
+  font: 500 14px var(--font-body);
   cursor: pointer;
 }
 
