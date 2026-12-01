@@ -20,31 +20,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import com.app.android.presentation.navigation.AppNavigation
-import com.app.android.presentation.view.ui.theme.AndroidTheme
 import com.app.android.presentation.view.viewsPerfiles.LocalBackendAccess
-import com.app.android.presentation.view.viewsCatalogo.PerroScreen
 import com.app.android.presentation.view.viewsSolicitudes.CompromisoRoute
 import com.app.android.presentation.view.viewsSolicitudes.TuHogarRoute
 import com.app.android.presentation.viewmodel.viewModelSolicitudes.CompromisoViewModel
 import com.app.android.presentation.viewmodel.viewModelSolicitudes.TuHogarViewModel
 import com.app.android.presentation.viewmodel.viewModelCatalogo.DogDetailViewModel
 import dagger.hilt.android.AndroidEntryPoint
-import com.app.android.presentation.view.atomicDesign.page.UploadDocumentsRoute
 import com.app.android.presentation.view.viewsCatalogo.CompartirScreen
 import com.app.android.domain.entities.entitiesCatalogo.Perro
-
+import com.app.android.presentation.designsystem.theme.QarinoTheme
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            AndroidTheme {
+            QarinoTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
                 ) {
                     // El enrutador toma el control total de la app desde aquí
-                    //PerroScreen()
                     // Pide el permiso de red local antes de consultar la API de desarrollo en Android 17.
                     LocalBackendAccess {
                         AppNavigation()

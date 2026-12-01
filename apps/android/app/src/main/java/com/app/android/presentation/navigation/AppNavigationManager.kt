@@ -1,7 +1,13 @@
 package com.app.android.presentation.navigation
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
+import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -10,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
@@ -28,10 +35,9 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.app.android.BuildConfig
 import androidx.core.net.toUri
 import com.app.android.domain.entities.entitiesPerfiles.Sesion
-import com.app.android.presentation.view.atomicDesign.page.ConfirmarRoute
-import com.app.android.presentation.view.atomicDesign.page.DonativoEnviadoScreen
-import com.app.android.presentation.view.atomicDesign.page.SeccionSolicitud
-import com.app.android.presentation.view.atomicDesign.page.UploadDocumentsRoute
+import com.app.android.presentation.view.viewsSolicitudes.ConfirmarRoute
+import com.app.android.presentation.view.viewsDonativos.DonativoEnviadoScreen
+import com.app.android.presentation.view.viewsSolicitudes.UploadDocumentsRoute
 import com.app.android.presentation.view.viewsCatalogo.CatalogoFiltrosRoute
 import com.app.android.presentation.view.viewsCatalogo.DogDetailScreenView
 import com.app.android.presentation.view.viewsConfiguracion.ConfiguracionScreen
@@ -55,6 +61,7 @@ import com.app.android.presentation.view.viewsVoluntariado.MisProgramasScreen
 import com.app.android.presentation.view.viewsVoluntariado.ProgramasScreen
 import com.app.android.presentation.viewmodel.viewModelPerfiles.SesionUiState
 import com.app.android.presentation.viewmodel.viewModelPerfiles.SesionViewModel
+import com.app.android.presentation.viewmodel.viewModelSolicitudes.SeccionSolicitud
 import com.app.android.presentation.viewmodel.viewModelVoluntariado.DetalleProgramaViewModel
 
 // Regreso al catálogo sin dejar pantallas anteriores encima.
@@ -171,6 +178,31 @@ fun AppNavigation() {
     // Sesión compartida entre las pantallas de la aplicación.
     val sesionViewModel: SesionViewModel = hiltViewModel()
     val estadoSesion by sesionViewModel.state.collectAsStateWithLifecycle()
+    val isClienteLoggedIn = estadoSesion.sesion != null && estadoSesion.sesion?.usuario?.rol == "Cliente"
+
+    // Notificaciones push
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val launcher =
+            rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.RequestPermission(),
+            ) { granted ->
+                if (granted) {
+                    Log.d("NotificationPermission", "Permission granted successfully")
+                } else {
+                    Log.d("NotificationPermission", "Permission denied by user")
+                }
+            }
+
+        LaunchedEffect(isClienteLoggedIn) {
+            if (isClienteLoggedIn) {
+                val permission = Manifest.permission.POST_NOTIFICATIONS
+                val hasPermission = ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+                if (!hasPermission) {
+                    launcher.launch(permission)
+                }
+            }
+        }
+    }
 
     LaunchedEffect(estadoSesion.avisoCuenta) {
         val aviso = estadoSesion.avisoCuenta ?: return@LaunchedEffect
@@ -328,6 +360,7 @@ fun AppNavigation() {
                 onAdoptClick = { dogId ->
                     navController.navigate(Screen.Requisitos.crearRuta(dogId))
                 },
+                onNavSelect = navController::irAOpcionBarra,
             )
         }
 
@@ -534,6 +567,7 @@ fun AppNavigation() {
                     onBack = navController::irAlCatalogo,
                     onVerSolicitudes = { navController.irAOpcionBarra(3) },
                     onNavSelect = navController::irAOpcionBarra,
+                    onVerCatalogo = navController::irAlCatalogo,
                 )
             }
         }
@@ -620,6 +654,7 @@ fun AppNavigation() {
                 MisDonativosRoute(
                     onBack = { navController.navigateUp() },
                     onNavSelect = navController::irAOpcionBarra,
+                    onDatosFiscales = { navController.navigate(Screen.DatosFiscales.ruta) },
                 )
             }
         }
@@ -640,7 +675,6 @@ fun AppNavigation() {
                 )
             }
         }
-
 
         // ========= Pantallas Voluntariado ========
 

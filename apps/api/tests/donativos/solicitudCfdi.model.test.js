@@ -230,8 +230,6 @@ describe("SolicitudCfdiModel", () => {
 
     expect(detalle.datos_fiscales.constancia_url).toBeNull();
     expect(detalle.listo_para_emitir).toBe(false);
-    expect(detalle.motivos_revision).toContain(
-      "No se pudo generar el acceso temporal a la constancia fiscal.",
-    );
+    expect(detalle.motivos_revision).toContain("No se pudo generar el acceso temporal a la CSF.");
   });
 });

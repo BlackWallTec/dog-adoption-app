@@ -54,6 +54,17 @@ describe("HU49 - cfdiCliente.controller", () => {
     expect(res.status).toHaveBeenCalledWith(400);
   });
 
+  it("no deja pedir CFDI si faltan datos fiscales o la CSF", async () => {
+    crearMock.mockResolvedValue("sin-datos-fiscales");
+    const res = crearRes();
+    await postSolicitudCfdi({ user: { uuid: "u1" }, params: { idDonativo: ID } }, res);
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({
+      success: false,
+      message: "Primero completa tus datos fiscales y sube tu CSF",
+    });
+  });
+
   it("no deja pedir el CFDI dos veces", async () => {
     crearMock.mockResolvedValue("repetida");
     const res = crearRes();
