@@ -33,6 +33,161 @@ COMMENT ON SCHEMA public IS 'standard public schema';
 
 
 --
+-- Name: confirmar_codigo_correo(uuid, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.confirmar_codigo_correo(p_id uuid, p_hash text) RETURNS text
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+declare
+  v_reto public.correo_movil_desafio%rowtype;
+  v_rol text;
+  v_pendiente timestamptz;
+begin
+  select rol, correo_pendiente_desde into v_rol, v_pendiente
+  from public.usuario where id_usuario = p_id for update;
+  if not found or v_rol <> 'Cliente' or v_pendiente is null
+    or v_pendiente <= statement_timestamp() - interval '72 hours' then
+    return 'invalido';
+  end if;
+
+  select * into v_reto from public.correo_movil_desafio
+  where id_usuario = p_id and tipo = 'confirmar' for update;
+  if not found or v_reto.vence_en <= statement_timestamp() or v_reto.intentos >= 5 then
+    return 'invalido';
+  end if;
+  if v_reto.codigo_hash <> p_hash then
+    update public.correo_movil_desafio set intentos = intentos + 1
+    where id_usuario = p_id and tipo = 'confirmar';
+    return 'invalido';
+  end if;
+
+  update public.usuario set correo_pendiente_desde = null
+  where id_usuario = p_id and rol = 'Cliente'
+    and correo_pendiente_desde > statement_timestamp() - interval '72 hours';
+  if not found then return 'invalido'; end if;
+
+  delete from public.correo_movil_desafio
+  where id_usuario = p_id and tipo = 'confirmar';
+  return 'ok';
+end;
+$$;
+
+
+--
+-- Name: confirmar_correo_cliente(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.confirmar_correo_cliente(p_id uuid) RETURNS boolean
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+begin
+  update public.usuario set correo_pendiente_desde = null
+  where id_usuario = p_id and rol = 'Cliente'
+    and (correo_pendiente_desde is null
+      or correo_pendiente_desde > statement_timestamp() - interval '72 hours');
+  return found;
+end;
+$$;
+
+
+--
+-- Name: confirmar_correo_con_codigo(uuid, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.confirmar_correo_con_codigo(p_id uuid, p_hash text) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+begin
+  if not public.validar_desafio_correo(p_id, 'confirmar', p_hash) then return false; end if;
+  -- Reutiliza la regla existente de las 72 horas; si falla, el código no se consume.
+  if not public.confirmar_correo_cliente(p_id) then return false; end if;
+  delete from public.correo_movil_desafio where id_usuario = p_id and tipo = 'confirmar';
+  return true;
+end;
+$$;
+
+
+--
+-- Name: consumir_codigo_correo_movil(uuid, text, text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.consumir_codigo_correo_movil(p_id_usuario uuid, p_tipo text, p_codigo_hash text, p_contrasena_hash text DEFAULT NULL::text) RETURNS text
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $_$
+declare
+  v_pendiente timestamptz;
+  v_ahora timestamptz := statement_timestamp();
+  v_hash text;
+  v_vence timestamptz;
+  v_intentos smallint;
+begin
+  if p_tipo is null or p_tipo not in ('confirmar', 'recuperar')
+    or p_codigo_hash is null or p_codigo_hash !~ '^[0-9a-f]{64}$' then
+    return 'invalid';
+  end if;
+
+  -- El mismo bloqueo que toma la limpieza de 72 horas: confirmar y borrar no compiten.
+  select u.correo_pendiente_desde into v_pendiente
+  from public.usuario u
+  where u.id_usuario = p_id_usuario and u.rol = 'Cliente'
+  for update;
+  if not found then return 'invalid'; end if;
+
+  if p_tipo = 'confirmar'
+    and (v_pendiente is null or v_pendiente <= v_ahora - interval '72 hours') then
+    return 'invalid';
+  end if;
+  if p_tipo = 'recuperar' and (v_pendiente is not null or p_contrasena_hash is null) then
+    return 'invalid';
+  end if;
+
+  select
+    case when p_tipo = 'confirmar' then e.confirmar_hash else e.recuperar_hash end,
+    case when p_tipo = 'confirmar' then e.confirmar_vence_en else e.recuperar_vence_en end,
+    case when p_tipo = 'confirmar' then e.confirmar_intentos else e.recuperar_intentos end
+  into v_hash, v_vence, v_intentos
+  from public.correo_movil_estado e
+  where e.id_usuario = p_id_usuario
+  for update;
+  if not found or v_hash is null or v_vence <= v_ahora or v_intentos >= 5 then
+    return 'invalid';
+  end if;
+
+  if v_hash <> p_codigo_hash then
+    if p_tipo = 'confirmar' then
+      update public.correo_movil_estado set confirmar_intentos = confirmar_intentos + 1
+      where id_usuario = p_id_usuario;
+    else
+      update public.correo_movil_estado set recuperar_intentos = recuperar_intentos + 1
+      where id_usuario = p_id_usuario;
+    end if;
+    return 'invalid';
+  end if;
+
+  if p_tipo = 'confirmar' then
+    update public.usuario set correo_pendiente_desde = null where id_usuario = p_id_usuario;
+    update public.correo_movil_estado
+    set confirmar_hash = null, confirmar_enviado_en = null,
+        confirmar_vence_en = null, confirmar_intentos = 0
+    where id_usuario = p_id_usuario;
+  else
+    update public.usuario set contrasena = p_contrasena_hash where id_usuario = p_id_usuario;
+    update public.correo_movil_estado
+    set version = version + 1, recuperar_hash = null, recuperar_enviado_en = null,
+        recuperar_vence_en = null, recuperar_intentos = 0
+    where id_usuario = p_id_usuario;
+  end if;
+  return 'ok';
+end;
+$_$;
+
+
+--
 -- Name: contar_inscritos(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -58,6 +213,255 @@ CREATE FUNCTION public.donativos_registrar_monetario(p_id_usuario uuid, p_monto 
   insert into public.donativo (id_usuario, tipo, monto, descripcion, comprobante)
   values (p_id_usuario, 'Monetario', p_monto, p_referencia, p_comprobante)
   returning id_donativo, estado;
+$$;
+
+
+--
+-- Name: eliminar_cuenta(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.eliminar_cuenta(p_actor uuid, p_objetivo uuid) RETURNS text
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+declare
+  v_rol_actor text;
+  v_rol_objetivo text;
+begin
+  select rol into v_rol_actor from public.usuario where id_usuario = p_actor;
+  select rol into v_rol_objetivo from public.usuario where id_usuario = p_objetivo for update;
+
+  if v_rol_objetivo is null then return 'no_existe'; end if;
+
+  if not ((p_actor = p_objetivo and v_rol_actor = 'Cliente')
+      or (p_actor <> p_objetivo and v_rol_actor = 'Root' and v_rol_objetivo = 'Administrador')) then
+    return 'prohibido';
+  end if;
+
+  -- programa.id_admin no tiene ON DELETE; esos programas no se pierden.
+  if exists (select 1 from public.programa where id_admin = p_objetivo) then
+    return 'tiene_programas';
+  end if;
+
+  -- solicitud_cfdi.id_donativo es RESTRICT; el historial fiscal no se borra desde perfiles.
+  if exists (select 1 from public.solicitud_cfdi c
+             join public.donativo d on d.id_donativo = c.id_donativo
+             where d.id_usuario = p_objetivo) then
+    return 'tiene_cfdi';
+  end if;
+
+  -- datos_confidenciales tiene una FK hacia usuario sin ON DELETE CASCADE.
+  delete from public.datos_confidenciales where id_usuario = p_objetivo;
+  delete from public.usuario where id_usuario = p_objetivo;
+  return 'ok';
+end;
+$$;
+
+
+--
+-- Name: eliminar_cuentas_pendientes_72h(); Type: PROCEDURE; Schema: public; Owner: -
+--
+
+CREATE PROCEDURE public.eliminar_cuentas_pendientes_72h()
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+declare cuenta record;
+begin
+  for cuenta in
+    select id_usuario from public.usuario
+    where rol = 'Cliente'
+      and correo_pendiente_desde <= statement_timestamp() - interval '72 hours'
+    order by correo_pendiente_desde, id_usuario
+    limit 500 for update skip locked
+  loop
+    delete from public.datos_confidenciales where id_usuario = cuenta.id_usuario;
+    delete from public.usuario where id_usuario = cuenta.id_usuario;
+  end loop;
+end;
+$$;
+
+
+--
+-- Name: emitir_codigo_correo(uuid, text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.emitir_codigo_correo(p_id uuid, p_tipo text, p_hash text) RETURNS text
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $_$
+declare
+  v_rol text;
+  v_pendiente timestamptz;
+  v_ultimo timestamptz;
+  v_vence timestamptz;
+begin
+  if p_tipo not in ('confirmar', 'recuperar') or p_hash !~ '^[0-9a-f]{64}$' then
+    return 'invalido';
+  end if;
+
+  select rol, correo_pendiente_desde
+    into v_rol, v_pendiente
+  from public.usuario
+  where id_usuario = p_id
+  for update;
+
+  if not found or v_rol <> 'Cliente' then return 'invalido'; end if;
+  if p_tipo = 'confirmar' then
+    if v_pendiente is null
+      or v_pendiente <= statement_timestamp() - interval '72 hours' then
+      return 'invalido';
+    end if;
+    v_vence := v_pendiente + interval '72 hours';
+  else
+    if v_pendiente is not null then return 'invalido'; end if;
+    v_vence := statement_timestamp() + interval '15 minutes';
+  end if;
+
+  select enviado_en into v_ultimo
+  from public.correo_movil_desafio
+  where id_usuario = p_id and tipo = p_tipo
+  for update;
+  if found and v_ultimo > statement_timestamp() - interval '1 minute' then
+    return 'espera';
+  end if;
+
+  insert into public.correo_movil_desafio
+    (id_usuario, tipo, codigo_hash, enviado_en, vence_en, intentos)
+  values (p_id, p_tipo, p_hash, statement_timestamp(), v_vence, 0)
+  on conflict (id_usuario, tipo) do update set
+    codigo_hash = excluded.codigo_hash,
+    enviado_en = excluded.enviado_en,
+    vence_en = excluded.vence_en,
+    intentos = 0;
+  return 'creado';
+end;
+$_$;
+
+
+--
+-- Name: emitir_codigo_correo_movil(uuid, text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.emitir_codigo_correo_movil(p_id_usuario uuid, p_tipo text, p_codigo_hash text) RETURNS text
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $_$
+declare
+  v_pendiente timestamptz;
+  v_ahora timestamptz := statement_timestamp();
+  v_enviado timestamptz;
+  v_vence timestamptz;
+begin
+  if p_tipo is null or p_tipo not in ('confirmar', 'recuperar')
+    or p_codigo_hash is null or p_codigo_hash !~ '^[0-9a-f]{64}$' then
+    return 'invalid_request';
+  end if;
+
+  select u.correo_pendiente_desde into v_pendiente
+  from public.usuario u
+  where u.id_usuario = p_id_usuario and u.rol = 'Cliente'
+  for update;
+  if not found then return 'not_eligible'; end if;
+
+  if p_tipo = 'confirmar' then
+    if v_pendiente is null then return 'not_eligible'; end if;
+    -- Reenviar nunca prolonga el plazo original del registro.
+    v_vence := v_pendiente + interval '72 hours';
+    if v_vence <= v_ahora then return 'expired'; end if;
+  else
+    if v_pendiente is not null then return 'not_eligible'; end if;
+    v_vence := v_ahora + interval '15 minutes';
+  end if;
+
+  insert into public.correo_movil_estado (id_usuario) values (p_id_usuario)
+  on conflict (id_usuario) do nothing;
+
+  select case when p_tipo = 'confirmar' then e.confirmar_enviado_en else e.recuperar_enviado_en end
+  into v_enviado
+  from public.correo_movil_estado e
+  where e.id_usuario = p_id_usuario
+  for update;
+  if v_enviado > v_ahora - interval '1 minute' then return 'rate_limited'; end if;
+
+  if p_tipo = 'confirmar' then
+    update public.correo_movil_estado
+    set confirmar_hash = p_codigo_hash, confirmar_enviado_en = v_ahora,
+        confirmar_vence_en = v_vence, confirmar_intentos = 0
+    where id_usuario = p_id_usuario;
+  else
+    update public.correo_movil_estado
+    set recuperar_hash = p_codigo_hash, recuperar_enviado_en = v_ahora,
+        recuperar_vence_en = v_vence, recuperar_intentos = 0
+    where id_usuario = p_id_usuario;
+  end if;
+  return 'sent';
+end;
+$_$;
+
+
+--
+-- Name: emitir_desafio_correo(uuid, text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.emitir_desafio_correo(p_id uuid, p_tipo text, p_hash text) RETURNS text
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+declare
+  v_pend timestamptz;
+  v_vence timestamptz;
+  v_enviado timestamptz;
+begin
+  if p_tipo not in ('confirmar', 'recuperar') then return 'invalido'; end if;
+
+  select correo_pendiente_desde into v_pend from public.usuario
+  where id_usuario = p_id and rol = 'Cliente' for update;
+  if not found then return 'invalido'; end if;
+
+  if p_tipo = 'confirmar' then
+    if v_pend is null then return 'invalido'; end if;
+    v_vence := v_pend + interval '72 hours';
+    if v_vence <= statement_timestamp() then return 'invalido'; end if;
+  else
+    if v_pend is not null then return 'invalido'; end if;
+    v_vence := statement_timestamp() + interval '15 minutes';
+  end if;
+
+  select enviado_en into v_enviado from public.correo_movil_desafio
+  where id_usuario = p_id and tipo = p_tipo;
+  if found and v_enviado > statement_timestamp() - interval '1 minute' then
+    return 'espera';
+  end if;
+
+  insert into public.correo_movil_desafio (id_usuario, tipo, codigo_hash, enviado_en, vence_en, intentos)
+  values (p_id, p_tipo, p_hash, statement_timestamp(), v_vence, 0)
+  on conflict (id_usuario, tipo) do update
+    set codigo_hash = excluded.codigo_hash,
+        enviado_en = excluded.enviado_en,
+        vence_en = excluded.vence_en,
+        intentos = 0;
+  return 'ok';
+end;
+$$;
+
+
+--
+-- Name: estado_correo_movil(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.estado_correo_movil(p_id_usuario uuid) RETURNS jsonb
+    LANGUAGE sql STABLE
+    SET search_path TO ''
+    AS $$
+  select jsonb_build_object(
+    'confirmado', coalesce(
+      (select u.correo_pendiente_desde is null from public.usuario u
+       where u.id_usuario = p_id_usuario), false),
+    'version', coalesce(
+      (select e.version from public.correo_movil_estado e
+       where e.id_usuario = p_id_usuario), 0)
+  );
 $$;
 
 
@@ -147,12 +551,10 @@ $$;
 
 CREATE FUNCTION public.insert_full_dog(payload jsonb) RETURNS jsonb
     LANGUAGE plpgsql
-    AS $$
-DECLARE
-  v_id_perro UUID; 
+    AS $$DECLARE
+  v_id_perro UUID;
   v_multimedia RECORD;
-  v_caracter_id UUID; 
-  v_cuidado_id UUID; 
+  v_caracter_id UUID;
   v_respuesta JSONB;
   
   -- Variables de diagnóstico para la excepción
@@ -165,8 +567,17 @@ DECLARE
 BEGIN
   -- 1. Inserción en la tabla principal "perro"
   INSERT INTO perro (
-    nombre, sexo, edad_aprox, tamano_medida, descripcion, 
-    esterilizado, vacunado, estado, id_raza, id_tamano
+    nombre, 
+    sexo, 
+    edad_aprox, 
+    tamano_medida, 
+    descripcion, 
+    cuidado_especial,
+    esterilizado, 
+    vacunado, 
+    estado, 
+    id_raza, 
+    id_tamano
   )
   VALUES (
     payload->>'nombre',
@@ -174,65 +585,56 @@ BEGIN
     (payload->>'edad_aprox')::INT,
     (payload->>'tamano_medida')::NUMERIC,
     payload->>'descripcion',
+    payload->>'cuidado_especial',
     (payload->>'esterilizado')::BOOLEAN,
     (payload->>'vacunado')::BOOLEAN,
     payload->>'estado',
-    (payload->>'id_raza')::UUID,   
-    (payload->>'id_tamano')::UUID  
+    (payload->>'id_raza')::UUID,
+    (payload->>'id_tamano')::UUID
   )
   RETURNING id_perro INTO v_id_perro;
 
   -- 2. Inserción en la tabla "multimedia"
   IF payload ? 'multimedia' THEN
     FOR v_multimedia IN 
-        SELECT * FROM jsonb_to_recordset(payload->'multimedia') AS x(url TEXT, tipo TEXT, fecha_subida TEXT) 
+      SELECT * FROM jsonb_to_recordset(payload->'multimedia') 
+      AS x(url TEXT, tipo TEXT, fecha_subida TEXT)
     LOOP
-        INSERT INTO multimedia (id_perro, url, tipo, fecha_subida)
-        VALUES (
-            v_id_perro, 
-            v_multimedia.url,
-            v_multimedia.tipo,
-            -- CORREGIDO: Si viene la fecha del frontend la casteamos a TIMESTAMP, si no, usamos la hora actual del sistema (NOW())
-            CASE 
-              WHEN v_multimedia.fecha_subida IS NOT NULL AND v_multimedia.fecha_subida != '' 
-              THEN v_multimedia.fecha_subida::TIMESTAMP 
-              ELSE NOW()::TIMESTAMP 
-            END
-        );
+      INSERT INTO multimedia (id_perro, url, tipo, fecha_subida)
+      VALUES (
+        v_id_perro, 
+        v_multimedia.url, 
+        v_multimedia.tipo, 
+        CASE 
+          WHEN v_multimedia.fecha_subida IS NOT NULL AND v_multimedia.fecha_subida != '' 
+          THEN v_multimedia.fecha_subida::TIMESTAMP 
+          ELSE NOW()::TIMESTAMP 
+        END
+      );
     END LOOP;
   END IF;
 
   -- 3. Inserción en la tabla "perro_tiene_caracter"
   IF payload ? 'caracteres' THEN
     FOR v_caracter_id IN 
-        SELECT elemento::UUID FROM jsonb_array_elements_text(payload->'caracteres') AS elemento
+      SELECT elemento::UUID FROM jsonb_array_elements_text(payload->'caracteres') AS elemento
     LOOP
-        INSERT INTO perro_tiene_caracter (id_perro, id_caracter)
-        VALUES (v_id_perro, v_caracter_id);
+      INSERT INTO perro_tiene_caracter (id_perro, id_caracter)
+      VALUES (v_id_perro, v_caracter_id);
     END LOOP;
   END IF;
 
-  -- 4. Inserción en la tabla "perro_tiene_cuidado_especial"
-  IF payload ? 'cuidados' THEN
-    FOR v_cuidado_id IN 
-        SELECT elemento::UUID FROM jsonb_array_elements_text(payload->'cuidados') AS elemento
-    LOOP
-        INSERT INTO perro_tiene_cuidado_especial (id_perro, id_cuidado)
-        VALUES (v_id_perro, v_cuidado_id);
-    END LOOP;
-  END IF;
-
-  -- 5. Respuesta exitosa
+  -- 4. Respuesta exitosa
   v_respuesta := jsonb_build_object(
     'id_perro', v_id_perro,
     'nombre', payload->>'nombre',
     'status', 'success'
   );
-  
+
   RETURN v_respuesta;
 
 EXCEPTION WHEN OTHERS THEN
-  GET STACKED DIAGNOSTICS
+  GET STACKED DIAGNOSTICS 
     v_err_message := MESSAGE_TEXT,
     v_err_detail := PG_EXCEPTION_DETAIL,
     v_err_hint := PG_EXCEPTION_HINT,
@@ -246,8 +648,7 @@ EXCEPTION WHEN OTHERS THEN
     COALESCE(v_err_table, 'N/A'), 
     COALESCE(v_err_column, 'N/A'), 
     COALESCE(v_err_constraint, 'N/A');
-END;
-$$;
+END;$$;
 
 
 --
@@ -336,6 +737,68 @@ $_$;
 
 
 --
+-- Name: restablecer_contrasena_cliente(uuid, text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.restablecer_contrasena_cliente(p_id uuid, p_hash_codigo text, p_hash_contrasena text) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+begin
+  if not public.validar_desafio_correo(p_id, 'recuperar', p_hash_codigo) then return false; end if;
+  update public.usuario set contrasena = p_hash_contrasena
+  where id_usuario = p_id and rol = 'Cliente' and correo_pendiente_desde is null;
+  if not found then return false; end if;
+  delete from public.correo_movil_desafio where id_usuario = p_id and tipo = 'recuperar';
+  return true;
+end;
+$$;
+
+
+--
+-- Name: restablecer_contrasena_correo(uuid, text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.restablecer_contrasena_correo(p_id uuid, p_hash text, p_contrasena text) RETURNS text
+    LANGUAGE plpgsql
+    SET search_path TO ''
+    AS $$
+declare
+  v_reto public.correo_movil_desafio%rowtype;
+  v_rol text;
+  v_pendiente timestamptz;
+begin
+  select rol, correo_pendiente_desde into v_rol, v_pendiente
+  from public.usuario where id_usuario = p_id for update;
+  if not found or v_rol <> 'Cliente' or v_pendiente is not null then
+    return 'invalido';
+  end if;
+
+  select * into v_reto from public.correo_movil_desafio
+  where id_usuario = p_id and tipo = 'recuperar' for update;
+  if not found or v_reto.vence_en <= statement_timestamp() or v_reto.intentos >= 5 then
+    return 'invalido';
+  end if;
+  if v_reto.codigo_hash <> p_hash then
+    update public.correo_movil_desafio set intentos = intentos + 1
+    where id_usuario = p_id and tipo = 'recuperar';
+    return 'invalido';
+  end if;
+
+  update public.usuario set
+    contrasena = p_contrasena,
+    correo_version_movil = correo_version_movil + 1
+  where id_usuario = p_id and rol = 'Cliente' and correo_pendiente_desde is null;
+  if not found then return 'invalido'; end if;
+
+  delete from public.correo_movil_desafio
+  where id_usuario = p_id and tipo = 'recuperar';
+  return 'ok';
+end;
+$$;
+
+
+--
 -- Name: rls_auto_enable(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -402,6 +865,31 @@ CREATE FUNCTION public.solicitudes_es_admin() RETURNS boolean
 $$;
 
 
+--
+-- Name: validar_desafio_correo(uuid, text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.validar_desafio_correo(p_id uuid, p_tipo text, p_hash text) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+declare d public.correo_movil_desafio%rowtype;
+begin
+  select * into d from public.correo_movil_desafio
+  where id_usuario = p_id and tipo = p_tipo for update;
+  if not found or d.vence_en <= statement_timestamp() or d.intentos >= 5 then
+    return false;
+  end if;
+  if d.codigo_hash <> p_hash then
+    update public.correo_movil_desafio set intentos = intentos + 1
+    where id_usuario = p_id and tipo = p_tipo;
+    return false;
+  end if;
+  return true;
+end;
+$$;
+
+
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
@@ -461,13 +949,48 @@ CREATE TABLE public.cliente (
 
 
 --
--- Name: cuidado_especial; Type: TABLE; Schema: public; Owner: -
+-- Name: correo_movil_desafio; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.cuidado_especial (
-    id_cuidado uuid DEFAULT gen_random_uuid() NOT NULL,
-    descripcion character varying(1000) NOT NULL
+CREATE TABLE public.correo_movil_desafio (
+    id_usuario uuid NOT NULL,
+    tipo text NOT NULL,
+    codigo_hash text NOT NULL,
+    enviado_en timestamp with time zone DEFAULT statement_timestamp() NOT NULL,
+    vence_en timestamp with time zone NOT NULL,
+    intentos smallint DEFAULT 0 NOT NULL,
+    CONSTRAINT correo_movil_desafio_codigo_hash_check CHECK ((codigo_hash ~ '^[0-9a-f]{64}$'::text)),
+    CONSTRAINT correo_movil_desafio_intentos_check CHECK (((intentos >= 0) AND (intentos <= 5))),
+    CONSTRAINT correo_movil_desafio_tipo_check CHECK ((tipo = ANY (ARRAY['confirmar'::text, 'recuperar'::text])))
 );
+
+
+--
+-- Name: correo_movil_estado; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.correo_movil_estado (
+    id_usuario uuid NOT NULL,
+    version integer DEFAULT 0 NOT NULL,
+    confirmar_hash text,
+    confirmar_enviado_en timestamp with time zone,
+    confirmar_vence_en timestamp with time zone,
+    confirmar_intentos smallint DEFAULT 0 NOT NULL,
+    recuperar_hash text,
+    recuperar_enviado_en timestamp with time zone,
+    recuperar_vence_en timestamp with time zone,
+    recuperar_intentos smallint DEFAULT 0 NOT NULL,
+    CONSTRAINT correo_movil_estado_confirmar_intentos_check CHECK (((confirmar_intentos >= 0) AND (confirmar_intentos <= 5))),
+    CONSTRAINT correo_movil_estado_recuperar_intentos_check CHECK (((recuperar_intentos >= 0) AND (recuperar_intentos <= 5))),
+    CONSTRAINT correo_movil_estado_version_check CHECK ((version >= 0))
+);
+
+
+--
+-- Name: TABLE correo_movil_estado; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.correo_movil_estado IS 'Estado privado de los códigos de confirmación y recuperación de Clientes. Sólo service_role.';
 
 
 --
@@ -499,6 +1022,33 @@ CREATE TABLE public.direcciones_fisicas (
     numero_exterior integer,
     numero_interior integer
 );
+
+
+--
+-- Name: dispositivo; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.dispositivo (
+    id_dispositivo uuid DEFAULT gen_random_uuid() NOT NULL,
+    id_cliente uuid NOT NULL,
+    token_fcm text NOT NULL,
+    fecha_registro timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT dispositivo_token_fcm_largo CHECK (((char_length(token_fcm) >= 1) AND (char_length(token_fcm) <= 1024)))
+);
+
+
+--
+-- Name: TABLE dispositivo; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON TABLE public.dispositivo IS 'Tokens FCM de los dispositivos de cada cliente. Sólo la API (service_role) los lee o escribe.';
+
+
+--
+-- Name: COLUMN dispositivo.token_fcm; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.dispositivo.token_fcm IS 'Token de FCM. Único: si ya existía con otro cliente, la API lo reasigna (upsert).';
 
 
 --
@@ -638,7 +1188,8 @@ CREATE TABLE public.perro (
     vacunado boolean DEFAULT false,
     estado character varying(1000) DEFAULT 'Disponible'::character varying,
     fecha_ingreso timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
-    activo boolean DEFAULT true NOT NULL
+    activo boolean DEFAULT true NOT NULL,
+    cuidado_especial text
 );
 
 
@@ -649,16 +1200,6 @@ CREATE TABLE public.perro (
 CREATE TABLE public.perro_tiene_caracter (
     id_perro uuid NOT NULL,
     id_caracter uuid NOT NULL
-);
-
-
---
--- Name: perro_tiene_cuidado_especial; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.perro_tiene_cuidado_especial (
-    id_perro uuid NOT NULL,
-    id_cuidado uuid NOT NULL
 );
 
 
@@ -870,8 +1411,18 @@ CREATE TABLE public.usuario (
     contrasena character varying(64) NOT NULL,
     fecha_nacimiento timestamp without time zone,
     fecha_registro timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
-    aviso_privacidad_aceptado boolean DEFAULT false NOT NULL
+    aviso_privacidad_aceptado boolean DEFAULT false NOT NULL,
+    correo_pendiente_desde timestamp with time zone,
+    correo_version_movil integer DEFAULT 0 NOT NULL,
+    CONSTRAINT usuario_correo_version_movil_check CHECK ((correo_version_movil >= 0))
 );
+
+
+--
+-- Name: COLUMN usuario.correo_pendiente_desde; Type: COMMENT; Schema: public; Owner: -
+--
+
+COMMENT ON COLUMN public.usuario.correo_pendiente_desde IS 'Inicio del plazo de 72 horas para confirmar el correo. NULL excluye la cuenta de la limpieza.';
 
 
 --
@@ -915,11 +1466,19 @@ ALTER TABLE ONLY public.cliente
 
 
 --
--- Name: cuidado_especial cuidado_especial_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: correo_movil_desafio correo_movil_desafio_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.cuidado_especial
-    ADD CONSTRAINT cuidado_especial_pkey PRIMARY KEY (id_cuidado);
+ALTER TABLE ONLY public.correo_movil_desafio
+    ADD CONSTRAINT correo_movil_desafio_pkey PRIMARY KEY (id_usuario, tipo);
+
+
+--
+-- Name: correo_movil_estado correo_movil_estado_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.correo_movil_estado
+    ADD CONSTRAINT correo_movil_estado_pkey PRIMARY KEY (id_usuario);
 
 
 --
@@ -944,6 +1503,22 @@ ALTER TABLE ONLY public.datos_confidenciales
 
 ALTER TABLE ONLY public.direcciones_fisicas
     ADD CONSTRAINT direcciones_fisicas_pkey PRIMARY KEY (id_direccion);
+
+
+--
+-- Name: dispositivo dispositivo_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.dispositivo
+    ADD CONSTRAINT dispositivo_pkey PRIMARY KEY (id_dispositivo);
+
+
+--
+-- Name: dispositivo dispositivo_token_fcm_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.dispositivo
+    ADD CONSTRAINT dispositivo_token_fcm_key UNIQUE (token_fcm);
 
 
 --
@@ -1032,14 +1607,6 @@ ALTER TABLE ONLY public.perro
 
 ALTER TABLE ONLY public.perro_tiene_caracter
     ADD CONSTRAINT perro_tiene_caracter_pkey PRIMARY KEY (id_perro, id_caracter);
-
-
---
--- Name: perro_tiene_cuidado_especial perro_tiene_cuidado_especial_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.perro_tiene_cuidado_especial
-    ADD CONSTRAINT perro_tiene_cuidado_especial_pkey PRIMARY KEY (id_perro, id_cuidado);
 
 
 --
@@ -1139,6 +1706,13 @@ ALTER TABLE ONLY public.usuario
 
 
 --
+-- Name: dispositivo_id_cliente_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX dispositivo_id_cliente_idx ON public.dispositivo USING btree (id_cliente);
+
+
+--
 -- Name: perfiles_correo_normalizado_uniq; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1164,6 +1738,13 @@ CREATE INDEX solicitud_cfdi_estado_fecha_idx ON public.solicitud_cfdi USING btre
 --
 
 CREATE UNIQUE INDEX solicitud_cfdi_uuid_unico_idx ON public.solicitud_cfdi USING btree (cfdi_uuid) WHERE (cfdi_uuid IS NOT NULL);
+
+
+--
+-- Name: usuario_correo_pendiente_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX usuario_correo_pendiente_idx ON public.usuario USING btree (correo_pendiente_desde) WHERE (((rol)::text = 'Cliente'::text) AND (correo_pendiente_desde IS NOT NULL));
 
 
 --
@@ -1199,6 +1780,22 @@ ALTER TABLE ONLY public.cliente
 
 
 --
+-- Name: correo_movil_desafio correo_movil_desafio_id_usuario_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.correo_movil_desafio
+    ADD CONSTRAINT correo_movil_desafio_id_usuario_fkey FOREIGN KEY (id_usuario) REFERENCES public.usuario(id_usuario) ON DELETE CASCADE;
+
+
+--
+-- Name: correo_movil_estado correo_movil_estado_id_usuario_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.correo_movil_estado
+    ADD CONSTRAINT correo_movil_estado_id_usuario_fkey FOREIGN KEY (id_usuario) REFERENCES public.usuario(id_usuario) ON DELETE CASCADE;
+
+
+--
 -- Name: datos_confidenciales datos_confidenciales_id_usuario_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1228,6 +1825,14 @@ ALTER TABLE ONLY public.direcciones_fisicas
 
 ALTER TABLE ONLY public.direcciones_fisicas
     ADD CONSTRAINT direcciones_fisicas_id_usuario_fkey FOREIGN KEY (id_usuario) REFERENCES public.usuario(id_usuario) ON DELETE CASCADE;
+
+
+--
+-- Name: dispositivo dispositivo_id_cliente_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.dispositivo
+    ADD CONSTRAINT dispositivo_id_cliente_fkey FOREIGN KEY (id_cliente) REFERENCES public.cliente(id_usuario) ON DELETE CASCADE;
 
 
 --
@@ -1351,22 +1956,6 @@ ALTER TABLE ONLY public.perro_tiene_caracter
 
 
 --
--- Name: perro_tiene_cuidado_especial perro_tiene_cuidado_especial_id_cuidado_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.perro_tiene_cuidado_especial
-    ADD CONSTRAINT perro_tiene_cuidado_especial_id_cuidado_fkey FOREIGN KEY (id_cuidado) REFERENCES public.cuidado_especial(id_cuidado) ON DELETE CASCADE;
-
-
---
--- Name: perro_tiene_cuidado_especial perro_tiene_cuidado_especial_id_perro_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.perro_tiene_cuidado_especial
-    ADD CONSTRAINT perro_tiene_cuidado_especial_id_perro_fkey FOREIGN KEY (id_perro) REFERENCES public.perro(id_perro) ON DELETE CASCADE;
-
-
---
 -- Name: programa programa_id_admin_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1455,27 +2044,6 @@ ALTER TABLE ONLY public.usuario
 
 
 --
--- Name: cuidado_especial Enable read access for all users; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY "Enable read access for all users" ON public.cuidado_especial FOR SELECT USING (true);
-
-
---
--- Name: donativo HU44_lectura_donativos_prueba; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY "HU44_lectura_donativos_prueba" ON public.donativo FOR SELECT TO authenticated USING ((( SELECT auth.uid() AS uid) = '7f630a30-0696-4fb6-9975-f5bca4874abc'::uuid));
-
-
---
--- Name: usuario HU44_lectura_usuarios_prueba; Type: POLICY; Schema: public; Owner: -
---
-
-CREATE POLICY "HU44_lectura_usuarios_prueba" ON public.usuario FOR SELECT TO authenticated USING ((auth.uid() = '7f630a30-0696-4fb6-9975-f5bca4874abc'::uuid));
-
-
---
 -- Name: admin; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -1506,10 +2074,16 @@ ALTER TABLE public.catalogo_de_cps ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.cliente ENABLE ROW LEVEL SECURITY;
 
 --
--- Name: cuidado_especial; Type: ROW SECURITY; Schema: public; Owner: -
+-- Name: correo_movil_desafio; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
-ALTER TABLE public.cuidado_especial ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.correo_movil_desafio ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: correo_movil_estado; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.correo_movil_estado ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: datos_confidenciales; Type: ROW SECURITY; Schema: public; Owner: -
@@ -1522,6 +2096,12 @@ ALTER TABLE public.datos_confidenciales ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.direcciones_fisicas ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: dispositivo; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.dispositivo ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: documento; Type: ROW SECURITY; Schema: public; Owner: -
@@ -1715,12 +2295,6 @@ ALTER TABLE public.perro ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.perro_tiene_caracter ENABLE ROW LEVEL SECURITY;
-
---
--- Name: perro_tiene_cuidado_especial; Type: ROW SECURITY; Schema: public; Owner: -
---
-
-ALTER TABLE public.perro_tiene_cuidado_especial ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: privilegio; Type: ROW SECURITY; Schema: public; Owner: -
@@ -2031,6 +2605,38 @@ GRANT USAGE ON SCHEMA public TO signup_service;
 
 
 --
+-- Name: FUNCTION confirmar_codigo_correo(p_id uuid, p_hash text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.confirmar_codigo_correo(p_id uuid, p_hash text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.confirmar_codigo_correo(p_id uuid, p_hash text) TO service_role;
+
+
+--
+-- Name: FUNCTION confirmar_correo_cliente(p_id uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.confirmar_correo_cliente(p_id uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.confirmar_correo_cliente(p_id uuid) TO service_role;
+
+
+--
+-- Name: FUNCTION confirmar_correo_con_codigo(p_id uuid, p_hash text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.confirmar_correo_con_codigo(p_id uuid, p_hash text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.confirmar_correo_con_codigo(p_id uuid, p_hash text) TO service_role;
+
+
+--
+-- Name: FUNCTION consumir_codigo_correo_movil(p_id_usuario uuid, p_tipo text, p_codigo_hash text, p_contrasena_hash text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.consumir_codigo_correo_movil(p_id_usuario uuid, p_tipo text, p_codigo_hash text, p_contrasena_hash text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.consumir_codigo_correo_movil(p_id_usuario uuid, p_tipo text, p_codigo_hash text, p_contrasena_hash text) TO service_role;
+
+
+--
 -- Name: FUNCTION contar_inscritos(p_id_programa uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -2046,6 +2652,53 @@ GRANT ALL ON FUNCTION public.contar_inscritos(p_id_programa uuid) TO anon;
 
 REVOKE ALL ON FUNCTION public.donativos_registrar_monetario(p_id_usuario uuid, p_monto numeric, p_referencia character varying, p_comprobante bytea) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.donativos_registrar_monetario(p_id_usuario uuid, p_monto numeric, p_referencia character varying, p_comprobante bytea) TO service_role;
+
+
+--
+-- Name: FUNCTION eliminar_cuenta(p_actor uuid, p_objetivo uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.eliminar_cuenta(p_actor uuid, p_objetivo uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.eliminar_cuenta(p_actor uuid, p_objetivo uuid) TO service_role;
+
+
+--
+-- Name: PROCEDURE eliminar_cuentas_pendientes_72h(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON PROCEDURE public.eliminar_cuentas_pendientes_72h() FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION emitir_codigo_correo(p_id uuid, p_tipo text, p_hash text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.emitir_codigo_correo(p_id uuid, p_tipo text, p_hash text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.emitir_codigo_correo(p_id uuid, p_tipo text, p_hash text) TO service_role;
+
+
+--
+-- Name: FUNCTION emitir_codigo_correo_movil(p_id_usuario uuid, p_tipo text, p_codigo_hash text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.emitir_codigo_correo_movil(p_id_usuario uuid, p_tipo text, p_codigo_hash text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.emitir_codigo_correo_movil(p_id_usuario uuid, p_tipo text, p_codigo_hash text) TO service_role;
+
+
+--
+-- Name: FUNCTION emitir_desafio_correo(p_id uuid, p_tipo text, p_hash text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.emitir_desafio_correo(p_id uuid, p_tipo text, p_hash text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.emitir_desafio_correo(p_id uuid, p_tipo text, p_hash text) TO service_role;
+
+
+--
+-- Name: FUNCTION estado_correo_movil(p_id_usuario uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.estado_correo_movil(p_id_usuario uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.estado_correo_movil(p_id_usuario uuid) TO service_role;
 
 
 --
@@ -2082,6 +2735,22 @@ GRANT ALL ON FUNCTION public.perfiles_registrar_cliente(p_nombre text, p_apellid
 
 
 --
+-- Name: FUNCTION restablecer_contrasena_cliente(p_id uuid, p_hash_codigo text, p_hash_contrasena text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.restablecer_contrasena_cliente(p_id uuid, p_hash_codigo text, p_hash_contrasena text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.restablecer_contrasena_cliente(p_id uuid, p_hash_codigo text, p_hash_contrasena text) TO service_role;
+
+
+--
+-- Name: FUNCTION restablecer_contrasena_correo(p_id uuid, p_hash text, p_contrasena text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.restablecer_contrasena_correo(p_id uuid, p_hash text, p_contrasena text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.restablecer_contrasena_correo(p_id uuid, p_hash text, p_contrasena text) TO service_role;
+
+
+--
 -- Name: FUNCTION rls_auto_enable(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -2106,6 +2775,13 @@ GRANT ALL ON FUNCTION public.solicitudes_documento_es_mio(p_id_documento uuid) T
 REVOKE ALL ON FUNCTION public.solicitudes_es_admin() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.solicitudes_es_admin() TO authenticated;
 GRANT ALL ON FUNCTION public.solicitudes_es_admin() TO service_role;
+
+
+--
+-- Name: FUNCTION validar_desafio_correo(p_id uuid, p_tipo text, p_hash text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.validar_desafio_correo(p_id uuid, p_tipo text, p_hash text) FROM PUBLIC;
 
 
 --
@@ -2161,12 +2837,17 @@ GRANT INSERT(id_usuario) ON TABLE public.cliente TO signup_service;
 
 
 --
--- Name: TABLE cuidado_especial; Type: ACL; Schema: public; Owner: -
+-- Name: TABLE correo_movil_desafio; Type: ACL; Schema: public; Owner: -
 --
 
-GRANT ALL ON TABLE public.cuidado_especial TO anon;
-GRANT ALL ON TABLE public.cuidado_especial TO authenticated;
-GRANT ALL ON TABLE public.cuidado_especial TO service_role;
+GRANT ALL ON TABLE public.correo_movil_desafio TO service_role;
+
+
+--
+-- Name: TABLE correo_movil_estado; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.correo_movil_estado TO service_role;
 
 
 --
@@ -2241,6 +2922,13 @@ GRANT INSERT(numero_exterior) ON TABLE public.direcciones_fisicas TO signup_serv
 --
 
 GRANT INSERT(numero_interior) ON TABLE public.direcciones_fisicas TO signup_service;
+
+
+--
+-- Name: TABLE dispositivo; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT ALL ON TABLE public.dispositivo TO service_role;
 
 
 --
@@ -2338,15 +3026,6 @@ GRANT ALL ON TABLE public.perro TO service_role;
 GRANT ALL ON TABLE public.perro_tiene_caracter TO anon;
 GRANT ALL ON TABLE public.perro_tiene_caracter TO authenticated;
 GRANT ALL ON TABLE public.perro_tiene_caracter TO service_role;
-
-
---
--- Name: TABLE perro_tiene_cuidado_especial; Type: ACL; Schema: public; Owner: -
---
-
-GRANT ALL ON TABLE public.perro_tiene_cuidado_especial TO anon;
-GRANT ALL ON TABLE public.perro_tiene_cuidado_especial TO authenticated;
-GRANT ALL ON TABLE public.perro_tiene_cuidado_especial TO service_role;
 
 
 --
@@ -2495,6 +3174,21 @@ GRANT INSERT(fecha_nacimiento) ON TABLE public.usuario TO signup_service;
 --
 
 GRANT INSERT(aviso_privacidad_aceptado) ON TABLE public.usuario TO signup_service;
+
+
+--
+-- Name: COLUMN usuario.correo_pendiente_desde; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT INSERT(correo_pendiente_desde) ON TABLE public.usuario TO signup_service;
+GRANT SELECT(correo_pendiente_desde),UPDATE(correo_pendiente_desde) ON TABLE public.usuario TO service_role;
+
+
+--
+-- Name: COLUMN usuario.correo_version_movil; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT(correo_version_movil),UPDATE(correo_version_movil) ON TABLE public.usuario TO service_role;
 
 
 --
