@@ -89,6 +89,7 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.exifinterface) // leer orientación de fotos antes de quitar el EXIF
     implementation(libs.androidx.security.crypto) // EncryptedSharedPreferences (token cifrado)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.material.icons.extended)
