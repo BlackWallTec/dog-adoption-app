@@ -71,7 +71,7 @@ form.addEventListener("submit", async (event) => {
   try {
     await perfilesApi.registerAdmin(values);
     form.reset();
-    window.location.replace(rutaDe("login"));
+    window.location.replace(rutaDe("inicio"));
   } catch (error) {
     for (const [field, message] of Object.entries(error.fields ?? {})) {
       const input = byId(`register-${field}`);

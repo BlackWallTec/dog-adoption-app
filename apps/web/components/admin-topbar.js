@@ -81,6 +81,10 @@ class AdminTopbar extends HTMLElement {
             ? `<button type="button" class="user-menu-item" data-accion="administradores">
           <span class="material-symbols-rounded" aria-hidden="true">manage_accounts</span>
           Administradores
+        </button>
+        <button type="button" class="user-menu-item" data-accion="alta">
+          <span class="material-symbols-rounded" aria-hidden="true">person_add</span>
+          Crear administrador
         </button>`
             : ""
         }
@@ -96,6 +100,11 @@ class AdminTopbar extends HTMLElement {
       menu.open = false;
       const { abrirAdministradores } = await import("../JS/jsPerfiles/administradores.js");
       abrirAdministradores();
+    });
+
+    menu.querySelector("[data-accion='alta']")?.addEventListener("click", () => {
+      menu.open = false;
+      window.location.assign(rutaDe("registro"));
     });
 
     const salir = menu.querySelector("[data-accion='salir']");
