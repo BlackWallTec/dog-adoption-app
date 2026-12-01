@@ -35,6 +35,7 @@ class CorreoViewModelTest {
         val llamadas = mutableListOf<String>()
         var fallo: Throwable? = null
 
+
         private fun responder(llamada: String): Result<Unit> {
             llamadas += llamada
             return fallo?.let { Result.failure(it) } ?: Result.success(Unit)
@@ -54,6 +55,7 @@ class CorreoViewModelTest {
         override suspend fun codigosPostales(cp: String): Result<List<CodigoPostal>> = error("No usado")
         override suspend fun logout(): Result<Unit> = error("No usado")
         override suspend fun sesionActual(): Result<Sesion?> = error("No usado")
+        override suspend fun eliminarCuenta(): Result<Unit> = error("No usado")
     }
 
     private val dispatcher = StandardTestDispatcher()

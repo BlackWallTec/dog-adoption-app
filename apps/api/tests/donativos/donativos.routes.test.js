@@ -11,7 +11,13 @@ const { getSolicitudesCfdiMock, getDetalleSolicitudCfdiMock } = vi.hoisted(() =>
 
 vi.mock("../../src/config/supabaseClient.js", () => ({
   supabase: {},
-  supabaseAdmin: {},
+  supabaseAdmin: {
+    from: () => ({
+      select: () => ({
+        eq: () => ({ maybeSingle: async () => ({ data: { id_usuario: "x" }, error: null }) }),
+      }),
+    }),
+  },
 }));
 
 vi.mock("../../src/modules/donativos/http/modelosDonativos/donativo.model.js", () => ({
@@ -199,6 +205,31 @@ describe("HU53 - Solicitudes CFDI administrativas", () => {
 });
 
 describe("HU57 - Entrega protegida de CFDI", () => {
+  it("protege el reemplazo de archivos con sesión y rol administrativo", async () => {
+    const path =
+      "/api/donativos/admin/solicitudes-cfdi/b2e87183-0b85-4840-a5e7-5eae19dce391/reemplazar-archivos";
+    const sinSesion = await request(crearApp()).post(path);
+    const cliente = await request(crearApp())
+      .post(path)
+      .set("Cookie", `token=${crearToken("Cliente")}`);
+
+    expect(sinSesion.status).toBe(401);
+    expect(cliente.status).toBe(403);
+  });
+
+  it("rechaza archivos con extensiones incorrectas antes de reemplazar", async () => {
+    const response = await request(crearApp())
+      .post(
+        "/api/donativos/admin/solicitudes-cfdi/b2e87183-0b85-4840-a5e7-5eae19dce391/reemplazar-archivos",
+      )
+      .set("Cookie", `token=${crearToken("Administrador")}`)
+      .attach("pdf", Buffer.from("contenido"), "archivo.txt")
+      .attach("xml", Buffer.from("contenido"), "archivo.xml");
+
+    expect(response.status).toBe(415);
+    expect(response.body.codigo).toBe("FORMATO_PDF");
+  });
+
   it("rechaza carga y reintento sin una sesión administrativa", async () => {
     const app = crearApp();
     const validar = await request(app).post(

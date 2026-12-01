@@ -13,12 +13,12 @@ Prefijo: `/api/donativos`
 
 **`GET /cliente/datos-fiscales`** · token + Cliente
 
-- 200 `{ success, data: { id_usuario, rfc, razon_social, regimen_fiscal, codigo_postal, correo, correo_facturacion, constancia_url } }`
+- 200 `{ success, data: { id_usuario, rfc, razon_social, regimen_fiscal, codigo_postal, correo, constancia_url } }`; `correo` es el correo asociado a la cuenta.
 - 404 "No se encontró el usuario." · 500
 
 **`PUT /cliente/datos-fiscales`** · token + Cliente
 
-- Body JSON: `rfc`, `razon_social`, `regimen_fiscal`, `codigo_postal` (5 números), `correo_facturacion`
+- Body JSON: `rfc`, `razon_social`, `regimen_fiscal`, `codigo_postal` (5 números). El correo de la cuenta no se modifica desde este endpoint.
 - 200 "Datos fiscales guardados."
 - 400 "Datos incompletos." con `errores: { campo: mensaje }`
 - 404 "No se encontró el usuario." · 500
@@ -92,16 +92,26 @@ Prefijo: `/api/donativos`
 
 **`POST /admin/solicitudes-cfdi/:idSolicitud/validar-cfdi`** (HU57)
 
-- Multipart: `pdf` (máx. 10 MB) y `xml` (máx. 5 MB)
-- 200 `{ valido, uuid, rfc_receptor, monto, donativo }`
-- 400 archivos faltantes o XML mal formado · 404 solicitud no encontrada · 409 ya cargado o UUID duplicado · 413 archivo muy pesado · 415 formato incorrecto · 422 RFC o monto no coinciden, donativo sin validar
+- Multipart: `pdf` y `xml` (máx. 10 MB cada uno)
+- 200 `{ valido: true }`
+- Solo comprueba que los nombres terminen en `.pdf` y `.xml`; no inspecciona contenido, MIME, RFC, monto, estructura XML ni tamaños dentro de ese límite.
+- 400 archivo faltante · 404 solicitud no encontrada · 409 ya cargado · 413 archivo muy pesado · 415 extensión incorrecta · 422 donativo sin validar
 
 **`POST /admin/solicitudes-cfdi/:idSolicitud/cargar-cfdi`** (HU57)
 
-- Igual que `validar-cfdi` más el campo `confirmar_pdf: "true"`
+- Multipart con `pdf` y `xml`; guarda los archivos y envía una confirmación por Gmail al correo registrado en la cuenta.
+- Solo comprueba que los nombres terminen en `.pdf` y `.xml`; el límite de subida es 10 MB por archivo.
 - 201 `{ almacenado, correo: { estado: "Enviado" | "Error" } }`
+- El correo incluye los archivos PDF y XML de la CSF. Si falla el envío, los archivos permanecen guardados para permitir un reintento.
 
 **`POST /admin/solicitudes-cfdi/:idSolicitud/reintentar-correo`** (HU57)
 
 - 200 `{ almacenado, correo: { estado } }`
 - 409 sin CFDI cargado, correo ya enviado o en proceso
+
+**`POST /admin/solicitudes-cfdi/:idSolicitud/reemplazar-archivos`** (HU57)
+
+- Solo para solicitudes pendientes con ambos archivos guardados y correo en estado `Error`.
+- Multipart con un nuevo `pdf` y `xml` (máx. 10 MB cada uno); comprueba sus extensiones, los guarda y vuelve a intentar el envío por Gmail.
+- 200 `{ almacenado, correo: { estado: "Enviado" | "Error" } }`
+- Si falla la carga, los archivos anteriores siguen asociados. Si falla el correo, se conservan los nuevos archivos para reintentar.

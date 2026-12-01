@@ -20,7 +20,6 @@ data class DatosFiscalesDto(
     @SerializedName("regimen_fiscal") val regimenFiscal: String?,
     @SerializedName("codigo_postal") val codigoPostal: String?,
     @SerializedName("correo") val correo: String?,
-    @SerializedName("correo_facturacion") val correoFacturacion: String?,
     @SerializedName("constancia_url") val constanciaUrl: String?,
 )
 
@@ -39,7 +38,6 @@ data class GuardarDatosFiscalesRequestDto(
     @SerializedName("razon_social") val razonSocial: String,
     @SerializedName("regimen_fiscal") val regimenFiscal: String,
     @SerializedName("codigo_postal") val codigoPostal: String,
-    @SerializedName("correo_facturacion") val correoFacturacion: String,
 )
 
 // ===== MAPPERS: DTO → Entity =====
@@ -50,8 +48,7 @@ fun DatosFiscalesDto.toDomain(): DatosFiscales =
         razonSocial = razonSocial ?: "",
         regimenFiscal = regimenFiscal ?: "",
         codigoPostal = codigoPostal ?: "",
-        // si nunca puso uno se usa el de su cuenta
-        correoFacturacion = correoFacturacion ?: correo ?: "",
+        correo = correo ?: "",
         constanciaUrl = constanciaUrl,
     )
 
@@ -61,5 +58,4 @@ fun DatosFiscales.toRequest(): GuardarDatosFiscalesRequestDto =
         razonSocial = razonSocial,
         regimenFiscal = regimenFiscal,
         codigoPostal = codigoPostal,
-        correoFacturacion = correoFacturacion,
     )

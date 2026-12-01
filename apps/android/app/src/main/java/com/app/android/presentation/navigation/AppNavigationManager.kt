@@ -28,6 +28,12 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.app.android.BuildConfig
+import androidx.core.net.toUri
 import com.app.android.domain.entities.entitiesPerfiles.Sesion
 import com.app.android.presentation.view.viewsSolicitudes.ConfirmarRoute
 import com.app.android.presentation.view.viewsDonativos.DonativoEnviadoScreen
@@ -198,6 +204,13 @@ fun AppNavigation() {
         if (estadoSesion.sesion != null) conteoViewModel.refrescar() else conteoViewModel.limpiar()
     }
 
+    // Avisos de la cuenta (p. ej. al eliminarla): se muestran una vez y se limpian.
+    LaunchedEffect(estadoSesion.avisoCuenta) {
+        val aviso = estadoSesion.avisoCuenta ?: return@LaunchedEffect
+        Toast.makeText(context, aviso, Toast.LENGTH_LONG).show()
+        sesionViewModel.limpiarAvisoCuenta()
+    }
+
     // Notificaciones push
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         val launcher =
@@ -339,6 +352,7 @@ fun AppNavigation() {
                         sesionViewModel.salir()
                     },
                     onLogin = navController::irAlLogin,
+                    onDelete = sesionViewModel::eliminarCuenta,
                 )
             }
         }
@@ -694,7 +708,7 @@ fun AppNavigation() {
             }
         }
 
-        // NOTIFICACIONES - bloque 13: avisos del usuario (necesita sesión)                                                                                                      
+        // NOTIFICACIONES - bloque 13: avisos del usuario (necesita sesión)
         composable(route = Screen.Notificaciones.ruta) {
             ConSesion(estadoSesion, navController, sesionViewModel, { destinoTrasLogin = it }) { _ ->
                 NotificacionesRoute(onBack = { navController.popBackStack() })

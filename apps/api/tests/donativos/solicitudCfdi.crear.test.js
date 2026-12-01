@@ -35,7 +35,7 @@ const DATOS_COMPLETOS = {
   razon_social: "Sofia Garcia",
   regimen_fiscal: "626",
   codigo_postal: "64000",
-  correo_facturacion: "sofia@gmail.com",
+  correo: "sofia@gmail.com",
   constancia_url: `${ID_USUARIO}/constancia.pdf`,
 };
 
@@ -61,8 +61,8 @@ describe("SolicitudCfdiModel.crear (HU49)", () => {
     expect(mocks.insert).not.toHaveBeenCalled();
   });
 
-  it("si falta el correo de facturacion no crea la solicitud", async () => {
-    mocks.datosFiscales.correo_facturacion = "";
+  it("si falta el correo de la cuenta no crea la solicitud", async () => {
+    mocks.datosFiscales.correo = "";
 
     expect(await crear()).toBe("sin-datos-fiscales");
     expect(mocks.insert).not.toHaveBeenCalled();

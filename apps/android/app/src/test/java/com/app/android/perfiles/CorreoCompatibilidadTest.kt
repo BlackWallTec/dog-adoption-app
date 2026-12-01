@@ -64,6 +64,9 @@ class CorreoCompatibilidadTest {
             return CodigoCorreoResponse(true, null)
         }
         override suspend fun restablecerCodigo(body: CodigoCorreoRequest) = confirmarCodigo(body)
+
+        override suspend fun eliminarCuenta(body: EliminarCuentaDTO): EliminarCuentaResponseDTO =
+            error("No usado en este test")
     }
     @Test fun correoNoBorraNiSustituyeLaSesionDelLogin() = runBlocking {
         val api = Api(); val tokens = Tokens(); val repo = UsuarioRepositoryImpl(api, tokens, Gson())

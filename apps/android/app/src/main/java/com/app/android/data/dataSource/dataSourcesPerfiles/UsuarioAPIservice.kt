@@ -7,8 +7,11 @@ import com.app.android.data.dtos.dtosPerfiles.MeResponseDTO
 import com.app.android.data.dtos.dtosPerfiles.ProfileEnvelopeDTO
 import com.app.android.data.dtos.dtosPerfiles.RegisterRequestDTO
 import com.app.android.data.dtos.dtosPerfiles.RegisterResponseDTO
+import com.app.android.data.dtos.dtosPerfiles.EliminarCuentaDTO
+import com.app.android.data.dtos.dtosPerfiles.EliminarCuentaResponseDTO
 import com.app.android.data.dtos.dtosPerfiles.CodigoCorreoRequest
 import com.app.android.data.dtos.dtosPerfiles.CodigoCorreoResponse
+import retrofit2.http.HTTP
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -20,6 +23,8 @@ import retrofit2.http.Query
 
 interface UsuarioAPIservice {
     // Extensión de correo sobre el mismo cliente HTTP; las rutas anteriores se conservan.
+    @HTTP(method = "DELETE", path = "api/perfiles/cuenta", hasBody = true)
+    suspend fun eliminarCuenta(@Body body: EliminarCuentaDTO): EliminarCuentaResponseDTO
     @POST("api/perfiles/correo-movil/reenviar")
     suspend fun reenviarCodigo(@Body body: CodigoCorreoRequest): CodigoCorreoResponse
     @POST("api/perfiles/correo-movil/recuperar")
