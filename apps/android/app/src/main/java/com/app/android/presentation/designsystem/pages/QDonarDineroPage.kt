@@ -111,7 +111,7 @@ fun QDonarDineroPage(
                 onClick = onPickReceipt,
                 modifier = Modifier.fillMaxWidth(),
                 text = "Subir comprobante",
-                helperText = "Captura o PDF de tu transferencia · JPG, PNG o PDF · Máx. 10 MB",
+                helperText = "Captura o PDF de tu transferencia · PDF hasta 2 MB · JPG o PNG hasta 10 MB",
                 fileName = receiptFileName,
                 onRemoveFile = onRemoveReceipt,
                 enabled = !isSending,
@@ -125,10 +125,10 @@ fun QDonarDineroPage(
 
 private val previewBankData =
     listOf(
-        "Banco" to "[BANCO]",
-        "Titular" to "[TITULAR]",
-        "CLABE" to "[CLABE]",
-        "Cuenta" to "[CUENTA]",
+        "Banco" to "Banregio",
+        "Titular" to "Cariño Animal",
+        "CLABE" to "058680000003005979",
+        "Depósito en OXXO" to "4347983300136141",
     )
 
 @Preview(showBackground = true, heightDp = 1300, name = "QDonarDineroPage - sin comprobante")

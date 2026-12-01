@@ -98,7 +98,8 @@ sealed class Screen(
     object SolicitudEnviada : Screen("solicitud_enviada/{idSolicitud}") {
         fun crearRuta(idSolicitud: String) = "solicitud_enviada/$idSolicitud"
     }
-
+    // Avisos del usuario (bloque 13)
+    object Notificaciones : Screen("notificaciones")
     // Patrón para nueva pantalla
     // Object nombrePantalla: Screen("ruta_pantalla"){
     // fun crearRuta(dogId: String, categoria: String) = "editar_perro_screen/$dogId/$categoria"

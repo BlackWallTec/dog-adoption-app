@@ -251,7 +251,7 @@ private val galleryPages: List<Pair<String, @Composable () -> Unit>> =
         },
         "Donar dinero" to @Composable {
             QDonarDineroPage(
-                bankData = listOf("Banco" to "[BANCO]", "Titular" to "[TITULAR]", "CLABE" to "[CLABE]"),
+                bankData = listOf("Banco" to "Banregio", "Titular" to "Cariño Animal", "CLABE" to "058680000003005979"),
                 receiptFileName = null,
                 onPickReceipt = {},
                 onCopy = { _, _ -> },
@@ -308,6 +308,7 @@ private val galleryPages: List<Pair<String, @Composable () -> Unit>> =
                 onMyRequestsClick = {},
                 onMyProgramsClick = {},
                 onFiscalDataClick = {},
+                onMyDonationsClick = {},
                 onTabSelected = {},
             )
         },

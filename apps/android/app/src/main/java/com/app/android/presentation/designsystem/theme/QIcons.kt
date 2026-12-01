@@ -36,10 +36,17 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.VolunteerActivism
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathBuilder
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.unit.dp
 
 /**
- * ÚNICA lista de íconos de la app (todos Outlined salvo la huellita).
+ * ÚNICA lista de íconos de la app (todos Outlined salvo la huellita de la top bar).
  * NUNCA uses Icons.* directo fuera de este archivo: usa QIcons.<nombre>.
  * Si necesitas uno nuevo, agrégalo AQUÍ al final (y avísale al equipo).
  *
@@ -80,4 +87,54 @@ object QIcons {
     val Requests: ImageVector = Icons.AutoMirrored.Outlined.Assignment
     val Settings: ImageVector = Icons.Outlined.Settings
     val Play: ImageVector = Icons.Outlined.PlayCircle
+
+    // Huellita solo con contorno para la nav bar, para que combine con los otros íconos Outlined
+    // (Material no trae una huella hueca: Icons.Outlined.Pets sale rellena).
+    val PawOutline: ImageVector by lazy { pawOutline() }
 }
+
+private const val PAW_STROKE = 1.8f
+
+private fun PathBuilder.circle(
+    cx: Float,
+    cy: Float,
+    r: Float,
+) {
+    moveTo(cx - r, cy)
+    arcToRelative(r, r, 0f, isMoreThanHalf = true, isPositiveArc = true, dx1 = 2 * r, dy1 = 0f)
+    arcToRelative(r, r, 0f, isMoreThanHalf = true, isPositiveArc = true, dx1 = -2 * r, dy1 = 0f)
+    close()
+}
+
+private fun pawOutline(): ImageVector =
+    ImageVector
+        .Builder(
+            name = "PawOutline",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).path(
+            fill = null,
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = PAW_STROKE,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            // Dedos
+            circle(4.9f, 10.4f, 2.0f)
+            circle(9.0f, 5.9f, 2.1f)
+            circle(15.0f, 5.9f, 2.1f)
+            circle(19.1f, 10.4f, 2.0f)
+            // Cojinete
+            moveTo(12f, 11.8f)
+            curveTo(10.4f, 11.8f, 9.3f, 13.0f, 8.2f, 14.4f)
+            curveTo(7.1f, 15.8f, 5.6f, 16.8f, 5.6f, 18.5f)
+            curveTo(5.6f, 19.9f, 6.7f, 20.9f, 8.0f, 20.9f)
+            curveTo(9.5f, 20.9f, 10.4f, 20.2f, 12f, 20.2f)
+            curveTo(13.6f, 20.2f, 14.5f, 20.9f, 16.0f, 20.9f)
+            curveTo(17.3f, 20.9f, 18.4f, 19.9f, 18.4f, 18.5f)
+            curveTo(18.4f, 16.8f, 16.9f, 15.8f, 15.8f, 14.4f)
+            curveTo(14.7f, 13.0f, 13.6f, 11.8f, 12f, 11.8f)
+            close()
+        }.build()

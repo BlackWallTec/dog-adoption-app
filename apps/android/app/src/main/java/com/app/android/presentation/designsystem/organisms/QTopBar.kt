@@ -54,6 +54,9 @@ fun QTopBar(
     notificationCount: Int = 0,
 ) {
     val colors = QTheme.colors
+    val campana = LocalCampana.current
+    val alTocarCampana = campana?.alTocar ?: onNotificationsClick
+    val noLeidas = campana?.noLeidas ?: notificationCount
     Column(
         modifier =
             modifier
@@ -78,6 +81,7 @@ fun QTopBar(
         ) {
             if (onBack != null) {
                 QIconButton(icon = QIcons.Back, contentDescription = "Regresar", onClick = onBack)
+                Spacer(modifier = Modifier.width(QSpacing.s))
             }
             QIcon(icon = QIcons.Paw, contentDescription = null, size = QSize.topBarLogo)
             Spacer(modifier = Modifier.width(QSpacing.s))
@@ -90,8 +94,8 @@ fun QTopBar(
             QIconButton(
                 icon = QIcons.Notifications,
                 contentDescription = "Notificaciones",
-                onClick = onNotificationsClick,
-                badgeCount = notificationCount,
+                onClick = alTocarCampana,
+                badgeCount = noLeidas,
             )
         }
         if (subtitle != null) {

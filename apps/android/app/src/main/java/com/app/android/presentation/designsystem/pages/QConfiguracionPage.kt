@@ -14,8 +14,9 @@ import com.app.android.presentation.designsystem.theme.QIcons
 import com.app.android.presentation.designsystem.theme.QarinoTheme
 
 /**
- * Ajustes (pestaña Ajustes): accesos a Mi cuenta, Mis solicitudes, Mis programas y Datos fiscales, agrupados
- * en "Mi perfil" y "Tu cuenta". Solo tiene los renglones cuya pantalla ya existe.
+ * Ajustes (pestaña Ajustes): "Mi cuenta" junta lo de la persona (sus datos y sus datos fiscales) y
+ * "Mi actividad" lo que ha hecho en la app (solicitudes, programas y donativos). Solo tiene los renglones
+ * cuya pantalla ya existe.
  *
  * Dueño: P5 (Páginas).
  * Usa (obligatorio): QMainTabTemplate, QSection, QCard, QListItem, QDivider.
@@ -27,6 +28,7 @@ fun QConfiguracionPage(
     onMyRequestsClick: () -> Unit,
     onMyProgramsClick: () -> Unit,
     onFiscalDataClick: () -> Unit,
+    onMyDonationsClick: () -> Unit,
     onTabSelected: (QTab) -> Unit,
     modifier: Modifier = Modifier,
     onNotificationsClick: () -> Unit = {},
@@ -41,29 +43,31 @@ fun QConfiguracionPage(
         onNotificationsClick = onNotificationsClick,
         notificationCount = notificationCount,
     ) {
-        QSection(title = "Mi perfil") {
+        QSection(title = "Mi cuenta") {
             QCard(modifier = Modifier.fillMaxWidth()) {
                 QListItem(
-                    title = "Mi cuenta",
+                    title = "Mis datos",
                     onClick = onMyAccountClick,
-                    subtitle = "Tus datos de contacto",
+                    subtitle = "Nombre, teléfono y dirección",
                     icon = QIcons.Email,
                 )
                 QDivider()
-                QListItem(title = "Mis solicitudes", onClick = onMyRequestsClick, icon = QIcons.Requests)
-                QDivider()
-                QListItem(title = "Mis programas", onClick = onMyProgramsClick, icon = QIcons.Help)
-            }
-        }
-
-        QSection(title = "Tu cuenta") {
-            QCard(modifier = Modifier.fillMaxWidth()) {
                 QListItem(
                     title = "Datos fiscales",
                     onClick = onFiscalDataClick,
                     subtitle = "Información para tus CFDI",
                     icon = QIcons.Document,
                 )
+            }
+        }
+
+        QSection(title = "Mi actividad") {
+            QCard(modifier = Modifier.fillMaxWidth()) {
+                QListItem(title = "Mis solicitudes", onClick = onMyRequestsClick, icon = QIcons.Requests)
+                QDivider()
+                QListItem(title = "Mis programas", onClick = onMyProgramsClick, icon = QIcons.Help)
+                QDivider()
+                QListItem(title = "Mis donativos", onClick = onMyDonationsClick, icon = QIcons.Donate)
             }
         }
     }
@@ -78,6 +82,7 @@ private fun QConfiguracionPagePreview() {
             onMyRequestsClick = {},
             onMyProgramsClick = {},
             onFiscalDataClick = {},
+            onMyDonationsClick = {},
             onTabSelected = {},
             notificationCount = 3,
         )

@@ -55,7 +55,7 @@ fun QNavItem(
         modifier =
             modifier
                 .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-                .padding(vertical = QSpacing.s),
+                .padding(vertical = QSpacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
@@ -90,7 +90,7 @@ private fun QNavItemPreview() {
             modifier = Modifier.padding(QSpacing.l),
             horizontalArrangement = Arrangement.spacedBy(QSpacing.s),
         ) {
-            QNavItem(label = "Catálogo", icon = QIcons.Paw, selected = true, onClick = {})
+            QNavItem(label = "Catálogo", icon = QIcons.PawOutline, selected = true, onClick = {})
             QNavItem(label = "Ayudar", icon = QIcons.Help, selected = false, onClick = {})
             QNavItem(label = "Donar", icon = QIcons.Donate, selected = false, onClick = {})
             QNavItem(label = "Solicitudes", icon = QIcons.Requests, selected = false, onClick = {})

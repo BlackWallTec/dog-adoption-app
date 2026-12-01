@@ -16,6 +16,8 @@ data class DonativoDto(
     @SerializedName("fecha") val fecha: String?,
     @SerializedName("estado") val estado: String?,
     @SerializedName("cfdi_solicitado") val cfdiSolicitado: Boolean?,
+    // HU48: el motivo que escribe el admin al rechazar (null si no hay)
+    @SerializedName("comentario_admin") val comentarioAdmin: String? = null,
 )
 
 fun DonativoDto.toDomain() =
@@ -25,4 +27,5 @@ fun DonativoDto.toDomain() =
         fecha = fecha.orEmpty().take(10),
         estado = estado.orEmpty(),
         cfdiSolicitado = cfdiSolicitado == true,
+        comentarioAdmin = comentarioAdmin?.trim()?.takeIf { it.isNotEmpty() },
     )
