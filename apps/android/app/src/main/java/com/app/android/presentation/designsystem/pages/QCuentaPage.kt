@@ -51,6 +51,8 @@ fun QCuentaPage(
     onLogin: () -> Unit,
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
+    isDeletingAccount: Boolean = false,
+    onDeleteAccount: (() -> Unit)? = null,
 ) {
     QScreenScaffold(
         topBar = {
@@ -132,6 +134,17 @@ fun QCuentaPage(
             isLoading = isLoggingOut,
             fillMaxWidth = true,
         )
+        if (accountType == "Cliente" && onDeleteAccount != null) {
+            QButton(
+                text = "Eliminar cuenta",
+                onClick = onDeleteAccount,
+                modifier = Modifier.testTag("account_delete"),
+                variant = QButtonVariant.Destructive,
+                enabled = !isLoggingOut && !isDeletingAccount,
+                isLoading = isDeletingAccount,
+                fillMaxWidth = true,
+            )
+        }
     }
 }
 

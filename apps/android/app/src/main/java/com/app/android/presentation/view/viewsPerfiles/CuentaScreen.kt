@@ -1,11 +1,15 @@
 package com.app.android.presentation.view.viewsPerfiles
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.app.android.presentation.designsystem.organisms.QConfirmDialog
 import com.app.android.presentation.designsystem.pages.QCuentaPage
 import com.app.android.presentation.designsystem.pages.QSesionPage
 import com.app.android.presentation.viewmodel.viewModelPerfiles.SesionUiState
 
-// ROUTE: muestra la cuenta con QCuentaPage; mientras se comprueba la sesión, usa QSesionPage.
 @Composable
 fun CuentaScreen(
     state: SesionUiState,
@@ -13,18 +17,22 @@ fun CuentaScreen(
     onCatalog: () -> Unit,
     onLogout: () -> Unit,
     onLogin: () -> Unit,
+    onDelete: () -> Unit,
+
 ) {
-    // Mientras se revisa la sesión todavía no se muestran datos de la cuenta.
     if (state.comprobando) {
         InicioSesionScreen(state, onRetry, onCatalog)
         return
     }
 
     val sesion = state.sesion
+    var mostrarConfirmacion by remember(sesion?.usuario?.id) { mutableStateOf(false) }
+    val puedeEliminar =
+        sesion?.usuario?.rol == "Cliente" && !state.cerrando && !state.eliminando
+
     QCuentaPage(
         hasSession = sesion != null,
         accountType = sesion?.usuario?.rol.orEmpty(),
-        // Sin sesión no se muestran datos anteriores.
         profile = if (sesion != null) state.perfil else null,
         isLoadingProfile = state.cargandoPerfil,
         isLoggingOut = state.cerrando,
@@ -33,10 +41,26 @@ fun CuentaScreen(
         onCatalog = onCatalog,
         onLogout = onLogout,
         onLogin = onLogin,
+        isDeletingAccount = state.eliminando,
+        onDeleteAccount = { mostrarConfirmacion = true },
     )
+
+    if (mostrarConfirmacion && puedeEliminar) {
+        QConfirmDialog(
+            title = "¿Eliminar tu cuenta?",
+            description = "Perderás el acceso a tu perfil. Esta acción es permanente.",
+            confirmText = "Eliminar",
+            dismissText = "Cancelar",
+            destructive = true,
+            onConfirm = {
+                mostrarConfirmacion = false
+                onDelete()
+            },
+            onDismiss = { mostrarConfirmacion = false },
+        )
+    }
 }
 
-// Arranque de la app: "Comprobando tu sesión…" o error con Reintentar / Explorar sin cuenta.
 @Composable
 fun InicioSesionScreen(
     state: SesionUiState,
