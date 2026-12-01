@@ -27,6 +27,10 @@ vi.mock("../../src/modules/voluntarios/http/modelosVoluntariado/inscripcion.mode
   contarInscritosActivosModel: mocks.contarInscritos,
 }));
 
+vi.mock("../../src/modules/voluntarios/http/notificarCancelacionPrograma.js", () => ({
+  notificarCancelacionPrograma: vi.fn(),
+}));
+
 import {
   obtenerParaEditar,
   editarPrograma,

@@ -230,6 +230,71 @@ paths:
         "500":
           $ref: "#/components/responses/ErrorInternoEstandar"
 
+  /api/perfiles/dispositivos:
+    post:
+      tags: [Perfiles]
+      operationId: registrarDispositivo
+      summary: Registrar el token FCM del dispositivo
+      description: |
+        Guarda el token de Firebase Cloud Messaging del teléfono para enviarle notificaciones push. Solo rol
+        `Cliente`; el cliente sale del token de sesión, nunca del cuerpo. La app lo llama al iniciar sesión y
+        al restaurar la sesión.
+
+        Si el token ya estaba registrado con otra cuenta, se reasigna a la cuenta en sesión (upsert por
+        `token_fcm`). Un cliente puede tener varios dispositivos.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DispositivoRequest"
+            example:
+              token_fcm: dGVzdC10b2tlbjpBUEE5MWJGX2V4YW1wbGU
+      responses:
+        "204":
+          description: Token registrado. Sin cuerpo.
+        "401":
+          $ref: "#/components/responses/NoAutenticadoSimple"
+        "403":
+          $ref: "#/components/responses/SinPermisos"
+        "422":
+          $ref: "#/components/responses/TokenFcmInvalido"
+        "429":
+          $ref: "#/components/responses/LimiteDePeticiones"
+        "500":
+          $ref: "#/components/responses/ErrorInternoEstandar"
+    delete:
+      tags: [Perfiles]
+      operationId: eliminarDispositivo
+      summary: Eliminar el token FCM del dispositivo
+      description: |
+        Deja de enviar notificaciones a ese teléfono. La app lo llama al cerrar sesión, antes de borrar su
+        token de sesión. Solo borra el token si pertenece a la cuenta en sesión, y responde `204` aunque no
+        exista.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DispositivoRequest"
+            example:
+              token_fcm: dGVzdC10b2tlbjpBUEE5MWJGX2V4YW1wbGU
+      responses:
+        "204":
+          description: Token eliminado, o no existía. Sin cuerpo.
+        "401":
+          $ref: "#/components/responses/NoAutenticadoSimple"
+        "403":
+          $ref: "#/components/responses/SinPermisos"
+        "422":
+          $ref: "#/components/responses/TokenFcmInvalido"
+        "500":
+          $ref: "#/components/responses/ErrorInternoEstandar"
+
   /api/perfiles/register:
     post:
       tags: [Perfiles]
@@ -3480,6 +3545,17 @@ components:
           example:
             success: false
             message: El perro ya no existe.
+    TokenFcmInvalido:
+      description: Falta `token_fcm`, no es texto o supera 1024 caracteres.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEstandar"
+          example:
+            error: Error de validación en los datos
+            code: VALIDATION_ERROR
+            fields:
+              token_fcm: El token FCM es obligatorio (texto de hasta 1024 caracteres).
     UsuarioNoEncontrado:
       description: No se encontró el usuario.
       content:
@@ -4024,6 +4100,15 @@ components:
           type: string
           example: nuevaContrasena123
 
+    DispositivoRequest:
+      type: object
+      required: [token_fcm]
+      properties:
+        token_fcm:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          description: Token de registro de Firebase Cloud Messaging del teléfono. Se recortan los espacios.
     # ---------- Catálogo ----------
     PerroAdmin:
       type: object
