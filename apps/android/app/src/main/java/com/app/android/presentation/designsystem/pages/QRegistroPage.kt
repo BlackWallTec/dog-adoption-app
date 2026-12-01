@@ -74,6 +74,7 @@ fun QRegistroPage(
     onFieldChange: (key: String, value: String) -> Unit,
     onNeighborhoodSelected: (idCodigoPostal: String) -> Unit,
     onPrivacyChange: (Boolean) -> Unit,
+    onVerAviso: () -> Unit,
     onRegister: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
@@ -171,16 +172,13 @@ fun QRegistroPage(
         }
 
         QTextLink(
-            text = "Aviso de privacidad del registro",
-            onClick = { privacyVisible = !privacyVisible },
-            trailingIcon = if (privacyVisible) QIcons.ExpandLess else QIcons.ExpandMore,
+            text = "Leer aviso de privacidad completo",
+            onClick = onVerAviso,
+            modifier = Modifier.testTag("register_aviso_privacidad")
         )
         if (privacyVisible) {
             QInfoMessage(
-                text =
-                    "Tus datos se utilizarán para crear tu cuenta, permitirte acceder a ella y gestionar tus " +
-                        "trámites con Qariño Animal. El personal autorizado podrá consultar la información " +
-                        "necesaria para atenderlos.",
+                text = "AvisoPrivacidadTexto.SIMPLIFICADO",
                 title = "Aviso de privacidad",
                 icon = QIcons.Lock,
             )
@@ -386,8 +384,9 @@ private fun QRegistroPagePreview() {
             onFieldChange = { _, _ -> },
             onNeighborhoodSelected = {},
             onPrivacyChange = {},
+            onVerAviso = {},
             onRegister = {},
-            onCancel = {},
+            onCancel = {}
         )
     }
 }
@@ -414,6 +413,7 @@ private fun QRegistroPageErrorPreview() {
             onFieldChange = { _, _ -> },
             onNeighborhoodSelected = {},
             onPrivacyChange = {},
+            onVerAviso = {},
             onRegister = {},
             onCancel = {},
         )

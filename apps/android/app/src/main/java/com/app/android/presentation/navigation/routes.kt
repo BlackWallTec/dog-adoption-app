@@ -14,6 +14,8 @@ sealed class Screen(
     object Registro : Screen("registro_screen")
 
     object Cuenta : Screen("cuenta_screen")
+    object AvisoPrivacidad:Screen("aviso_privacidad_screen")
+    object AceptarAviso : Screen("aceptar_aviso_screen")
 
     object Correo : Screen("correo_screen?recuperar={recuperar}&correo={correo}") {
         fun crearRuta(

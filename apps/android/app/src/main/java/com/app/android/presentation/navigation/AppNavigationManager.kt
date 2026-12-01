@@ -63,6 +63,8 @@ import com.app.android.presentation.designsystem.organisms.LocalCampana
 import com.app.android.presentation.designsystem.organisms.QCampana
 import com.app.android.presentation.view.viewsNotificaciones.NotificacionesRoute
 import com.app.android.presentation.viewmodel.viewModelNotificaciones.ConteoNotificacionesViewModel
+import com.app.android.presentation.view.viewsPerfiles.AceptarAvisoScreen
+import com.app.android.presentation.view.viewsPerfiles.AvisoPrivacidadScreen
 
 // Regreso al catálogo sin dejar pantallas anteriores encima(despues de login).
 private fun NavController.reiniciarEnCatalogo() {
@@ -262,7 +264,14 @@ fun AppNavigation() {
                     sesionViewModel.autenticado(sesion)
                     // Después de iniciar sesión siempre se regresa al catálogo, con la pila limpia.
                     destinoTrasLogin = null
-                    navController.reiniciarEnCatalogo()
+                    if (sesion.requiereAviso) {
+                        navController.navigate(Screen.AceptarAviso.ruta) {
+                            popUpTo (Screen.Login.ruta) { inclusive = true }
+                        }
+                    } else {
+                        //Despues de iniciar sesion se regresa a catalogo
+                        navController.reiniciarEnCatalogo()
+                    }
                 },
             )
         }
@@ -270,6 +279,7 @@ fun AppNavigation() {
         // El registro no inicia sesión: primero confirma el correo si está habilitado; después vuelve al login.
         composable(route = Screen.Registro.ruta) {
             RegistroScreen(
+                onVerAviso = { navController.navigate(Screen.AvisoPrivacidad.ruta) },
                 onCancel = navController::irAlLogin,
                 onRegistered = { correo, requiereConfirmacion, correoEnviado ->
                     if (requiereConfirmacion) {
@@ -334,6 +344,22 @@ fun AppNavigation() {
             })
         }
 
+        //Aviso de privacidad
+
+        composable(route = Screen.AvisoPrivacidad.ruta) {
+            AvisoPrivacidadScreen(onBack = {navController.popBackStack()})
+        }
+        // El usuario debe de aceptar obigatoriamente el aviso de privacidad
+        composable(route = Screen.AceptarAviso.ruta) {
+            AceptarAvisoScreen(
+                onAceptado = { navController.reiniciarEnCatalogo() },
+                onRechazado = {
+                    sesionViewModel.salir()
+                    navController.irAlLogin()
+                },
+            )
+        }
+
         // Conecto los botones de cuenta sin meter peticiones de red en la vista.
         composable(route = Screen.Cuenta.ruta) {
             ConSesion(estadoSesion, navController, sesionViewModel, { destinoTrasLogin = it }) {
@@ -348,6 +374,7 @@ fun AppNavigation() {
                     onLogin = navController::irAlLogin,
                     onDelete = sesionViewModel::eliminarCuenta,
                     onNavSelect = navController::irAOpcionBarra,
+                    onVerAviso = { navController.navigate(Screen.AvisoPrivacidad.ruta) },
                 )
             }
         }

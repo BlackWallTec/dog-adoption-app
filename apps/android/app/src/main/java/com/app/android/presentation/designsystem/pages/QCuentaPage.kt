@@ -29,6 +29,7 @@ import com.app.android.presentation.designsystem.theme.QTextStyle
 import com.app.android.presentation.designsystem.theme.QarinoTheme
 import com.app.android.presentation.designsystem.organisms.QNavBar
 import com.app.android.presentation.designsystem.organisms.QTab
+import com.app.android.presentation.designsystem.atoms.QTextLink
 
 /**
  * Mi cuenta: tipo de cuenta y datos del perfil, con acciones de ver catálogo y cerrar sesión. Si no hay
@@ -56,6 +57,7 @@ fun QCuentaPage(
     onTabSelected: (QTab) -> Unit = {},
     isDeletingAccount: Boolean = false,
     onDeleteAccount: (() -> Unit)? = null,
+    onVerAviso: (() -> Unit)? = null,
 ) {
     QScreenScaffold(
         topBar = {
@@ -130,6 +132,9 @@ fun QCuentaPage(
             enabled = !isLoggingOut,
             fillMaxWidth = true,
         )
+        if (onVerAviso != null) {
+            QTextLink(text = "Aviso de privacidad", onClick = onVerAviso)
+        }
         QButton(
             text = "Cerrar sesión",
             onClick = onLogout,

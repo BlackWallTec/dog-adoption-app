@@ -18,6 +18,7 @@ import com.app.android.presentation.viewmodel.viewModelPerfiles.RegistroViewMode
 fun RegistroScreen(
     onCancel: () -> Unit,
     onRegistered: (String, Boolean, Boolean) -> Unit,
+    onVerAviso: () -> Unit,
     viewModel: RegistroViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -49,6 +50,7 @@ fun RegistroScreen(
         onFieldChange = viewModel::actualizar,
         onNeighborhoodSelected = viewModel::seleccionarColonia,
         onPrivacyChange = viewModel::privacidad,
+        onVerAviso = onVerAviso,
         onRegister = viewModel::registrar,
         onCancel = cancelar,
     )

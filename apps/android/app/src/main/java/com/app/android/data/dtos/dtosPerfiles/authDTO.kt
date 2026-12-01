@@ -1,3 +1,4 @@
+
 package com.app.android.data.dtos.dtosPerfiles
 
 import com.app.android.domain.entities.entitiesPerfiles.ErrorApi
@@ -14,6 +15,7 @@ data class LoginRequestDTO(
 data class LoginResponseDTO(
     @SerializedName("user") val user: UserDTO?,
     @SerializedName("token") val token: String?,
+    @SerializedName("requiere_aviso") val requiereAviso: Boolean? = null,
 )
 
 // GET /me
@@ -51,4 +53,5 @@ fun UserDTO?.toDomain(): Usuario {
 fun LoginResponseDTO.toDomain(): Sesion = Sesion(
     usuario = user.toDomain(),
     token = token?.takeIf { it.isNotBlank() } ?: respuestaInvalida(),
+    requiereAviso = requiereAviso == true,
 )
