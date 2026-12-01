@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
 import cookieParser from "cookie-parser";
 
 import { router as perfiles } from "./modules/perfiles/index.js";
@@ -10,6 +11,12 @@ import { router as voluntarios } from "./modules/voluntarios/index.js";
 
 export function createApp() {
   const app = express();
+
+  // Vercel pone un proxy delante: sin esto req.ip puede ser la del proxy.
+  app.set("trust proxy", 1);
+
+  // Encabezados de seguridad; también quita X-Powered-By.
+  app.use(helmet());
 
   app.use(
     cors({
