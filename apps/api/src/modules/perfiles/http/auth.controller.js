@@ -37,6 +37,10 @@ const cookieBase = {
   path: "/",
 };
 
+// Hash de relleno (mismo costo que el registro): si la cuenta no existe, bcrypt corre igual
+// y el tiempo de respuesta no revela qué correos están registrados.
+const HASH_DE_RELLENO = bcrypt.hashSync("cuenta-inexistente", 10);
+
 // Inicio de sesión
 export const postLogin = async (req, res) => {
   try {
@@ -53,14 +57,10 @@ export const postLogin = async (req, res) => {
 
     const usuario = await Usuario.fetchByEmail(correo.trim());
 
-    if (!usuario?.contrasena) {
-      return res.status(401).json(errorBody(ERROR_CODES.UNAUTHENTICATED, "Credenciales inválidas"));
-    }
+    // Se compara lo ingresado con el hash obtenido de la DB (o con el de relleno)
+    const coincide = await bcrypt.compare(contrasena, usuario?.contrasena || HASH_DE_RELLENO);
 
-    // Se compara lo ingresado con el hash obtenido de la DB
-    const coincide = await bcrypt.compare(contrasena, usuario.contrasena);
-
-    if (!coincide) {
+    if (!usuario?.contrasena || !coincide) {
       return res
         .status(401)
         .json(errorBody(ERROR_CODES.INVALID_CREDENTIALS, "Credenciales inválidas"));
