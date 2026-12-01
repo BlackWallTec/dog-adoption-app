@@ -81,6 +81,12 @@ Prefijo: `/api/donativos`
 - 200 `{ id_donativo, estado }`
 - 400 id inválido · 409 "El donativo ya no está pendiente o no existe."
 
+**`PATCH /admin/pendientes/:idDonativo/rechazar`** (HU44)
+
+- Body JSON: `motivo` obligatorio, máximo 1000 caracteres; se guarda en `comentario_admin`.
+- 200 `{ id_donativo, estado: "Rechazado" }`
+- 400 id o motivo inválido · 409 "El donativo ya no está pendiente o no existe."
+
 **`GET /admin/solicitudes-cfdi`** (HU53)
 
 - 200 `[ { id_solicitud_cfdi, id_donativo, fecha_solicitud, estado, donante, requiere_revision } ]`

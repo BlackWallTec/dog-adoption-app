@@ -34,10 +34,22 @@ export async function obtenerDonativosPendientes() {
 }
 
 export async function aprobarDonativoPendiente(idDonativo) {
-  const respuesta = await fetch(`${API_URL}/${encodeURIComponent(idDonativo)}/aprobar`, {
+  return actualizarDonativoPendiente(idDonativo, "aprobar");
+}
+
+export async function rechazarDonativoPendiente(idDonativo, motivo) {
+  return actualizarDonativoPendiente(idDonativo, "rechazar", motivo);
+}
+
+async function actualizarDonativoPendiente(idDonativo, accion, motivo) {
+  const headers = { Accept: "application/json" };
+  if (accion === "rechazar") headers["Content-Type"] = "application/json";
+
+  const respuesta = await fetch(`${API_URL}/${encodeURIComponent(idDonativo)}/${accion}`, {
     method: "PATCH",
     credentials: "same-origin",
-    headers: { Accept: "application/json" },
+    headers,
+    ...(accion === "rechazar" ? { body: JSON.stringify({ motivo }) } : {}),
   });
 
   if (respuesta.status === 401) throw new Error("NO_AUTENTICADO");
@@ -45,12 +57,14 @@ export async function aprobarDonativoPendiente(idDonativo) {
 
   const contentType = respuesta.headers.get("content-type") || "";
   if (!contentType.includes("application/json")) {
-    throw new Error("La respuesta de aprobación no tiene un formato válido.");
+    throw new Error(
+      `La respuesta de ${accion === "aprobar" ? "aprobación" : "rechazo"} no tiene un formato válido.`,
+    );
   }
 
   const resultado = await respuesta.json();
   if (!respuesta.ok) {
-    throw new Error(resultado.error || `Error al aprobar donativo: ${respuesta.status}`);
+    throw new Error(resultado.error || `Error al ${accion} donativo: ${respuesta.status}`);
   }
 
   return resultado;
