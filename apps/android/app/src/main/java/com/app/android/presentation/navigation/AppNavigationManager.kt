@@ -57,6 +57,12 @@ import com.app.android.presentation.viewmodel.viewModelPerfiles.SesionUiState
 import com.app.android.presentation.viewmodel.viewModelPerfiles.SesionViewModel
 import com.app.android.presentation.viewmodel.viewModelSolicitudes.SeccionSolicitud
 import com.app.android.presentation.viewmodel.viewModelVoluntariado.DetalleProgramaViewModel
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.app.android.presentation.designsystem.organisms.Campana
+import com.app.android.presentation.designsystem.organisms.LocalCampana
+import com.app.android.presentation.view.viewsNotificaciones.NotificacionesRoute
+import com.app.android.presentation.viewmodel.viewModelNotificaciones.ConteoNotificacionesViewModel
 
 // Regreso al catálogo sin dejar pantallas anteriores encima.
 private fun NavController.irAlCatalogo() {
@@ -198,7 +204,21 @@ fun AppNavigation() {
         }
     }
 
+    // Campana: el conteo se refresca al cambiar de pantalla y vuelve a cero sin sesión de Cliente.
+    val conteoViewModel: ConteoNotificacionesViewModel = hiltViewModel()
+    val noLeidas by conteoViewModel.noLeidas.collectAsStateWithLifecycle()
+    val rutaActual = navController.currentBackStackEntryAsState().value?.destination?.route
+    LaunchedEffect(rutaActual, isClienteLoggedIn) {
+        if (isClienteLoggedIn) conteoViewModel.refrescar() else conteoViewModel.limpiar()
+    }
+    val campana =
+        Campana(noLeidas) {
+            val destino = if (isClienteLoggedIn) Screen.Notificaciones.ruta else Screen.Login.ruta
+            navController.navigate(destino) { launchSingleTop = true }
+        }
+
     // 2. El NavHost donde defines la pantalla de inicio (startDestination)
+    CompositionLocalProvider(LocalCampana provides campana) {
     NavHost(
         navController = navController,
         // startDestination = Screen.DetallePerro.crearRuta("0edfe707-cc43-4bcf-bd43-a7f61e312e17"),
@@ -298,6 +318,13 @@ fun AppNavigation() {
                     ).show()
                 navController.irAlLogin()
             })
+        }
+
+        // Bandeja de avisos (bloque 13): sólo con sesión.
+        composable(route = Screen.Notificaciones.ruta) {
+            ConSesion(estadoSesion, navController, sesionViewModel, { destinoTrasLogin = it }) {
+                NotificacionesRoute(onBack = { navController.popBackStack() })
+            }
         }
 
         // Conecto los botones de cuenta sin meter peticiones de red en la vista.
@@ -790,5 +817,6 @@ fun AppNavigation() {
             // editDogScreen(dogId = dogId, categoria = categoria) // <- Page/View Composable
             // }
         }
+    }
     }
 }

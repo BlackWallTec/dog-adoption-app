@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -30,6 +31,14 @@ import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTextStyle
 import com.app.android.presentation.designsystem.theme.QTheme
 import com.app.android.presentation.designsystem.theme.QarinoTheme
+
+/**
+ * Campana de avisos compartida: AppNavigation la provee una sola vez (conteo de no leídos + abrir la
+ * bandeja) y todas las QTopBar la usan sin que cada página tenga que pasarla.
+ */
+data class Campana(val noLeidas: Int, val onClick: () -> Unit)
+
+val LocalCampana = compositionLocalOf<Campana?> { null }
 
 // Centro del círculo (fracciones de topBarBlob): pegado a la esquina superior derecha, como en el mockup.
 // Si el círculo debe quedar más a la izquierda, sube BLOB_CENTER_X_FACTOR (p. ej. 0.5f).
@@ -54,6 +63,7 @@ fun QTopBar(
     notificationCount: Int = 0,
 ) {
     val colors = QTheme.colors
+    val campana = LocalCampana.current
     Column(
         modifier =
             modifier
@@ -90,8 +100,8 @@ fun QTopBar(
             QIconButton(
                 icon = QIcons.Notifications,
                 contentDescription = "Notificaciones",
-                onClick = onNotificationsClick,
-                badgeCount = notificationCount,
+                onClick = campana?.onClick ?: onNotificationsClick,
+                badgeCount = campana?.noLeidas ?: notificationCount,
             )
         }
         if (subtitle != null) {

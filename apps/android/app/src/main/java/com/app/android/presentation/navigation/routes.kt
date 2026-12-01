@@ -24,6 +24,9 @@ sealed class Screen(
 
     object Configuracion : Screen("configuracion_screen")
 
+    // Bandeja de avisos (bloque 13)
+    object Notificaciones : Screen("notificaciones_screen")
+
     object DetallePerro : Screen("detalle_perro_screen/{dogId}") {
         // Esta función ayuda a construir la ruta cuando quieres pasarle un ID
         fun crearRuta(dogId: String) = "detalle_perro_screen/$dogId"
