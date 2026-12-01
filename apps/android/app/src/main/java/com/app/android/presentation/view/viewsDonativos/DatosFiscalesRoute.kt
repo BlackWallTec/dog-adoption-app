@@ -50,6 +50,7 @@ fun DatosFiscalesRoute(
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult // se salió sin escoger
             lectura?.cancel()
+            viewModel.onConstanciaPreparando()
             lectura =
                 scope.launch {
                     prepararArchivo(context, uri, "constancia")

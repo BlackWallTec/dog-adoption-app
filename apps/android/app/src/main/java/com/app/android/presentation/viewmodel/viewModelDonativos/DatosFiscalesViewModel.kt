@@ -103,6 +103,10 @@ class DatosFiscalesViewModel
             info: String,
         ) = editar { it.copy(constanciaNueva = archivo, infoConstancia = info, errores = it.errores.copy(constancia = null)) }
 
+        // Escogió otro archivo y se está leyendo: se suelta el anterior para que "Guardar" no suba el viejo
+        fun onConstanciaPreparando() =
+            editar { it.copy(constanciaNueva = null, infoConstancia = "", errores = it.errores.copy(constancia = null)) }
+
         // La pantalla ya revisó el archivo y no sirve (tipo o peso)
         fun onConstanciaInvalida(mensaje: String) =
             editar { it.copy(constanciaNueva = null, errores = it.errores.copy(constancia = mensaje)) }
