@@ -80,11 +80,6 @@ export const PANTALLAS = [
     ruta: "/admin/registro",
     archivo: "/HTML/htmlPerfiles/registro.html",
   },
-  {
-    id: "borrar_cuenta",
-    ruta: "/cliente/borrar",
-    archivo: "/HTML/htmlPerfiles/deleteAccount.html",
-  },
 ];
 
 const porId = new Map(PANTALLAS.map((pantalla) => [pantalla.id, pantalla]));
