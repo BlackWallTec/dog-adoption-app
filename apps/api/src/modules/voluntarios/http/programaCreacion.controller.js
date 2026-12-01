@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import ROLES from "../../../config/roles.js";
 import * as ProgramaModel from "./modelosVoluntariado/programaCreacion.model.js";
 import * as TipoProgramaModel from "./modelosVoluntariado/TipoPrograma.model.js";
 import { validarDatosPrograma } from "./validacionPrograma.js";
@@ -91,9 +92,9 @@ export async function crearPrograma(req, res) {
       });
     }
 
-    const id_usuario = req.user.uuid;
+    const idAdmin = req.user.rol === ROLES.ROOT ? null : req.user.uuid;
 
-    const resultado = await ProgramaModel.insertarPrograma(datos, id_usuario, randomUUID());
+    const resultado = await ProgramaModel.insertarPrograma(datos, idAdmin, randomUUID());
 
     return res.status(201).json({
       success: true,
