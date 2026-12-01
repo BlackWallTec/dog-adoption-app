@@ -155,12 +155,12 @@ a.donativos-button {
 }
 
 .donativo-accion:disabled,
-.rechazo-botones .donativo-rechazar:disabled {
+.donativo-dialogo-botones button:disabled {
   cursor: wait;
   opacity: 0.6;
 }
 
-.rechazo-dialogo {
+.donativo-dialogo {
   width: min(480px, calc(100% - 32px));
   max-height: calc(100vh - 32px);
   margin: auto;
@@ -172,27 +172,27 @@ a.donativos-button {
   box-shadow: 0 16px 48px rgb(22 46 72 / 22%);
 }
 
-.rechazo-dialogo::backdrop {
+.donativo-dialogo::backdrop {
   background: rgb(20 30 40 / 48%);
 }
 
-.rechazo-dialogo h2 {
+.donativo-dialogo h2 {
   margin-bottom: 8px;
   font: 800 20px var(--font-headline);
 }
 
-.rechazo-dialogo p {
+.donativo-dialogo p {
   font-size: 14px;
 }
 
-.rechazo-dialogo label {
+.donativo-dialogo label {
   display: block;
   margin: 20px 0 6px;
   font-size: 14px;
   font-weight: 700;
 }
 
-.rechazo-dialogo textarea {
+.donativo-dialogo textarea {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--md-sys-color-outline-variant);
@@ -201,18 +201,18 @@ a.donativos-button {
   resize: vertical;
 }
 
-.rechazo-dialogo .rechazo-ayuda {
+.donativo-dialogo .rechazo-ayuda {
   margin-top: 6px;
   color: var(--md-sys-color-on-surface-variant);
   font-size: 12px;
 }
 
-.rechazo-dialogo .rechazo-error {
+.donativo-dialogo .donativo-dialogo-error {
   margin-top: 8px;
   color: #a12622;
 }
 
-.rechazo-botones {
+.donativo-dialogo-botones {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -220,7 +220,8 @@ a.donativos-button {
   margin-top: 20px;
 }
 
-.rechazo-botones .donativo-rechazar {
+.donativo-dialogo-botones .donativo-rechazar,
+.aprobacion-confirmar {
   border: 0;
   border-radius: 24px;
   padding: 10px 16px;
@@ -230,11 +231,19 @@ a.donativos-button {
   cursor: pointer;
 }
 
-.rechazo-botones .donativo-rechazar:hover:not(:disabled) {
+.donativo-dialogo-botones .donativo-rechazar:hover:not(:disabled) {
   background: #8c1d18;
 }
 
-.rechazo-cancelar {
+.aprobacion-confirmar {
+  background: #2e7d32;
+}
+
+.aprobacion-confirmar:hover:not(:disabled) {
+  background: #256628;
+}
+
+.donativo-dialogo-cancelar {
   padding: 10px 16px;
   border: 1.5px solid var(--md-sys-color-secondary);
   border-radius: 24px;
@@ -244,7 +253,7 @@ a.donativos-button {
   cursor: pointer;
 }
 
-.rechazo-cancelar:disabled {
+.donativo-dialogo-cancelar:disabled {
   cursor: wait;
   opacity: 0.6;
 }

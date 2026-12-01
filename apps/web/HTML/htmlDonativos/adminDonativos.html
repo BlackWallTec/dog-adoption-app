@@ -80,7 +80,23 @@
       </div>
     </div>
 
-    <dialog id="rechazo-dialogo" class="rechazo-dialogo" aria-labelledby="rechazo-titulo">
+    <dialog id="aprobacion-dialogo" class="donativo-dialogo" aria-labelledby="aprobacion-titulo">
+      <form id="aprobacion-formulario">
+        <h2 id="aprobacion-titulo">Aprobar donativo</h2>
+        <p>¿Aprobar este donativo? Su estado cambiará a «Validado».</p>
+        <p id="aprobacion-error" class="donativo-dialogo-error" role="alert" hidden></p>
+        <div class="donativo-dialogo-botones">
+          <button id="aprobacion-cancelar" class="donativo-dialogo-cancelar" type="button">
+            Cancelar
+          </button>
+          <button id="aprobacion-confirmar" class="aprobacion-confirmar" type="submit">
+            Aprobar donativo
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="rechazo-dialogo" class="donativo-dialogo" aria-labelledby="rechazo-titulo">
       <form id="rechazo-formulario" novalidate>
         <h2 id="rechazo-titulo">Rechazar donativo</h2>
         <p>Indica el motivo por el que rechazas este donativo.</p>
@@ -93,9 +109,11 @@
           aria-describedby="rechazo-ayuda rechazo-error"
         ></textarea>
         <p id="rechazo-ayuda" class="rechazo-ayuda">Máximo 1000 caracteres.</p>
-        <p id="rechazo-error" class="rechazo-error" role="alert" hidden></p>
-        <div class="rechazo-botones">
-          <button id="rechazo-cancelar" class="rechazo-cancelar" type="button">Cancelar</button>
+        <p id="rechazo-error" class="donativo-dialogo-error" role="alert" hidden></p>
+        <div class="donativo-dialogo-botones">
+          <button id="rechazo-cancelar" class="donativo-dialogo-cancelar" type="button">
+            Cancelar
+          </button>
           <button id="rechazo-confirmar" class="donativo-rechazar" type="submit">
             Rechazar donativo
           </button>
