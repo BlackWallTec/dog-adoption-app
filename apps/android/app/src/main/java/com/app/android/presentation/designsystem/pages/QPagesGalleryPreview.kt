@@ -280,7 +280,6 @@ private val galleryPages: List<Pair<String, @Composable () -> Unit>> =
                 onBusinessNameChange = {},
                 onTaxRegimeChange = {},
                 onPostalCodeChange = {},
-                onBillingEmailChange = {},
                 onPickCertificate = {},
                 onSave = {},
                 onRetry = {},

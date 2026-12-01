@@ -20,7 +20,7 @@ const bodyBien = {
   razon_social: "Sofía Gómez",
   regimen_fiscal: "626",
   codigo_postal: "76000",
-  correo_facturacion: "sofia@gmail.com",
+  correo: "sofia@gmail.com",
 };
 
 const crearRes = () => {
@@ -86,7 +86,7 @@ describe("putDatosFiscales (HU45)", () => {
       razon_social: " Sofía Gómez ",
       regimen_fiscal: " 626 ",
       codigo_postal: " 76000 ",
-      correo_facturacion: " sofia@gmail.com ",
+      correo: "nuevo-correo@example.com",
     });
 
     expect(res.status).toHaveBeenCalledWith(200);
@@ -95,7 +95,6 @@ describe("putDatosFiscales (HU45)", () => {
       razonSocial: "Sofía Gómez",
       regimenFiscal: "626",
       codigoPostal: "76000",
-      correoFacturacion: "sofia@gmail.com",
     });
   });
 
@@ -108,7 +107,6 @@ describe("putDatosFiscales (HU45)", () => {
       "razon_social",
       "regimen_fiscal",
       "codigo_postal",
-      "correo_facturacion",
     ]);
     expect(mocks.update).not.toHaveBeenCalled();
   });
@@ -118,7 +116,6 @@ describe("putDatosFiscales (HU45)", () => {
     ["razon_social", "   "],
     ["regimen_fiscal", ""],
     ["codigo_postal", "7600"],
-    ["correo_facturacion", "sofia.com"],
   ])("CA-02: %s mal escrito se marca solo ese campo", async (campo, valor) => {
     const res = await llamar({ ...bodyBien, [campo]: valor });
 

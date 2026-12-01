@@ -17,7 +17,7 @@ class DatosFiscalesModel {
     const { data, error } = await supabaseAdmin
       .from("datos_confidenciales")
       .select(
-        "id_usuario, rfc, razon_social, regimen_fiscal, codigo_postal, correo, correo_facturacion, constancia_url",
+        "id_usuario, rfc, razon_social, regimen_fiscal, codigo_postal, correo, constancia_url",
       )
       .eq("id_usuario", idUsuario)
       .maybeSingle();
@@ -37,7 +37,6 @@ class DatosFiscalesModel {
         razon_social: datos.razonSocial,
         regimen_fiscal: datos.regimenFiscal,
         codigo_postal: datos.codigoPostal,
-        correo_facturacion: datos.correoFacturacion,
       })
       .eq("id_usuario", idUsuario)
       .select("id_usuario");

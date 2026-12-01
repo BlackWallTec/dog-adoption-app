@@ -1,79 +1,78 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+
+const { createTransport, sendMail } = vi.hoisted(() => ({
+  createTransport: vi.fn(),
+  sendMail: vi.fn(),
+}));
+
+vi.mock("nodemailer", () => ({
+  default: { createTransport },
+}));
+
 import { enviarCfdiPorCorreo } from "../../src/modules/donativos/http/serviciosDonativos/cfdiMail.service.js";
 
-const fetchMock = vi.fn();
-const API_KEY_ORIGINAL = process.env.RESEND_API_KEY;
-const MAIL_FROM_ORIGINAL = process.env.MAIL_FROM;
+const correo = {
+  destinatario: "donante@example.test",
+  nombre: "Ana",
+  pdf: Buffer.from("%PDF-1.7"),
+  xml: Buffer.from("<cfdi/>"),
+};
 
 describe("enviarCfdiPorCorreo", () => {
   beforeEach(() => {
-    vi.stubGlobal("fetch", fetchMock);
-    process.env.RESEND_API_KEY = "test-resend-key";
-    process.env.MAIL_FROM = "cfdi@example.test";
-    fetchMock.mockReset();
+    vi.stubEnv("SMTP_USER", "facturacion@example.test");
+    vi.stubEnv("SMTP_PASS", "abcd efgh ijkl mnop");
+    createTransport.mockReset().mockReturnValue({ sendMail });
+    sendMail.mockReset().mockResolvedValue({ messageId: "correo-ficticio" });
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
-    if (API_KEY_ORIGINAL === undefined) delete process.env.RESEND_API_KEY;
-    else process.env.RESEND_API_KEY = API_KEY_ORIGINAL;
-    if (MAIL_FROM_ORIGINAL === undefined) delete process.env.MAIL_FROM;
-    else process.env.MAIL_FROM = MAIL_FROM_ORIGINAL;
+    vi.unstubAllEnvs();
   });
 
-  it("envía ambos archivos adjuntos al correo fiscal usando Resend", async () => {
-    fetchMock.mockResolvedValue({ ok: true, status: 200 });
+  it("envía la confirmación de CSF por Gmail con los dos adjuntos como Buffer", async () => {
+    await expect(enviarCfdiPorCorreo(correo)).resolves.toEqual({
+      messageId: "correo-ficticio",
+    });
 
-    await expect(
-      enviarCfdiPorCorreo({
-        destinatario: "donante@example.test",
-        nombre: "Ana",
-        uuid: "e9bf9f1a-1445-4de3-a372-47fa82fcbd0c",
-        pdf: Buffer.from("%PDF-1.7"),
-        xml: Buffer.from("<cfdi/>"),
-      }),
-    ).resolves.toBeUndefined();
-
-    expect(fetchMock).toHaveBeenCalledOnce();
-    const [url, options] = fetchMock.mock.calls[0];
-    expect(url).toBe("https://api.resend.com/emails");
-    expect(options.headers.Authorization).toBe("Bearer test-resend-key");
-    expect(JSON.parse(options.body).attachments).toEqual([
-      {
-        filename: "CFDI-e9bf9f1a-1445-4de3-a372-47fa82fcbd0c.pdf",
-        content: Buffer.from("%PDF-1.7").toString("base64"),
-      },
-      {
-        filename: "CFDI-e9bf9f1a-1445-4de3-a372-47fa82fcbd0c.xml",
-        content: Buffer.from("<cfdi/>").toString("base64"),
-      },
-    ]);
+    expect(createTransport).toHaveBeenCalledWith({
+      service: "gmail",
+      auth: { user: "facturacion@example.test", pass: "abcdefghijklmnop" },
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 8000,
+      dnsTimeout: 8000,
+    });
+    expect(sendMail).toHaveBeenCalledWith({
+      from: "Qariño Animal <facturacion@example.test>",
+      to: ["donante@example.test"],
+      subject: "Tu Constancia de Situación Fiscal (CSF)",
+      text: "Hola Ana.\n\nTe confirmamos que tu Constancia de Situación Fiscal (CSF) está disponible. Adjuntamos los archivos PDF y XML correspondientes.\n\nSaludos,\nQariño Animal",
+      attachments: [
+        {
+          filename: "CSF.pdf",
+          content: Buffer.from("%PDF-1.7"),
+        },
+        {
+          filename: "CSF.xml",
+          content: Buffer.from("<cfdi/>"),
+        },
+      ],
+    });
   });
 
-  it("falla explícitamente cuando faltan variables de configuración", async () => {
-    delete process.env.RESEND_API_KEY;
+  it("falla explícitamente si faltan las credenciales SMTP", async () => {
+    vi.stubEnv("SMTP_PASS", "");
 
-    await expect(
-      enviarCfdiPorCorreo({
-        destinatario: "donante@example.test",
-        uuid: "e9bf9f1a-1445-4de3-a372-47fa82fcbd0c",
-        pdf: Buffer.from("%PDF-1.7"),
-        xml: Buffer.from("<cfdi/>"),
-      }),
-    ).rejects.toThrow("Falta configurar el servicio de correo CFDI.");
-    expect(fetchMock).not.toHaveBeenCalled();
+    await expect(enviarCfdiPorCorreo(correo)).rejects.toThrow(
+      "Falta configurar SMTP_USER y SMTP_PASS para enviar la CSF por Gmail.",
+    );
+    expect(createTransport).not.toHaveBeenCalled();
   });
 
-  it("reporta error cuando Resend rechaza el envío", async () => {
-    fetchMock.mockResolvedValue({ ok: false, status: 422 });
+  it("propaga los errores de Gmail para que el controlador registre el fallo", async () => {
+    sendMail.mockRejectedValueOnce(new Error("SMTP no disponible"));
 
-    await expect(
-      enviarCfdiPorCorreo({
-        destinatario: "donante@example.test",
-        uuid: "e9bf9f1a-1445-4de3-a372-47fa82fcbd0c",
-        pdf: Buffer.from("%PDF-1.7"),
-        xml: Buffer.from("<cfdi/>"),
-      }),
-    ).rejects.toThrow("El proveedor de correo respondió HTTP 422.");
+    await expect(enviarCfdiPorCorreo(correo)).rejects.toThrow("SMTP no disponible");
   });
 });

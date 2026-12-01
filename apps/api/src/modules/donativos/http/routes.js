@@ -10,6 +10,7 @@ import {
   descargarCfdiCliente,
   listarCfdiCliente,
   manejarErrorSubidaCfdi,
+  reemplazarArchivosCfdi,
   reintentarCorreoCfdi,
   validarCargaCfdi,
 } from "./adminCfdi.controller.js";
@@ -117,6 +118,14 @@ router.post(
   subirArchivosCfdi,
   manejarErrorSubidaCfdi,
   confirmarCargaCfdi,
+);
+router.post(
+  "/admin/solicitudes-cfdi/:idSolicitud/reemplazar-archivos",
+  verificarToken,
+  requireRole(ROLES.ADMIN, ROLES.ROOT),
+  subirArchivosCfdi,
+  manejarErrorSubidaCfdi,
+  reemplazarArchivosCfdi,
 );
 router.post(
   "/admin/solicitudes-cfdi/:idSolicitud/reintentar-correo",

@@ -17,7 +17,7 @@ test("la pantalla de perros se abre en /admin/perros", () => {
 test("las solicitudes CFDI usan una ruta del módulo de donativos", () => {
   expect(rutaDe("adminSolicitudesCfdi")).toBe("/admin/donativos/solicitudes-cfdi");
   expect(archivoDeRuta("/admin/donativos/solicitudes-cfdi")).toBe(
-    "/HTML/htmlDonativos/adminSolicitudesCfdi.html",
+    "/HTML/htmlDonativos/adminSolicitudesCsf.html",
   );
   expect(idMenuActivo("/admin/donativos/solicitudes-cfdi")).toBe("donativos");
 });

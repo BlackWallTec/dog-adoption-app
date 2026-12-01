@@ -77,7 +77,6 @@ fun DatosFiscalesRoute(
         onBusinessNameChange = viewModel::onRazonSocialChange,
         onTaxRegimeChange = viewModel::onRegimenChange,
         onPostalCodeChange = viewModel::onCodigoPostalChange,
-        onBillingEmailChange = viewModel::onCorreoChange,
         onPickCertificate = { selectorArchivo.launch(TIPOS_PERMITIDOS) },
         onSave = { viewModel.onGuardar() },
         onRetry = { viewModel.onLoadDatosFiscales() },

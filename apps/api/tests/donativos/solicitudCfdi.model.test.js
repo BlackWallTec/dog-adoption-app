@@ -68,7 +68,7 @@ describe("SolicitudCfdiModel", () => {
           razon_social: "Ana Luna",
           regimen_fiscal: "601",
           codigo_postal: "76000",
-          correo_facturacion: "facturacion@example.com",
+          correo: "ana-cuenta@example.com",
           constancia_url: "user-1/constancia.pdf",
         },
       ],
@@ -85,6 +85,9 @@ describe("SolicitudCfdiModel", () => {
 
     expect(solicitudesQuery.eq).toHaveBeenCalledWith("estado", "Pendiente de atención");
     expect(solicitudesQuery.order).toHaveBeenCalledWith("fecha_solicitud", { ascending: true });
+    expect(perfilesQuery.select).toHaveBeenCalledWith(
+      "id_usuario, rfc, razon_social, regimen_fiscal, codigo_postal, correo, constancia_url",
+    );
     expect(solicitudes).toEqual([
       {
         id_solicitud_cfdi: "b2e87183-0b85-4840-a5e7-5eae19dce391",
@@ -169,7 +172,7 @@ describe("SolicitudCfdiModel", () => {
       razon_social: "Ana Luna",
       regimen_fiscal: "601",
       codigo_postal: "76000",
-      correo_facturacion: "facturacion@example.com",
+      correo: "ana-cuenta@example.com",
       constancia_url: "user-1/constancia.pdf",
     });
 
@@ -181,7 +184,7 @@ describe("SolicitudCfdiModel", () => {
       razon_social: "Ana Luna",
       regimen_fiscal: "601",
       codigo_postal: "76000",
-      correo_facturacion: "facturacion@example.com",
+      correo: "ana-cuenta@example.com",
       constancia_url: "https://storage.example/constancia",
     });
     expect(crearUrlFirmadaMock).toHaveBeenCalledWith("user-1", "user-1/constancia.pdf");
@@ -221,7 +224,7 @@ describe("SolicitudCfdiModel", () => {
       razon_social: "Ana Luna",
       regimen_fiscal: "601",
       codigo_postal: "76000",
-      correo_facturacion: "facturacion@example.com",
+      correo: "ana-cuenta@example.com",
       constancia_url: "user-1/constancia.pdf",
     });
     crearUrlFirmadaMock.mockRejectedValueOnce(new Error("Archivo no encontrado"));
