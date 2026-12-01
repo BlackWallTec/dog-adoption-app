@@ -64,13 +64,6 @@ export const PANTALLAS = [
     archivo: "/HTML/htmlDonativos/resumenDonativos.html",
   },
   {
-    id: "configuracion",
-    etiqueta: "Configuración",
-    icono: "settings",
-    ruta: "/admin/configuracion",
-    archivo: "/HTML/htmlPerfiles/adminPerfiles.html",
-  },
-  {
     id: "login",
     ruta: "/admin/login",
     archivo: "/HTML/htmlPerfiles/login.html",
