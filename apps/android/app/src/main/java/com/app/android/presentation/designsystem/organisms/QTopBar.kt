@@ -78,6 +78,7 @@ fun QTopBar(
         ) {
             if (onBack != null) {
                 QIconButton(icon = QIcons.Back, contentDescription = "Regresar", onClick = onBack)
+                Spacer(modifier = Modifier.width(QSpacing.s))
             }
             QIcon(icon = QIcons.Paw, contentDescription = null, size = QSize.topBarLogo)
             Spacer(modifier = Modifier.width(QSpacing.s))
