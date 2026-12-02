@@ -2,17 +2,43 @@ import http from "k6/http";
 import { check, sleep } from "k6";
 import { Counter } from "k6/metrics";
 
-// ! PRUEBA POST: ESCRIBE EN LA BASE DE DATOS.
-// No la corras con "k6 run". Usa el lanzador, que pide confirmación
-// (desde la raíz del repo, dog-adoption-app):
-//
-// Carga:
-// node apps/api/performance_test/correr-post.mjs RUTA=/api/mi-ruta BODY_FILE=body.json
-//
-// Estrés:
-// node apps/api/performance_test/correr-post.mjs RUTA=/api/mi-ruta BODY_FILE=body.json TIPO=estres
-//
-// En el body, {{ID}} se reemplaza por un valor distinto en cada petición.
+/*
+===================================== IMPORTANTE
+NO EJECUTES UNA PRUEBA DE ESTE TIPO SI NO ESTÁS SEGUR@ DE SUS
+IMPLICACIONES (tasas/cuotas en servicios, etc.), Y MUCHO MENOS EN UN
+ENTORNO DE PRODUCCIÓN.
+================================================
+
+Obtén un token, (si tu prueba lo necesita):
+```
+TOKEN=$(curl -s -X POST http://localhost:3000/api/perfiles/login \
+  -H "Content-Type: application/json" -H "x-client: mobile" \
+  -d '{"correo":"a@gmail.com","contrasena":"prueba1234"}' | jq -r '.token')
+echo "$TOKEN"
+```
+
+Crea un json con el body de tu petición
+```
+cat > /tmp/body-login.json <<'EOF'
+{"correo":"correo@dominio.xyz","contrasena":"prueba1234"}
+EOF
+```
+
+## Ejemplo de prueba usando token
+```
+k6 run \
+  -e BASE_URL=http://localhost:3000 -e TIPO=carga \
+  -e RUTA=/api/perfiles/login -e DESCRIPCION="login" \
+  -e CONFIRMADO=SI -e BODY_FILE=/tmp/body-login.json \
+  -e ESPERADO=200 -e VUS=5 \
+  apps/api/performance_test/postPerformance.perf.js
+```
+===================================== IMPORTANTE
+NO EJECUTES UNA PRUEBA DE ESTE TIPO SI NO ESTÁS SEGUR@ DE SUS
+IMPLICACIONES (tasas/cuotas en servicios, etc.), Y MUCHO MENOS EN UN
+ENTORNO DE PRODUCCIÓN.
+================================================
+*/
 
 // Protege contra ejecuciones por accidente (no es un control de seguridad)
 if (__ENV.CONFIRMADO !== "SI") {
