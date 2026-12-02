@@ -3,17 +3,23 @@ package com.app.android.presentation.designsystem.pages
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import com.app.android.domain.entities.entitiesVoluntariado.ErroresFiltrosProgramas
 import com.app.android.domain.entities.entitiesVoluntariado.FiltrosProgramas
 import com.app.android.presentation.designsystem.atoms.QButton
+import com.app.android.presentation.designsystem.atoms.QFloatingButton
 import com.app.android.presentation.designsystem.molecules.QInfoMessage
 import com.app.android.presentation.designsystem.organisms.QConfirmDialog
 import com.app.android.presentation.designsystem.organisms.QDateTimeFilterPanel
@@ -38,7 +44,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.app.android.presentation.designsystem.theme.QIcons
 import com.app.android.presentation.designsystem.theme.QShapes
+import com.app.android.presentation.designsystem.theme.QSize
 import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTheme
 
@@ -96,27 +104,27 @@ fun QProgramasPage(
         modifier = modifier,
         onNotificationsClick = onNotificationsClick,
         notificationCount = notificationCount,
+        // El scroll lo maneja el Box de abajo para poder poner el botón de filtros flotando encima.
+        scrollable = false,
     ) {
+        val showFilterButton = !isLoading && errorMessage == null
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    // Espacio extra abajo para que el botón flotante no tape la última tarjeta.
+                    .then(
+                        if (showFilterButton) Modifier.padding(bottom = QSize.buttonHeight + QSpacing.xxl) else Modifier,
+                    ),
+            verticalArrangement = Arrangement.spacedBy(QSpacing.l),
+        ) {
         if (message != null) {
             QInfoMessage(text = message)
         }
 
         QButton(text = "Mis voluntariados", onClick = onMyVolunteeringClick, fillMaxWidth = true)
-
-        if (!isLoading && errorMessage == null) {
-            QButton(
-                text=if(filters.aplicados== FiltrosProgramas()){
-                    "Filtrar programas"
-                }else{
-                    "Editar filtros"
-                },
-                onClick = {
-                    onFiltersChange(filters.aplicados)
-                    filtersVisible=true
-                },
-                fillMaxWidth = true,
-            )
-        }
 
         QStateContent(
             isLoading = isLoading,
@@ -136,6 +144,23 @@ fun QProgramasPage(
                     onCancel = { programToCancel = program },
                 )
             }
+        }
+        }
+
+        // Flotante a la derecha; solo cuando la lista ya cargó y no hubo error.
+        if (showFilterButton) {
+            QFloatingButton(
+                text = if (filters.aplicados == FiltrosProgramas()) "Filtrar" else "Editar filtros",
+                icon = QIcons.Filter,
+                onClick = {
+                    onFiltersChange(filters.aplicados)
+                    filtersVisible = true
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(bottom = QSpacing.l),
+            )
+        }
         }
     }
     if (filtersVisible && !isLoading && errorMessage == null){
