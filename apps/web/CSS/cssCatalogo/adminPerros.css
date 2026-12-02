@@ -25,25 +25,135 @@
   color: var(--md-sys-color-on-surface-variant);
 }
 
-/* Botón con silueta de píldora y tono Secondary */
+/* ========= Botón flotante: animación de pulso y efectos de hover/active ===== */
 .btn-registrar {
-  display: flex;
+  position: fixed;
+  top: 84px;
+  right: 32px;
+  z-index: 98;
+  isolation: isolate;
+  overflow: hidden;
+
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  background-color: var(--md-sys-color-secondary);
-  color: var(--md-sys-color-on-secondary);
-  border: none;
-  border-radius: 24px;
-  padding: 12px 24px;
+  min-height: 56px;
+  padding: 0 22px;
+
+  border: 1px solid rgba(125, 86, 0, 0.18);
+  border-radius: 999px;
+  background-color: #ffd54f;
+  color: #332600;
+  box-shadow: 0 6px 18px rgba(125, 86, 0, 0.25);
+
   font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
-  transition: opacity 0.2s ease;
+
+  animation: registrar-glow 2.8s ease-in-out infinite;
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.btn-registrar::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: 0;
+  width: 38%;
+  border-radius: inherit;
+  background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  pointer-events: none;
+  animation: registrar-shine 3.6s ease-in-out infinite;
+}
+
+.btn-registrar > span {
+  position: relative;
+  z-index: 1;
+}
+
+.btn-registrar .material-symbols-rounded {
+  font-size: 22px;
 }
 
 .btn-registrar:hover {
-  opacity: 0.9;
+  background-color: #ffca28;
+  transform: translateY(-2px);
+  animation-play-state: paused;
+}
+
+.btn-registrar:hover::before {
+  animation-play-state: paused;
+}
+
+.btn-registrar:active {
+  transform: scale(0.96);
+}
+
+.btn-registrar:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px #7d5600,
+    0 6px 18px rgba(125, 86, 0, 0.25);
+}
+
+@keyframes registrar-glow {
+  0%,
+  100% {
+    box-shadow: 0 6px 18px rgba(125, 86, 0, 0.25);
+  }
+
+  50% {
+    box-shadow: 0 8px 26px rgba(125, 86, 0, 0.42);
+  }
+}
+
+@keyframes registrar-shine {
+  0%,
+  16% {
+    opacity: 0;
+    transform: translateX(-120%) skewX(-18deg);
+  }
+
+  24% {
+    opacity: 0.9;
+  }
+
+  52%,
+  100% {
+    opacity: 0;
+    transform: translateX(380%) skewX(-18deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .btn-registrar {
+    top: calc(76px + env(safe-area-inset-top, 0px));
+    right: 16px;
+    width: 54px;
+    height: 54px;
+    min-height: 54px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .btn-registrar > span:not(.material-symbols-rounded) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-registrar,
+  .btn-registrar::before {
+    animation: none;
+    transition: none;
+  }
 }
 
 /* ==================== BARRA DE BÚSQUEDA Y FILTROS ==================== */

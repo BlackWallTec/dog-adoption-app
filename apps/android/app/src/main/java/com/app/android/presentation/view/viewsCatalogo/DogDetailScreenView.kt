@@ -1,5 +1,9 @@
 package com.app.android.presentation.view.viewsCatalogo
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -18,10 +22,7 @@ import com.app.android.presentation.designsystem.pages.QDetallePerroPage
 import com.app.android.presentation.viewmodel.viewModelCatalogo.CompartirViewModel
 import com.app.android.presentation.viewmodel.viewModelCatalogo.DogDetailUiState
 import com.app.android.presentation.viewmodel.viewModelCatalogo.DogDetailViewModel
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
+
 private const val SHELTER_NAME = "Refugio Principal"
 
 // Conecta DogDetailViewModel y CompartirViewModel con la página de detalle
@@ -69,7 +70,6 @@ fun DogDetailScreenView(
         onShare = { success?.let { shareViewModel.onCompartirClick(it.datos) } },
         onAdoptClick = { onAdoptClick(dogId) },
         onTabSelected = { onNavSelect(it.ordinal) },
-        breedDetails = content.breedDetails,
         healthItems = content.healthItems,
         characteristics = content.characteristics,
         aboutMe = content.aboutMe,
@@ -101,7 +101,6 @@ private data class DogPageContent(
     val location: String = "",
     val media: List<QMediaItem> = emptyList(),
     val infoTiles: List<Pair<String, String?>> = emptyList(),
-    val breedDetails: List<String> = emptyList(),
     val healthItems: List<String> = emptyList(),
     val characteristics: List<String> = emptyList(),
     val aboutMe: String = "",
@@ -135,11 +134,6 @@ private fun Dog.toPageContent(): DogPageContent =
                 "Tamaño" to tamanoNombre.ifBlank { null },
                 "Raza" to razaNombre.ifBlank { null },
             ),
-        breedDetails =
-            listOfNotNull(
-                razaDescripcion.takeIf { it.isNotBlank() }?.let { "Raza ($razaNombre): $it" },
-                tamanoDescripcion.takeIf { it.isNotBlank() }?.let { "Tamaño ($tamanoNombre): $it" },
-            ),
         healthItems =
             listOfNotNull(
                 "Vacunado".takeIf { vacunado },
@@ -156,19 +150,21 @@ private fun formatAge(years: Int): String =
         else -> "$years años"
     }
 
-private fun openDogVideo(context: Context, videoUrl: String) {
-    val uri= Uri.parse(videoUrl.trim())
-    if((uri.scheme=="https" || uri.scheme=="http") && !uri.host.isNullOrBlank()){
-        try{
-            val intent=Intent(Intent.ACTION_VIEW).setDataAndType(uri,"video/*")
+private fun openDogVideo(
+    context: Context,
+    videoUrl: String,
+) {
+    val uri = Uri.parse(videoUrl.trim())
+    if ((uri.scheme == "https" || uri.scheme == "http") && !uri.host.isNullOrBlank()) {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "video/*")
             context.startActivity(intent)
             return
-        } catch(_: ActivityNotFoundException){
+        } catch (_: ActivityNotFoundException) {
             try {
                 context.startActivity(Intent(Intent.ACTION_VIEW, uri))
                 return
-            } catch(_: ActivityNotFoundException){
-                //se hace un aviso, si se muestras si android no puede abrir el enlace
+            } catch (_: ActivityNotFoundException) {
             }
         }
     }

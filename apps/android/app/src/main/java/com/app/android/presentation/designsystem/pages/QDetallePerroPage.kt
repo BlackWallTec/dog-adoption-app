@@ -3,12 +3,17 @@ package com.app.android.presentation.designsystem.pages
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.app.android.domain.entities.entitiesCatalogo.CareParagraph
 import com.app.android.domain.entities.entitiesCatalogo.FormattedSpecialCare
 import com.app.android.presentation.designsystem.atoms.QButton
+import com.app.android.presentation.designsystem.atoms.QCard
+import com.app.android.presentation.designsystem.atoms.QIcon
 import com.app.android.presentation.designsystem.atoms.QStatus
 import com.app.android.presentation.designsystem.atoms.QTag
 import com.app.android.presentation.designsystem.atoms.QText
@@ -23,17 +28,16 @@ import com.app.android.presentation.designsystem.organisms.QTab
 import com.app.android.presentation.designsystem.templates.QBackground
 import com.app.android.presentation.designsystem.templates.QDetailTemplate
 import com.app.android.presentation.designsystem.templates.QStateContent
+import com.app.android.presentation.designsystem.theme.QIcons
 import com.app.android.presentation.designsystem.theme.QSpacing
+import com.app.android.presentation.designsystem.theme.QTextStyle
+import com.app.android.presentation.designsystem.theme.QTheme
 import com.app.android.presentation.designsystem.theme.QarinoTheme
 
 /**
  * Detalle de un perrito: carrusel de fotos/videos, encabezado (nombre, estado, ubicación, Compartir),
- * fila de datos (Edad, Sexo, Tamaño, Raza) y secciones opcionales (raza y tamaño, salud, características,
+ * fila de datos (Edad, Sexo, Tamaño, Raza) y secciones opcionales (salud, características,
  * sobre mí, cuidados especiales). Una sección sin datos no se dibuja. Botón "¡Quiero Adoptar!" fijo abajo.
- *
- * Dueño: P5 (Páginas).
- * Usa (obligatorio): QDetailTemplate, QPhotoCarousel, QDogHeader, QInfoTileRow, QSection, QButton, QStateContent.
- * Reemplaza a: DogDetailScreenView, DogDetailTemplate (+ TarjetaInfo).
  */
 @Composable
 fun QDetallePerroPage(
@@ -51,7 +55,6 @@ fun QDetallePerroPage(
     onAdoptClick: () -> Unit,
     onTabSelected: (QTab) -> Unit,
     modifier: Modifier = Modifier,
-    breedDetails: List<String> = emptyList(),
     healthItems: List<String> = emptyList(),
     characteristics: List<String> = emptyList(),
     aboutMe: String = "",
@@ -97,11 +100,6 @@ fun QDetallePerroPage(
             )
             QInfoTileRow(items = infoTiles)
 
-            if (breedDetails.isNotEmpty()) {
-                QSection(title = "Detalles de Raza y Tamaño") {
-                    breedDetails.forEach { detail -> QText(text = "• $detail") }
-                }
-            }
             if (healthItems.isNotEmpty()) {
                 QSection(title = "Salud y cuidados") {
                     FlowRow(
@@ -113,7 +111,7 @@ fun QDetallePerroPage(
                 }
             }
             if (characteristics.isNotEmpty()) {
-                QSection(title = "Características especiales") {
+                QSection(title = "Características") {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(QSpacing.s),
                         verticalArrangement = Arrangement.spacedBy(QSpacing.s),
@@ -124,33 +122,80 @@ fun QDetallePerroPage(
             }
             if (aboutMe.isNotBlank()) {
                 QSection(title = "Sobre mí") {
-                    QText(text = aboutMe)
+                    // 👈 Tarjeta estilizada con el color amarillo pastel de la marca
+                    QCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        containerColor = QTheme.colors.brand,
+                    ) {
+                        QText(
+                            text = aboutMe,
+                            style = QTextStyle.Body,
+                            color = QTheme.colors.textPrimary,
+                        )
+                    }
                 }
             }
             val careParagraphs = specialCare?.paragraphs.orEmpty()
             if (careParagraphs.isNotEmpty()) {
-                QSection(title = "Notas y cuidados especiales") {
-                    careParagraphs.forEach { paragraph -> CareParagraphItem(paragraph = paragraph) }
+                QSection(title = "Cuidados especiales") {
+                    Column(verticalArrangement = Arrangement.spacedBy(QSpacing.m)) {
+                        careParagraphs.forEach { paragraph -> CareParagraphItem(paragraph = paragraph) }
+                    }
                 }
             }
         }
     }
 }
 
-// Párrafo de cuidados: las alertas (miedos, alergias, medicamentos) se resaltan; las cosas que ayudan van como tags.
+// 👈 Componente especializado con fondo Azul de la marca para Cuidados Especiales
 @Composable
 private fun CareParagraphItem(paragraph: CareParagraph) {
     if (paragraph.isUrgentOrAlert) {
-        QInfoMessage(text = paragraph.text, important = true)
+        // Alertas o urgencias (miedos, alergias, medicamentos): Destacadas con la tarjeta de aviso importante
+        QInfoMessage(
+            title = "Atención e indicaciones importantes",
+            text = paragraph.text,
+            important = true,
+            icon = QIcons.Error,
+        )
     } else {
-        Column(verticalArrangement = Arrangement.spacedBy(QSpacing.s)) {
-            QText(text = paragraph.text)
-            if (paragraph.extractedItems.isNotEmpty()) {
-                FlowRow(
+        // Párrafos informativos estructurados en tarjeta con fondo azul suave de la marca (QTheme.colors.action)
+        QCard(
+            modifier = Modifier.fillMaxWidth(),
+            containerColor = QTheme.colors.action.copy(alpha = 0.4f),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(QSpacing.m)) {
+                Row(
                     horizontalArrangement = Arrangement.spacedBy(QSpacing.s),
-                    verticalArrangement = Arrangement.spacedBy(QSpacing.s),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    paragraph.extractedItems.forEach { item -> QTag(text = item) }
+                    QIcon(
+                        icon = QIcons.PawOutline,
+                        contentDescription = null,
+                        tint = QTheme.colors.onAction,
+                    )
+                    QText(
+                        text = "Recomendación de cuidado",
+                        style = QTextStyle.Caption,
+                        color = QTheme.colors.onAction,
+                    )
+                }
+
+                QText(
+                    text = paragraph.text,
+                    style = QTextStyle.Body,
+                    color = QTheme.colors.textPrimary,
+                )
+
+                if (paragraph.extractedItems.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(QSpacing.s),
+                        verticalArrangement = Arrangement.spacedBy(QSpacing.s),
+                    ) {
+                        paragraph.extractedItems.forEach { item ->
+                            QTag(text = item)
+                        }
+                    }
                 }
             }
         }
@@ -191,11 +236,6 @@ private fun PreviewDetalle(
             onShare = {},
             onAdoptClick = {},
             onTabSelected = {},
-            breedDetails =
-                listOf(
-                    "Raza (Mestizo): Cruza única e invaluable",
-                    "Tamaño (Chico): Menor a 45cm de altura",
-                ),
             healthItems = listOf("Vacunado", "Esterilizado"),
             characteristics = listOf("Amigable con niños", "Convive con gatos"),
             aboutMe = aboutMe,
