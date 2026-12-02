@@ -1,22 +1,35 @@
 import http from "k6/http";
 import { check, sleep } from "k6";
 
-// Comandos para correr pruebas, desde la raíz del repo (dog-adoption-app)
-// Carga:
-// k6 run   -e BASE_URL=http://localhost:3000   -e TIPO=carga   -e RUTA=/api/catalogo/cliente/perros   -e DESCRIPCION="lista de perros disponibles"   apps/api/performance_test/getPerformance.perf.js
-//
-// Estrés:
-// k6 run --summary-mode=full -e BASE_URL=http://localhost:3000 -e TIPO=estres -e RUTA=/api/catalogo/cliente/perros -e DESCRIPCION="lista de perros" apps/api/performance_test/getPerformance.perf.js
-
-// Ejemplos con autenticación:
 /*
-Obtén un token (USA CREDENCIALES VÁLIDAS):
-curl -i -X POST http://BASE_URL/api/perfiles/login \
-  -H "Content-Type: application/json" \
-  -d '{"correo":"correo@gmail.com","contrasena":"contrasena"}'
+Obtén un token, (si tu prueba lo necesita):
+```
+TOKEN=$(curl -s -X POST http://localhost:3000/api/perfiles/login \
+  -H "Content-Type: application/json" -H "x-client: mobile" \
+  -d '{"correo":"a@gmail.com","contrasena":"prueba1234"}' | jq -r '.token')
+echo "$TOKEN"
+```
 
-Usa el token devuelto para la prueba:
-k6 run --summary-mode=full -e 'BASE_URL=http://localhost:3000' -e 'TIPO=carga' -e 'RUTA=/api/perfiles/profile' -e 'DESCRIPCION=perfil del usuario' -e 'TOKEN=TU_TOKEN' apps/api/performance_test/getPerformance.perf.js
+# Ejecuta las pruebas desde la raíz del repositorio (dog-adoption-app)
+
+## Carga
+```
+k6 run   -e BASE_URL=http://localhost:3000   -e TIPO=carga   -e RUTA=/api/catalogo/cliente/perros   -e DESCRIPCION="lista de perros disponibles"   apps/api/performance_test/getPerformance.perf.js
+```
+
+## Estrés
+```
+k6 run --summary-mode=full -e BASE_URL=http://localhost:3000 -e TIPO=estres -e RUTA=/api/catalogo/cliente/perros -e DESCRIPCION="lista de perros" apps/api/performance_test/getPerformance.perf.js
+```
+
+## EJemplo de prueba usando token
+```
+k6 run --summary-mode=full \
+  -e BASE_URL=http://localhost:3000 -e TIPO=carga \
+  -e RUTA=/api/perfiles/profile -e DESCRIPCION="perfil del usuario" \
+  -e TOKEN="$TOKEN" -e VUS=10 -e P95=500 \
+  apps/api/performance_test/getPerformance.perf.js
+```
 */
 
 // ─── CONFIGURACIÓN DE LA API ─────────────────────────────────────────────────
