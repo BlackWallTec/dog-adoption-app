@@ -119,6 +119,20 @@ describe("crearPrograma (HU31)", () => {
     );
   });
 
+  it("crea una jornada sin administrador asignado cuando el actor es Root", async () => {
+    const datos = crearDatosValidos();
+    const res = crearRespuesta();
+
+    await crearPrograma({ body: datos, user: { uuid: id_usuario, rol: "Root" } }, res);
+
+    expect(res.status).toHaveBeenCalledWith(201);
+    expect(ProgramaModel.insertarPrograma).toHaveBeenCalledExactlyOnceWith(
+      datos,
+      null,
+      expect.any(String),
+    );
+  });
+
   it.each([undefined, null, [], "texto"])("rechaza un cuerpo invalido: %s", async (body) => {
     const res = crearRespuesta();
 
