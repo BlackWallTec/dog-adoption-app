@@ -296,17 +296,19 @@ fun AppNavigation() {
 
         // Ajustes: menú que lleva a la cuenta (Perfiles) y a las pantallas de cada módulo.
         composable(route = Screen.Configuracion.ruta) {
-            ConfiguracionScreen(
-                onNavSelect = navController::irAOpcionBarra,
-                onMiCuenta = { navController.navigate(Screen.Cuenta.ruta) },
-                onMisSolicitudes = { navController.navigate(Screen.MisSolicitudes.ruta) {launchSingleTop = true} },
-                onMisProgramas = {
-
-                    navController.navigate(Screen.MisVoluntariados.ruta){launchSingleTop = true}
-                },
-                onDatosFiscales = { navController.navigate(Screen.DatosFiscales.ruta) },
-                onMisDonativos = { navController.navigate(Screen.MisDonativos.ruta) },
-            )
+            // Ajustes necesita una sesión válida; sin sesión se va al login.
+            ConSesion(estadoSesion, navController, sesionViewModel, { destinoTrasLogin = it }) {
+                ConfiguracionScreen(
+                    onNavSelect = navController::irAOpcionBarra,
+                    onMiCuenta = { navController.navigate(Screen.Cuenta.ruta) },
+                    onMisSolicitudes = { navController.navigate(Screen.MisSolicitudes.ruta) { launchSingleTop = true } },
+                    onMisProgramas = {
+                        navController.navigate(Screen.MisVoluntariados.ruta) { launchSingleTop = true }
+                    },
+                    onDatosFiscales = { navController.navigate(Screen.DatosFiscales.ruta) },
+                    onMisDonativos = { navController.navigate(Screen.MisDonativos.ruta) },
+                )
+            }
         }
 
         composable(
