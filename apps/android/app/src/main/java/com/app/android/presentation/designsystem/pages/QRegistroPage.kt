@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -80,7 +81,7 @@ fun QRegistroPage(
 ) {
     val focus = LocalFocusManager.current
     val enabled = !isLoading
-    var privacyVisible by rememberSaveable { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
 
     QScreenScaffold(
         topBar = {
@@ -170,21 +171,20 @@ fun QRegistroPage(
             }
         }
 
-        QTextLink(
-            text = "Aviso de privacidad del registro",
-            onClick = { privacyVisible = !privacyVisible },
-            trailingIcon = if (privacyVisible) QIcons.ExpandLess else QIcons.ExpandMore,
+        QInfoMessage(
+            text =
+                "Usamos tus datos para crear tu cuenta y gestionar tus trámites con Qariño Animal: " +
+                        "nombre, apellidos, fecha de nacimiento, correo, teléfono y domicilio. " +
+                        "Según tus trámites, también tratamos datos de adopción, INE, comprobante de " +
+                        "domicilio, donativos, datos fiscales y voluntariado.",
+            title = "Datos que recabamos y para qué",
+            icon = QIcons.Lock,
         )
-        if (privacyVisible) {
-            QInfoMessage(
-                text =
-                    "Tus datos se utilizarán para crear tu cuenta, permitirte acceder a ella y gestionar tus " +
-                        "trámites con Qariño Animal. El personal autorizado podrá consultar la información " +
-                        "necesaria para atenderlos.",
-                title = "Aviso de privacidad",
-                icon = QIcons.Lock,
-            )
-        }
+        QTextLink(
+            text = "Aviso de privacidad",
+            onClick = { uriHandler.openUri(AVISO_PRIVACIDAD_URL) },
+            modifier = Modifier.testTag("register_aviso_privacidad"),
+        )
         Column {
             QLabeledCheckbox(
                 text = "He leído y acepto el aviso de privacidad.",
@@ -419,3 +419,7 @@ private fun QRegistroPageErrorPreview() {
         )
     }
 }
+
+// Aviso integral publicado en el sitio web
+private const val AVISO_PRIVACIDAD_URL =
+    "https://dog-adoption-app-mauve.vercel.app/HTML/htmlPerfiles/aviso-privacidad.html"
