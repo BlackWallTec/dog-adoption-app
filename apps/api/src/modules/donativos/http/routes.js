@@ -36,7 +36,7 @@ import ROLES from "../../perfiles/http/modelosPerfiles/roles.model.js";
 
 export const router = Router();
 
-// Límites por usuario (o por IP si no hay sesión). Van después de verificarToken
+// Límites por usuario (o por IP si no hay sesión). Van después de verificarToken y requireRole
 // para contar por cuenta y antes de leer el archivo para no cargar 10 MB de más
 const limitarCliente = rateLimiter({ max: 60, ventana: "1 m", prefijo: "donativos:cliente" });
 const limitarSubidaCliente = rateLimiter({
@@ -53,8 +53,8 @@ const limitarArchivosAdmin = rateLimiter({
 const limitarPublico = rateLimiter({ max: 30, ventana: "1 m", prefijo: "donativos:publico" });
 
 // Solo un cliente con sesión; el usuario sale del token, no de la URL
-const soloCliente = [verificarToken, limitarCliente, requireRole(ROLES.CLIENT)];
-const soloAdmin = [verificarToken, limitarAdmin, requireRole(ROLES.ADMIN, ROLES.ROOT)];
+const soloCliente = [verificarToken, requireRole(ROLES.CLIENT), limitarCliente];
+const soloAdmin = [verificarToken, requireRole(ROLES.ADMIN, ROLES.ROOT), limitarAdmin];
 const subirArchivosCfdi = multer({
   storage: multer.memoryStorage(),
   limits: { files: 2, fields: 1, fileSize: 10 * 1024 * 1024 },
