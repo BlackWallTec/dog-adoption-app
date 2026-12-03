@@ -16,8 +16,7 @@ data class DatosFiscales(
             rfc.isNotBlank() &&
                 razonSocial.isNotBlank() &&
                 regimenFiscal.isNotBlank() &&
-                codigoPostal.isNotBlank() &&
-                constanciaUrl != null
+                codigoPostal.isNotBlank() // la CSF es opcional
 }
 
 // El archivo que escogió el usuario, ya leído (no sabe nada de Android)

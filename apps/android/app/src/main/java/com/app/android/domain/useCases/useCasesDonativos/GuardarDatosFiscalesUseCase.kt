@@ -50,12 +50,8 @@ class GuardarDatosFiscalesUseCase
                     razonSocial = if (limpios.razonSocial.isEmpty()) "Escribe tu razón social" else null,
                     regimenFiscal = if (limpios.regimenFiscal.isEmpty()) "Selecciona tu régimen fiscal" else null,
                     codigoPostal = if (!CP_REGEX.matches(limpios.codigoPostal)) "El código postal tiene 5 números" else null,
-                    constancia =
-                        if (constanciaNueva == null && limpios.constanciaUrl == null) {
-                            "Sube tu Constancia de Situación Fiscal (CSF)"
-                        } else {
-                            null
-                        },
+                    // la CSF es opcional: no se puede pedir como obligatoria
+                    constancia = null,
                 )
 
             if (!errores.hayErrores) {

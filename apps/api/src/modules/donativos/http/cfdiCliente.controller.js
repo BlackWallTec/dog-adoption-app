@@ -38,7 +38,7 @@ export const postSolicitudCfdi = async (req, res) => {
     if (resultado === "sin-datos-fiscales") {
       return res
         .status(400)
-        .json({ success: false, message: "Primero completa tus datos fiscales y sube tu CSF" });
+        .json({ success: false, message: "Primero completa tus datos fiscales" });
     }
     if (resultado === "repetida") {
       return res
