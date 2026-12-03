@@ -30,13 +30,31 @@ import {
 import { getMisDonativos, postSolicitudCfdi } from "./cfdiCliente.controller.js";
 
 import verificarToken from "../../../middleware/is-auth.js";
+import { rateLimiter } from "../../../middleware/rate-limiter.js";
 import requireRole from "../../../middleware/require-role.js";
 import ROLES from "../../perfiles/http/modelosPerfiles/roles.model.js";
 
 export const router = Router();
 
+// Límites por usuario (o por IP si no hay sesión). Van después de verificarToken
+// para contar por cuenta y antes de leer el archivo para no cargar 10 MB de más
+const limitarCliente = rateLimiter({ max: 60, ventana: "1 m", prefijo: "donativos:cliente" });
+const limitarSubidaCliente = rateLimiter({
+  max: 10,
+  ventana: "15 m",
+  prefijo: "donativos:cliente:subida",
+});
+const limitarAdmin = rateLimiter({ max: 60, ventana: "1 m", prefijo: "donativos:admin" });
+const limitarArchivosAdmin = rateLimiter({
+  max: 20,
+  ventana: "1 m",
+  prefijo: "donativos:admin:archivos",
+});
+const limitarPublico = rateLimiter({ max: 30, ventana: "1 m", prefijo: "donativos:publico" });
+
 // Solo un cliente con sesión; el usuario sale del token, no de la URL
-const soloCliente = [verificarToken, requireRole(ROLES.CLIENT)];
+const soloCliente = [verificarToken, limitarCliente, requireRole(ROLES.CLIENT)];
+const soloAdmin = [verificarToken, limitarAdmin, requireRole(ROLES.ADMIN, ROLES.ROOT)];
 const subirArchivosCfdi = multer({
   storage: multer.memoryStorage(),
   limits: { files: 2, fields: 1, fileSize: 10 * 1024 * 1024 },
@@ -55,6 +73,7 @@ router.put("/cliente/datos-fiscales", soloCliente, putDatosFiscales);
 router.put(
   "/cliente/datos-fiscales/constancia",
   soloCliente,
+  limitarSubidaCliente,
   express.raw({ type: TIPOS_CONSTANCIA, limit: "10mb" }),
   putConstancia,
 );
@@ -63,88 +82,64 @@ router.put(
 router.post(
   "/cliente/donativos",
   soloCliente,
+  limitarSubidaCliente,
   express.raw({ type: TIPOS_COMPROBANTE, limit: "10mb" }),
   postDonativo,
 );
 
 //HU49 - mis donativos y pedir CFDI
 router.get("/cliente/mis-donativos", soloCliente, getMisDonativos);
-router.post("/cliente/mis-donativos/:idDonativo/cfdi", soloCliente, postSolicitudCfdi);
+router.post(
+  "/cliente/mis-donativos/:idDonativo/cfdi",
+  soloCliente,
+  limitarSubidaCliente,
+  postSolicitudCfdi,
+);
 
-router.get("/", (req, res) => {
+router.get("/", limitarPublico, (req, res) => {
   res.json({ module: "donativos", items: [] });
 });
 
-router.get("/pendientes/resumen", obtenerResumenDonativosPendientes);
+// Público a propósito (la web muestra el conteo); solo devuelve un número
+router.get("/pendientes/resumen", limitarPublico, obtenerResumenDonativosPendientes);
 
 // HU44 - Listado administrativo de donativos pendientes
-router.get(
-  "/admin/pendientes",
-  verificarToken,
-  requireRole(ROLES.ADMIN, ROLES.ROOT),
-  obtenerDonativosPendientes,
-);
-router.patch(
-  "/admin/pendientes/:idDonativo/aprobar",
-  verificarToken,
-  requireRole(ROLES.ADMIN, ROLES.ROOT),
-  aprobarDonativoPendiente,
-);
-router.patch(
-  "/admin/pendientes/:idDonativo/rechazar",
-  verificarToken,
-  requireRole(ROLES.ADMIN, ROLES.ROOT),
-  rechazarDonativoPendiente,
-);
+router.get("/admin/pendientes", soloAdmin, obtenerDonativosPendientes);
+router.patch("/admin/pendientes/:idDonativo/aprobar", soloAdmin, aprobarDonativoPendiente);
+router.patch("/admin/pendientes/:idDonativo/rechazar", soloAdmin, rechazarDonativoPendiente);
 
-router.get(
-  "/admin/solicitudes-cfdi",
-  verificarToken,
-  requireRole(ROLES.ADMIN, ROLES.ROOT),
-  obtenerSolicitudesCfdiPendientes,
-);
-router.get(
-  "/admin/solicitudes-cfdi/:idSolicitud",
-  verificarToken,
-  requireRole(ROLES.ADMIN, ROLES.ROOT),
-  obtenerDetalleSolicitudCfdiPendiente,
-);
+router.get("/admin/solicitudes-cfdi", soloAdmin, obtenerSolicitudesCfdiPendientes);
+router.get("/admin/solicitudes-cfdi/:idSolicitud", soloAdmin, obtenerDetalleSolicitudCfdiPendiente);
 
 router.post(
   "/admin/solicitudes-cfdi/:idSolicitud/validar-cfdi",
-  verificarToken,
-  requireRole(ROLES.ADMIN, ROLES.ROOT),
+  soloAdmin,
+  limitarArchivosAdmin,
   subirArchivosCfdi,
   manejarErrorSubidaCfdi,
   validarCargaCfdi,
 );
 router.post(
   "/admin/solicitudes-cfdi/:idSolicitud/cargar-cfdi",
-  verificarToken,
-  requireRole(ROLES.ADMIN, ROLES.ROOT),
+  soloAdmin,
+  limitarArchivosAdmin,
   subirArchivosCfdi,
   manejarErrorSubidaCfdi,
   confirmarCargaCfdi,
 );
 router.post(
   "/admin/solicitudes-cfdi/:idSolicitud/reemplazar-archivos",
-  verificarToken,
-  requireRole(ROLES.ADMIN, ROLES.ROOT),
+  soloAdmin,
+  limitarArchivosAdmin,
   subirArchivosCfdi,
   manejarErrorSubidaCfdi,
   reemplazarArchivosCfdi,
 );
 router.post(
   "/admin/solicitudes-cfdi/:idSolicitud/reintentar-correo",
-  verificarToken,
-  requireRole(ROLES.ADMIN, ROLES.ROOT),
+  soloAdmin,
   reintentarCorreoCfdi,
 );
 
-router.get("/cliente/cfdi", verificarToken, requireRole(ROLES.CLIENT), listarCfdiCliente);
-router.get(
-  "/cliente/cfdi/:idSolicitud/:tipoArchivo",
-  verificarToken,
-  requireRole(ROLES.CLIENT),
-  descargarCfdiCliente,
-);
+router.get("/cliente/cfdi", soloCliente, listarCfdiCliente);
+router.get("/cliente/cfdi/:idSolicitud/:tipoArchivo", soloCliente, descargarCfdiCliente);
