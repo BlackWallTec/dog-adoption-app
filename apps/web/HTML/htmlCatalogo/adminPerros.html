@@ -42,48 +42,14 @@
                 Cargando perfiles registrados...
               </p>
             </div>
-            <button type="button" class="button-registrar">
-              <span class="material-symbols-rounded">add</span>
-              Registrar perro
+            <button
+              type="button"
+              class="button-registrar btn-registrar"
+              aria-label="Registrar un perro"
+            >
+              <span class="material-symbols-rounded" aria-hidden="true">add</span>
+              <span>Registrar perro</span>
             </button>
-          </div>
-
-          <!-- Barra de filtros -->
-          <div class="filters-bar">
-            <div class="search-input-wrapper">
-              <span class="material-symbols-rounded" search-icon>search</span>
-              <input
-                type="text"
-                id="input-busqueda"
-                placeholder="Buscar por nombre o raza"
-                autocomplete="off"
-              />
-            </div>
-
-            <div class="pill-filters">
-              <select id="filtro-estado" class="select-pill">
-                <option value="todos">Estado: Todos</option>
-                <option value="disponible">Estado: Disponible</option>
-                <option value="adoptado">Estado: Adoptado</option>
-                <option value="en tratamiento">Estado: En tratamiento</option>
-              </select>
-
-              <select id="filtro-tamano" class="select-pill">
-                <option value="todos">Tamaño: Todos</option>
-                <option value="pequeño">Tamaño: Pequeño</option>
-                <option value="mediano">Tamaño: Mediano</option>
-                <option value="grande">Tamaño: Grande</option>
-              </select>
-
-              <select id="filtro-edad" class="select-pill">
-                <option value="todos">Edad: Todas</option>
-                <option value="cachorro">Edad: &lt; 1 año</option>
-                <option value="joven">Edad: 1 a 3 años</option>
-                <option value="adulto">Edad: 4+ años</option>
-              </select>
-
-              <button type="button" id="btn-limpiar" class="btn-limpiar">Limpiar filtros</button>
-            </div>
           </div>
 
           <!-- Tabla de perros -->
