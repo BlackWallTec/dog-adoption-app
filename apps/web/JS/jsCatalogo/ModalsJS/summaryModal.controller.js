@@ -209,6 +209,7 @@ export function initDogSummaryModal({ onBack, onSuccess, onError }) {
             idPerroTemporal,
             file.name,
             file.type,
+            file.size,
           );
 
           await apiService.subirArchivoASupabase(uploadUrl, file);
