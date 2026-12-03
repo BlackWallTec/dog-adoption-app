@@ -44,7 +44,7 @@ class DonativoRechazadoPantallaTest {
         )
         composeRule.onNodeWithText("Rechazado").assertIsDisplayed()
         composeRule.onNodeWithText("Motivo: No encontramos la transferencia.").assertIsDisplayed()
-        composeRule.onNodeWithText("Pedir CFDI").assertDoesNotExist()
+        composeRule.onNodeWithText("Pedir comprobante deducible").assertDoesNotExist()
     }
 
     @Test
@@ -57,6 +57,6 @@ class DonativoRechazadoPantallaTest {
     fun validado_no_muestra_motivo() {
         mostrar(Donativo(id = "don-3", monto = 300.0, fecha = "2026-11-30", estado = "Validado", cfdiSolicitado = false))
         composeRule.onNodeWithText("El refugio no pudo validar este donativo.").assertDoesNotExist()
-        composeRule.onNodeWithText("Pedir CFDI").assertIsDisplayed()
+        composeRule.onNodeWithText("Pedir comprobante deducible").assertIsDisplayed()
     }
 }

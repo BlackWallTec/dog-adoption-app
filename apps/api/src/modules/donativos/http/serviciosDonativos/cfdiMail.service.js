@@ -7,7 +7,7 @@ export async function enviarCfdiPorCorreo({ destinatario, nombre, pdf, xml }) {
   const pass = process.env.SMTP_PASS?.replace(/\s/g, "");
 
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(remitente || "") || !pass) {
-    throw new Error("Falta configurar SMTP_USER y SMTP_PASS para enviar la CSF por Gmail.");
+    throw new Error("Falta configurar SMTP_USER y SMTP_PASS para enviar el comprobante por Gmail.");
   }
 
   const transport = nodemailer.createTransport({
@@ -22,11 +22,11 @@ export async function enviarCfdiPorCorreo({ destinatario, nombre, pdf, xml }) {
   return transport.sendMail({
     from: `Qariño Animal <${remitente}>`,
     to: [destinatario],
-    subject: "Tu Constancia de Situación Fiscal (CSF)",
-    text: `Hola${nombre ? ` ${nombre}` : ""}.\n\nTe confirmamos que tu Constancia de Situación Fiscal (CSF) está disponible. Adjuntamos los archivos PDF y XML correspondientes.\n\nSaludos,\nQariño Animal`,
+    subject: "Tu comprobante deducible de donativo (CFDI)",
+    text: `Hola${nombre ? ` ${nombre}` : ""}.\n\nGracias por tu donativo. Te compartimos tu comprobante deducible (CFDI) en PDF y XML.\n\nSaludos,\nQariño Animal`,
     attachments: [
-      { filename: "CSF.pdf", content: pdf },
-      { filename: "CSF.xml", content: xml },
+      { filename: "Comprobante-deducible.pdf", content: pdf },
+      { filename: "Comprobante-deducible.xml", content: xml },
     ],
   });
 }

@@ -30,7 +30,7 @@ describe("enviarCfdiPorCorreo", () => {
     vi.unstubAllEnvs();
   });
 
-  it("envía la confirmación de CSF por Gmail con los dos adjuntos como Buffer", async () => {
+  it("envía el comprobante deducible por Gmail con los dos adjuntos como Buffer", async () => {
     await expect(enviarCfdiPorCorreo(correo)).resolves.toEqual({
       messageId: "correo-ficticio",
     });
@@ -46,15 +46,15 @@ describe("enviarCfdiPorCorreo", () => {
     expect(sendMail).toHaveBeenCalledWith({
       from: "Qariño Animal <facturacion@example.test>",
       to: ["donante@example.test"],
-      subject: "Tu Constancia de Situación Fiscal (CSF)",
-      text: "Hola Ana.\n\nTe confirmamos que tu Constancia de Situación Fiscal (CSF) está disponible. Adjuntamos los archivos PDF y XML correspondientes.\n\nSaludos,\nQariño Animal",
+      subject: "Tu comprobante deducible de donativo (CFDI)",
+      text: "Hola Ana.\n\nGracias por tu donativo. Te compartimos tu comprobante deducible (CFDI) en PDF y XML.\n\nSaludos,\nQariño Animal",
       attachments: [
         {
-          filename: "CSF.pdf",
+          filename: "Comprobante-deducible.pdf",
           content: Buffer.from("%PDF-1.7"),
         },
         {
-          filename: "CSF.xml",
+          filename: "Comprobante-deducible.xml",
           content: Buffer.from("<cfdi/>"),
         },
       ],
@@ -65,7 +65,7 @@ describe("enviarCfdiPorCorreo", () => {
     vi.stubEnv("SMTP_PASS", "");
 
     await expect(enviarCfdiPorCorreo(correo)).rejects.toThrow(
-      "Falta configurar SMTP_USER y SMTP_PASS para enviar la CSF por Gmail.",
+      "Falta configurar SMTP_USER y SMTP_PASS para enviar el comprobante por Gmail.",
     );
     expect(createTransport).not.toHaveBeenCalled();
   });

@@ -76,7 +76,7 @@ constructor(
                 _uiState.update { estado ->
                     estado.copy(
                         enviandoCfdi = null,
-                        mensaje = "Listo, pedimos tu CFDI. El refugio lo va a revisar.",
+                        mensaje = "Listo, pedimos tu comprobante deducible (CFDI). El refugio lo va a revisar.",
                         donativos =
                             estado.donativos.map {
                                 if (it.id == idDonativo) it.copy(cfdiSolicitado = true) else it
@@ -86,7 +86,7 @@ constructor(
             } catch (e: Exception) {
                 Log.e("DONATIVOS", "Error al pedir el CFDI: ${e.message}", e)
                 _uiState.update {
-                    it.copy(enviandoCfdi = null, mensaje = "No se pudo pedir tu CFDI. Intenta de nuevo.")
+                    it.copy(enviandoCfdi = null, mensaje = "No se pudo pedir tu comprobante. Intenta de nuevo.")
                 }
                 // por si el servidor lo rechazó porque le faltan datos fiscales
                 revisarDatosFiscales()

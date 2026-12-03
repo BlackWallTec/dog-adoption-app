@@ -32,7 +32,7 @@ import com.app.android.presentation.designsystem.theme.QarinoTheme
 /**
  * Mis donativos: lista de transferencias registradas con monto, fecha y estado. Si el donativo ya está
  * validado se puede pedir el CFDI una sola vez (botón con carga mientras se envía). Aviso opcional arriba.
- * Si le faltan datos fiscales o la CSF sale un aviso y "Pedir CFDI" lo lleva a Datos fiscales.
+ * Si le faltan datos fiscales o la CSF sale un aviso y "Pedir comprobante deducible" lo lleva a Datos fiscales.
  *
  * Dueño: P5 (Páginas).
  * Usa (obligatorio): QDetailTemplate, QStateContent, QCard, QStatusChip, QInfoMessage, QButton.
@@ -71,7 +71,7 @@ fun QMisDonativosPage(
         if (missingFiscalData) {
             QInfoMessage(
                 title = "Completa tus datos fiscales",
-                text = "Para pedir tu CFDI necesitamos tus datos fiscales y tu Constancia de Situación Fiscal (CSF).",
+                text = "Para pedir tu comprobante deducible (CFDI) necesitamos tus datos fiscales y tu Constancia de Situación Fiscal (CSF).",
                 important = true,
             )
             QButton(
@@ -146,13 +146,13 @@ private fun DonationCard(
             if (donation.cfdiSolicitado) {
                 QIconLabel(
                     icon = QIcons.CheckCircle,
-                    text = "CFDI solicitado",
+                    text = "Comprobante solicitado",
                     iconTint = QTheme.colors.onPositive,
                     style = QTextStyle.BodyStrong,
                 )
             } else if (donation.puedePedirCfdi) {
                 QButton(
-                    text = "Pedir CFDI",
+                    text = "Pedir comprobante deducible",
                     onClick = onRequestCfdi,
                     size = QButtonSize.Small,
                     icon = QIcons.Document,

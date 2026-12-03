@@ -48,7 +48,7 @@ function renderizarSolicitudes(solicitudes) {
   cuerpoTabla.replaceChildren();
 
   if (solicitudes.length === 0) {
-    mostrarMensaje("No hay solicitudes CSF pendientes.");
+    mostrarMensaje("No hay solicitudes de comprobante deducible pendientes.");
     return;
   }
 
@@ -185,7 +185,7 @@ function actualizarEstadoAdjuntos() {
   if (mensajeCarga) {
     mensajeCarga.textContent = adjuntosListos
       ? "Archivos adjuntos. Al enviar, se guardarán y enviarán al correo registrado."
-      : "Adjunta el PDF y el XML de la CSF para habilitar el envío.";
+      : "Adjunta el PDF y el XML del comprobante para habilitar el envío.";
     mensajeCarga.dataset.error = "";
   }
 }
@@ -199,7 +199,7 @@ function mostrarError(error) {
     return "Tu sesión administrativa expiró. Inicia sesión para consultar las solicitudes.";
   }
   if (error.message === "SIN_PERMISOS") {
-    return "Tu cuenta no tiene permisos para consultar solicitudes CSF.";
+    return "Tu cuenta no tiene permisos para consultar solicitudes de comprobante deducible.";
   }
   return "No fue posible cargar las solicitudes. Intenta actualizar la página.";
 }
@@ -249,17 +249,17 @@ botonReemplazar?.addEventListener("click", () => {
 
 function mostrarErrorEnvio(error) {
   if (error.message === "NO_AUTENTICADO") {
-    return "Tu sesión administrativa expiró. Inicia sesión para enviar la CSF.";
+    return "Tu sesión administrativa expiró. Inicia sesión para enviar el comprobante.";
   }
   if (error.message === "SIN_PERMISOS") {
-    return "Tu cuenta no tiene permisos para enviar la CSF.";
+    return "Tu cuenta no tiene permisos para enviar el comprobante.";
   }
-  return error.message || "No fue posible enviar la CSF. Intenta nuevamente.";
+  return error.message || "No fue posible enviar el comprobante. Intenta nuevamente.";
 }
 
 async function cargarSolicitudes() {
   if (!cuerpoTabla) return;
-  mostrarMensaje("Cargando solicitudes CSF pendientes...");
+  mostrarMensaje("Cargando solicitudes de comprobante deducible...");
   if (contador) contador.textContent = "Cargando solicitudes...";
 
   try {
@@ -308,7 +308,7 @@ botonEnviarCorreo?.addEventListener("click", async () => {
       if (seccionCarga) seccionCarga.hidden = true;
       if (mensajeCarga) {
         mensajeCarga.textContent =
-          "La confirmación y los archivos PDF y XML de la CSF se enviaron al correo registrado.";
+          "La confirmación y los archivos PDF y XML del comprobante se enviaron al correo registrado.";
         mensajeCarga.dataset.error = "";
       }
       const estado = document.getElementById("solicitud-cfdi-detalle-estado");
@@ -322,7 +322,7 @@ botonEnviarCorreo?.addEventListener("click", async () => {
         "No se pudo enviar el correo. Los archivos están guardados; puedes reintentar.",
     );
   } catch (error) {
-    console.error("Error al enviar la CSF por correo:", error);
+    console.error("Error al enviar el comprobante por correo:", error);
     if (esReintento) {
       botonEnviarCorreo.textContent = "Reintentar envío por correo";
       botonEnviarCorreo.disabled = false;
@@ -376,7 +376,7 @@ document.getElementById("solicitud-cfdi-cerrar-pie")?.addEventListener("click", 
 
 document.addEventListener("DOMContentLoaded", () => {
   const titulo = document.querySelector("admin-topbar .topbar-title");
-  if (titulo) titulo.textContent = "Solicitudes CSF";
+  if (titulo) titulo.textContent = "Comprobantes deducibles";
 });
 
 void cargarSolicitudes();

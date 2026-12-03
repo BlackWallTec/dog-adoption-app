@@ -55,7 +55,7 @@ fun QConfiguracionPage(
                 QListItem(
                     title = "Datos fiscales",
                     onClick = onFiscalDataClick,
-                    subtitle = "Información para tus CFDI",
+                    subtitle = "Para tus comprobantes deducibles",
                     icon = QIcons.Document,
                 )
             }
