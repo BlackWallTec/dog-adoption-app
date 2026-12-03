@@ -68,11 +68,10 @@ describe("SolicitudCfdiModel.crear (HU49)", () => {
     expect(mocks.insert).not.toHaveBeenCalled();
   });
 
-  it("si no ha subido su CSF no crea la solicitud", async () => {
+  it("sin CSF sí crea la solicitud (la CSF es opcional)", async () => {
     mocks.datosFiscales.constancia_url = null;
 
-    expect(await crear()).toBe("sin-datos-fiscales");
-    expect(mocks.insert).not.toHaveBeenCalled();
+    expect(await crear()).toBe("creada");
   });
 
   it("un donativo sin validar se rechaza antes de revisar datos fiscales", async () => {

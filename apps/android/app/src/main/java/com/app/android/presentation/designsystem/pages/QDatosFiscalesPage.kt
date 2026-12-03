@@ -149,7 +149,7 @@ fun QDatosFiscalesPage(
                     readOnly = true,
                 )
 
-                QSection(title = "Constancia de Situación Fiscal (CSF)") {
+                QSection(title = "Constancia de Situación Fiscal (CSF) (opcional)") {
                     val savedName = data.constanciaUrl?.substringAfterLast("/")
                     QUploadButton(
                         onClick = onPickCertificate,
@@ -238,7 +238,7 @@ private fun QDatosFiscalesPagePreview() {
 private fun QDatosFiscalesPageErrorsPreview() {
     PreviewDatosFiscales(
         hasSavedData = true,
-        errors = ErroresDatosFiscales(razonSocial = "Escribe tu razón social.", constancia = "Sube tu CSF."),
+        errors = ErroresDatosFiscales(razonSocial = "Escribe tu razón social."),
     )
 }
 

@@ -61,7 +61,7 @@ describe("HU49 - cfdiCliente.controller", () => {
     expect(res.status).toHaveBeenCalledWith(400);
     expect(res.json).toHaveBeenCalledWith({
       success: false,
-      message: "Primero completa tus datos fiscales y sube tu CSF",
+      message: "Primero completa tus datos fiscales",
     });
   });
 

@@ -17,8 +17,8 @@ function tieneContenido(valor) {
   return typeof valor === "string" && valor.trim().length > 0;
 }
 
-// Lo que el refugio necesita para poder facturar: los 5 datos y la CSF
-function motivosDatosFiscales(idUsuario, datosFiscales) {
+// Lo que el refugio necesita para poder facturar: los 5 datos (la CSF es opcional, no se puede exigir)
+function motivosDatosFiscales(datosFiscales) {
   const motivos = [];
 
   if (
@@ -31,21 +31,17 @@ function motivosDatosFiscales(idUsuario, datosFiscales) {
     motivos.push("Faltan datos fiscales obligatorios.");
   }
 
-  if (!DatosFiscalesModel.esRutaConstanciaValida(idUsuario, datosFiscales?.constancia_url)) {
-    motivos.push("No hay una CSF disponible.");
-  }
-
   return motivos;
 }
 
-function obtenerMotivosRevision(donativo, idUsuario, datosFiscales) {
+function obtenerMotivosRevision(donativo, datosFiscales) {
   const motivos = [];
 
   if (!donativo || donativo.estado !== ESTADO_DONATIVO_VALIDADO) {
     motivos.push("El donativo ya no está validado.");
   }
 
-  return [...motivos, ...motivosDatosFiscales(idUsuario, datosFiscales)];
+  return [...motivos, ...motivosDatosFiscales(datosFiscales)];
 }
 
 class SolicitudCfdiModel {
@@ -109,7 +105,7 @@ class SolicitudCfdiModel {
       const datosFiscales = usuario?.id_usuario
         ? datosFiscalesPorUsuario.get(String(usuario.id_usuario))
         : null;
-      const motivosRevision = obtenerMotivosRevision(donativo, usuario?.id_usuario, datosFiscales);
+      const motivosRevision = obtenerMotivosRevision(donativo, datosFiscales);
 
       return {
         id_solicitud_cfdi: solicitud.id_solicitud_cfdi,
@@ -155,7 +151,7 @@ class SolicitudCfdiModel {
     const datosFiscales = donativo?.id_usuario
       ? await DatosFiscalesModel.getByUsuario(donativo.id_usuario)
       : null;
-    const motivosRevision = obtenerMotivosRevision(donativo, donativo?.id_usuario, datosFiscales);
+    const motivosRevision = obtenerMotivosRevision(donativo, datosFiscales);
 
     let constanciaUrl = null;
     if (
@@ -225,7 +221,7 @@ class SolicitudCfdiModel {
 
     // sin datos fiscales completos el refugio no puede facturar, mejor no crear la solicitud
     const datosFiscales = await DatosFiscalesModel.getByUsuario(idUsuario);
-    if (motivosDatosFiscales(idUsuario, datosFiscales).length > 0) return "sin-datos-fiscales";
+    if (motivosDatosFiscales(datosFiscales).length > 0) return "sin-datos-fiscales";
 
     const { error } = await supabaseAdmin.from("solicitud_cfdi").insert({
       id_donativo: idDonativo,

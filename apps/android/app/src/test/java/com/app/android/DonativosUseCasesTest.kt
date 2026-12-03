@@ -141,7 +141,7 @@ class DatosFiscalesUseCasesTest {
             assertNotNull(errores.razonSocial)
             assertNotNull(errores.regimenFiscal)
             assertNotNull(errores.codigoPostal)
-            assertNotNull(errores.constancia)
+            assertNull(errores.constancia)
             assertNull(repo.guardados)
         }
 
@@ -183,11 +183,12 @@ class DatosFiscalesUseCasesTest {
         }
 
     @Test
-    fun `sin constancia nueva ni guardada no deja guardar`() =
+    fun `sin constancia si deja guardar porque es opcional`() =
         runBlocking {
             val errores = guardar(datosBien.copy(constanciaUrl = null), null)
-            assertEquals("Sube tu Constancia de Situación Fiscal (CSF)", errores.constancia)
-            assertNull(repo.guardados)
+            assertNull(errores.constancia)
+            assertNotNull(repo.guardados)
+            assertNull(repo.constanciaSubida)
         }
 
     @Test
@@ -215,9 +216,9 @@ class DatosFiscalesUseCasesTest {
         }
 
     @Test
-    fun `completos es false si falta la constancia o algun dato`() {
+    fun `completos es false si falta algun dato pero no pide la constancia`() {
         assertTrue(datosBien.completos)
-        assertFalse(datosBien.copy(constanciaUrl = null).completos)
+        assertTrue(datosBien.copy(constanciaUrl = null).completos)
         assertFalse(datosBien.copy(rfc = "").completos)
         assertTrue(datosBien.copy(correo = "").completos)
         assertFalse(DatosFiscales().completos)

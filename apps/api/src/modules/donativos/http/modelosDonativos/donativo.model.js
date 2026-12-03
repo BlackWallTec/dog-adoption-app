@@ -90,7 +90,9 @@ class DonativoModel {
   static async getDeUsuario(idUsuario) {
     const { data, error } = await supabaseAdmin
       .from("donativo")
-      .select("id_donativo, monto, fecha, estado, solicitud_cfdi ( id_solicitud_cfdi )")
+      .select(
+        "id_donativo, monto, fecha, estado, comentario_admin, solicitud_cfdi ( id_solicitud_cfdi )",
+      )
       .eq("id_usuario", idUsuario)
       .order("fecha", { ascending: false });
 

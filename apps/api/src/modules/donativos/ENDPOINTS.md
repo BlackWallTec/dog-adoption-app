@@ -23,7 +23,7 @@ Prefijo: `/api/donativos`
 - 400 "Datos incompletos." con `errores: { campo: mensaje }`
 - 404 "No se encontró el usuario." · 500
 
-**`PUT /cliente/datos-fiscales/constancia`** · token + Cliente
+**`PUT /cliente/datos-fiscales/constancia`** · token + Cliente · opcional (la CSF no se puede exigir)
 
 - Body: el archivo crudo (`application/pdf`, `image/jpeg` o `image/png`, máx. 10 MB)
 - 200 "CSF guardada." con `data: { constancia_url }`
@@ -44,13 +44,13 @@ Prefijo: `/api/donativos`
 
 **`GET /cliente/mis-donativos`** · token + Cliente
 
-- 200 `{ success, data: [ { id_donativo, monto, fecha, estado, cfdi_solicitado } ] }`
+- 200 `{ success, data: [ { id_donativo, monto, fecha, estado, comentario_admin, cfdi_solicitado } ] }`; `comentario_admin` trae el motivo cuando el donativo está Rechazado
 - 500
 
 **`POST /cliente/mis-donativos/:idDonativo/cfdi`** · token + Cliente
 
 - 201 "Solicitud de CFDI enviada"
-- 400 "Donativo inválido" / "Tu donativo no esta validado" / "Primero completa tus datos fiscales y sube tu CSF" / "Ya existe una solicitud de CFDI para este donativo"
+- 400 "Donativo inválido" / "Tu donativo no esta validado" / "Primero completa tus datos fiscales" (la CSF es opcional) / "Ya existe una solicitud de CFDI para este donativo"
 - 404 "No se encontró el donativo" · 500
 
 ### HU57 - Descargar CFDI
