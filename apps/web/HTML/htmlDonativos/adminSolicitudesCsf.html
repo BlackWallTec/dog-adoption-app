@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Solicitudes CSF pendientes | Qariño Animal</title>
+    <title>Comprobantes deducibles pendientes | Qariño Animal</title>
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Roboto:wght@400;500;700&display=swap"
@@ -26,7 +26,7 @@
         <main class="content-area cfdi-content">
           <div class="section-header">
             <div>
-              <h1 class="section-title">Solicitudes CSF pendientes</h1>
+              <h1 class="section-title">Comprobantes deducibles pendientes</h1>
               <p id="solicitudes-cfdi-contador" class="section-subtitle" role="status">
                 Cargando solicitudes...
               </p>
@@ -55,7 +55,7 @@
                 </thead>
                 <tbody id="solicitudes-cfdi-body" aria-live="polite">
                   <tr>
-                    <td colspan="7">Cargando solicitudes CSF pendientes...</td>
+                    <td colspan="7">Cargando solicitudes de comprobante deducible...</td>
                   </tr>
                 </tbody>
               </table>
@@ -72,7 +72,7 @@
     >
       <header class="cfdi-dialog-header">
         <div>
-          <h2 id="solicitud-cfdi-detalle-titulo">Detalle de solicitud CSF</h2>
+          <h2 id="solicitud-cfdi-detalle-titulo">Detalle de solicitud de comprobante</h2>
           <p id="solicitud-cfdi-detalle-estado" role="status"></p>
         </div>
         <button id="solicitud-cfdi-cerrar" class="cfdi-close" type="button" aria-label="Cerrar">
@@ -119,18 +119,18 @@
           </dl>
         </section>
         <section id="cfdi-upload-section" hidden>
-          <h3>Adjuntar archivos CSF</h3>
+          <h3>Adjuntar comprobante deducible (CFDI)</h3>
           <div id="cfdi-attachments">
             <label class="cfdi-file-field" for="cfdi-pdf">
-              PDF de la CSF
+              PDF del comprobante
               <input id="cfdi-pdf" name="pdf" type="file" accept=".pdf,application/pdf" />
             </label>
             <label class="cfdi-file-field" for="cfdi-xml">
-              XML de la CSF
+              XML del comprobante
               <input id="cfdi-xml" name="xml" type="file" accept=".xml,application/xml,text/xml" />
             </label>
             <p id="cfdi-carga-mensaje" role="status" aria-live="polite">
-              Adjunta el PDF y el XML de la CSF para habilitar el envío.
+              Adjunta el PDF y el XML del comprobante para habilitar el envío.
             </p>
             <button id="cfdi-enviar-correo" class="donativos-button" type="button" disabled hidden>
               Enviar por correo

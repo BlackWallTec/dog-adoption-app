@@ -39,7 +39,7 @@ class AccesoDatosFiscalesTest {
     fun muestra_el_acceso_a_datos_fiscales() {
         mostrarConfiguracion()
         composeRule.onNodeWithText("Datos fiscales").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Información para tus CFDI").assertIsDisplayed()
+        composeRule.onNodeWithText("Para tus comprobantes deducibles").assertIsDisplayed()
     }
 
     @Test

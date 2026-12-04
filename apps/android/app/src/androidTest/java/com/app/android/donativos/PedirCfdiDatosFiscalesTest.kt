@@ -52,7 +52,7 @@ class PedirCfdiDatosFiscalesTest {
     @Test
     fun sin_datos_fiscales_pedir_cfdi_lo_manda_a_llenarlos() {
         mostrar(faltanDatos = true)
-        composeRule.onNodeWithText("Pedir CFDI").performClick()
+        composeRule.onNodeWithText("Pedir comprobante deducible").performClick()
         assertEquals(1, vecesDatosFiscales)
         assertNull(pedido)
     }
@@ -61,7 +61,7 @@ class PedirCfdiDatosFiscalesTest {
     fun con_datos_fiscales_pide_el_cfdi_normal() {
         mostrar(faltanDatos = false)
         composeRule.onNodeWithText("Completa tus datos fiscales").assertDoesNotExist()
-        composeRule.onNodeWithText("Pedir CFDI").performClick()
+        composeRule.onNodeWithText("Pedir comprobante deducible").performClick()
         assertEquals("don-1", pedido)
         assertEquals(0, vecesDatosFiscales)
     }

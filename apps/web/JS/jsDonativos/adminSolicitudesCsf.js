@@ -22,10 +22,10 @@ async function enviarPeticionCorreo(url, opciones = {}) {
 
   const resultado = await leerJson(respuesta);
   if (!respuesta.ok) {
-    throw new Error(resultado.error || `Error al enviar la CSF: ${respuesta.status}`);
+    throw new Error(resultado.error || `Error al enviar el comprobante: ${respuesta.status}`);
   }
   if (!resultado?.correo || !["Enviado", "Error"].includes(resultado.correo.estado)) {
-    throw new Error("La respuesta del envío de CSF tiene un formato inválido.");
+    throw new Error("La respuesta del envío del comprobante tiene un formato inválido.");
   }
 
   return resultado;
@@ -90,7 +90,7 @@ export async function obtenerDetalleSolicitudCfdi(idSolicitud) {
 }
 
 export async function cargarArchivosCsfYEnviarCorreo(idSolicitud, pdf, xml, reemplazar = false) {
-  if (!pdf || !xml) throw new Error("Adjunta el PDF y el XML de la CSF.");
+  if (!pdf || !xml) throw new Error("Adjunta el PDF y el XML del comprobante.");
 
   const formulario = new FormData();
   formulario.append("pdf", pdf, pdf.name || "CSF.pdf");
