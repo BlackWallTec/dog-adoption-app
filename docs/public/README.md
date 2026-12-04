@@ -4,7 +4,7 @@ Bienvenido a la documentación de ingeniería de **Qariño Animal** (`BlackWallT
 
 ## Componentes del Monorepo
 
-- **Backend API (`apps/api`):** Servidor REST en Node.js + Express 5 conectado a Supabase, organizado en 5 módulos de dominio (`perfiles`, `catalogo`, `solicitudes`, `donativos`, `voluntarios`).
+- **Backend API (`apps/api`):** Servidor REST en Node.js + Express 5 conectado a Supabase, organizado en 6 módulos de dominio (`perfiles`, `catalogo`, `solicitudes`, `donativos`, `voluntarios`, `recordatorios`). `app.js` monta 7 enrutadores: uno por módulo y `/api/notificaciones`, que exporta el módulo `perfiles`.
 - **Panel Web Administrativo (`apps/web`):** Aplicación multipágina (MPA) construida con Vite+, HTML/CSS/JS, FullCalendar y `@qarino/shared`.
 - **Paquete Compartido (`apps/shared` / `@qarino/shared`):** Catálogo centralizado de errores (`errores.js`) y validaciones de perfiles compartidas entre API y Web.
 - **App Android (`apps/android`):** Aplicación móvil nativa (`com.app.android`, `minSdk 29`, `targetSdk 37`) en Kotlin, Jetpack Compose, Hilt y Retrofit.
