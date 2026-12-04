@@ -79,6 +79,11 @@
   text-align: center;
 }
 
+.nav-item.active .nav-count {
+  background-color: #ffffff;
+  color: var(--md-sys-color-on-surface);
+}
+
 .nav-count[hidden] {
   display: none;
 }

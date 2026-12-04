@@ -1,6 +1,11 @@
+import { FORBIDDEN, UNAUTHENTICATED } from "@qarino/shared/errores.js";
+import { conteosDeResumen, elegirFuenteInicio } from "../JS/jsInicio/inicio.js";
 import { PANTALLAS, idMenuActivo } from "../JS/rutas.js";
 
 class AdminSidebar extends HTMLElement {
+  /** @type {AbortController | null} */
+  #conteosControl = null;
+
   connectedCallback() {
     const activo = idMenuActivo(window.location.pathname);
     const enlaces = PANTALLAS.filter((pantalla) => pantalla.etiqueta)
@@ -18,7 +23,7 @@ class AdminSidebar extends HTMLElement {
         <aside class="sidebar">
           <div class="sidebar-header">
             <div class="logo-box">
-              <img src="/public/logo.png" alt="Logo Qariño Animal" class="logo-img" onerror="this.remove()">
+              <img src="/logo.png" alt="Logo Qariño Animal" class="logo-img" onerror="this.remove()">
               <span class="panel-label">PANEL DE ADMINISTRACIÓN</span>
             </div>
           </div>
@@ -36,6 +41,27 @@ class AdminSidebar extends HTMLElement {
           </div>
         </aside>
       `;
+    void this.#cargarConteos();
+  }
+
+  disconnectedCallback() {
+    this.#conteosControl?.abort();
+  }
+
+  async #cargarConteos() {
+    this.#conteosControl?.abort();
+    const control = new AbortController();
+    this.#conteosControl = control;
+    try {
+      const fuente = elegirFuenteInicio(new URLSearchParams(window.location.search));
+      const resumen = await fuente.repositorio.obtenerResumen({ signal: control.signal });
+      if (control.signal.aborted) return;
+      this.ponerConteos(conteosDeResumen(resumen));
+    } catch (error) {
+      if (control.signal.aborted) return;
+      if (error instanceof FORBIDDEN || error instanceof UNAUTHENTICATED) return;
+      if (error instanceof DOMException && error.name === "AbortError") return;
+    }
   }
 
   /** @param {{ solicitudes?: number, donativos?: number }} conteos */

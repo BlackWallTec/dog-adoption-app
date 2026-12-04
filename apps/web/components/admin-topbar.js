@@ -19,15 +19,6 @@ class AdminTopbar extends HTMLElement {
         <h2 class="topbar-title">${titulo}</h2>
 
         <div class="topbar-right">
-          <div class="global-search">
-            <span class="material-symbols-rounded">search</span>
-            <input type="text" placeholder="Buscar en el panel" />
-          </div>
-
-          <button type="button" class="icon-btn" aria-label="Notificaciones">
-            <span class="material-symbols-rounded">notifications</span>
-          </button>
-
           <div class="user-profile">
             <div class="user-avatar"></div>
             <div class="user-info">
