@@ -3,9 +3,6 @@
 @import "./atomicDesign/atoms/buttons.css";
 @import "./atomicDesign/atoms/inputs.css";
 
-/* Moléculas */
-@import "./atomicDesign/molecules/search-bar.css";
-
 /* Organismos compartidos */
 @import "./atomicDesign/organisms/sidebar.css";
 @import "./atomicDesign/organisms/topbar.css";

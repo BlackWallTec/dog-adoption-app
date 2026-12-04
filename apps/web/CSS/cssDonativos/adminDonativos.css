@@ -6,11 +6,17 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 24px;
   margin-bottom: 24px;
+}
+
+.section-header > div:first-child {
+  min-width: 0;
 }
 
 .donations-header-actions {
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
   gap: 16px;
 }

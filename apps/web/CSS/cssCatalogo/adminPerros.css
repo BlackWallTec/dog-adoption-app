@@ -8,7 +8,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 24px;
   margin-bottom: 24px;
+}
+
+.section-header > div {
+  min-width: 0;
 }
 
 .section-title {
@@ -23,78 +28,6 @@
   font-family: var(--font-body);
   font-size: 14px;
   color: var(--md-sys-color-on-surface-variant);
-}
-
-/* ========= Botón flotante: animación de pulso y efectos de hover/active ===== */
-.btn-registrar {
-  position: fixed;
-  top: 84px;
-  right: 32px;
-  z-index: 98;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 18px;
-
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 999px;
-  background-color: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-secondary);
-
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-
-  transition:
-    background-color 0.18s ease,
-    color 0.18s ease,
-    border-color 0.18s ease,
-    transform 0.18s ease;
-}
-
-.btn-registrar .material-symbols-rounded {
-  font-size: 20px;
-}
-
-.btn-registrar:hover {
-  background-color: var(--md-sys-color-secondary);
-  border-color: var(--md-sys-color-secondary);
-  color: #fff;
-}
-
-.btn-registrar:active {
-  transform: scale(0.97);
-}
-
-.btn-registrar:focus-visible {
-  outline: 2px solid var(--md-sys-color-secondary);
-  outline-offset: 3px;
-}
-
-@media (max-width: 600px) {
-  .btn-registrar {
-    top: calc(76px + env(safe-area-inset-top, 0px));
-    right: 16px;
-    width: 48px;
-    height: 48px;
-    min-height: 48px;
-    padding: 0;
-    border-radius: 50%;
-  }
-
-  .btn-registrar > span:not(.material-symbols-rounded) {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .btn-registrar {
-    transition: none;
-  }
 }
 
 /* ==================== TABLA DE PERROS ==================== */

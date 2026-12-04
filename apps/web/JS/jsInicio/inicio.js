@@ -25,6 +25,17 @@ const MINUTOS_REFRESCO = 5;
 const CONTEOS_BANDEJA = { todos: 0, adopcion: 0, donativo: 0, factura: 0 };
 
 /**
+ * Mismos números que el menú lateral: solicitudes por atender y donativos con factura pendiente.
+ * @param {import("./domain/entities/resumen.js").ResumenInicio} resumen
+ */
+export function conteosDeResumen(resumen) {
+  return {
+    solicitudes: resumen.solicitudes.porRevisar + resumen.solicitudes.enRevision,
+    donativos: resumen.donativos.porValidar + resumen.facturas.pendientes,
+  };
+}
+
+/**
  * @param {Date | null} actualizadoEn
  * @param {Date} ahora
  * @param {number} [minutos]
@@ -189,10 +200,7 @@ export function crearInicio(deps) {
       const resumen = /** @type {import("./domain/entities/resumen.js").ResumenInicio} */ (datos);
       fijar({
         resumen: { estado: "listo", datos: presentarKpis(resumen, reloj), error: null },
-        conteos: {
-          solicitudes: resumen.solicitudes.porRevisar + resumen.solicitudes.enRevision,
-          donativos: resumen.donativos.porValidar + resumen.facturas.pendientes,
-        },
+        conteos: conteosDeResumen(resumen),
       });
       return;
     }
