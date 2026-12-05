@@ -9,39 +9,48 @@ import { router as programas } from "./programas.routes.js";
 import * as edicionController from "./programaEdicion.controller.js";
 import * as detalleController from "./programaDetalle.controller.js";
 import { getCalendario } from "./calendarioAdmin.controller.js";
+import { rateLimiter } from "../../../middleware/rate-limiter.js";
 
 export const router = Router();
+
+const limitarCliente = rateLimiter({
+  max: 60,
+  ventana: "1 m",
+  prefijo: "voluntarios:cliente",
+});
+
+const limitarAdmin = rateLimiter({
+  max: 60,
+  ventana: "1 m",
+  prefijo: "voluntarios:admin",
+});
+
+// HU38 editar y cancelar programas solo para administador o root
+const soloCliente = [verificarToken, limitarCliente];
+const soloAdmin = [verificarToken, requireRole(ROLES.ADMIN, ROLES.ROOT), limitarAdmin];
 
 // Rutas Cliente
 
 // GET /api/voluntarios/cliente/programas
-router.get("/cliente/programas", verificarToken, clientController.getProgramasVigentes);
+router.get("/cliente/programas", ...soloCliente, clientController.getProgramasVigentes);
 
 // GET /api/voluntarios/cliente/mis-programas
-router.get("/cliente/mis-programas", verificarToken, clientController.getMisProgramas);
+router.get("/cliente/mis-programas", ...soloCliente, clientController.getMisProgramas);
 
 // GET /api/voluntarios/cliente/programas/:idPrograma
-router.get("/cliente/programas/:idPrograma", verificarToken, detalleController.getDetallePrograma);
+router.get("/cliente/programas/:idPrograma", ...soloCliente, detalleController.getDetallePrograma);
 
 // POST /api/voluntarios/programas/:idPrograma/inscripciones
-router.post("/programas/:idPrograma/inscripciones", verificarToken, inscribirse);
+router.post("/programas/:idPrograma/inscripciones", ...soloCliente, inscribirse);
 
 // PATCH /api/voluntarios/programas/:idPrograma/inscripciones
-router.patch("/programas/:idPrograma/inscripciones", verificarToken, cancelarInscripcion);
+router.patch("/programas/:idPrograma/inscripciones", ...soloCliente, cancelarInscripcion);
 
 // Rutas Admin
 
 // GET /api/voluntarios/admin/programas/:idPrograma/inscritos
 // Requiere sesión (401) y rol Administrador o Root (403).
-router.get(
-  "/admin/programas/:idPrograma/inscritos",
-  verificarToken,
-  requireRole(ROLES.ADMIN, ROLES.ROOT),
-  getInscritos,
-);
-
-// HU38 editar y cancelar programas solo para administador o root
-const soloAdmin = [verificarToken, requireRole(ROLES.ADMIN, ROLES.ROOT)];
+router.get("/admin/programas/:idPrograma/inscritos", ...soloAdmin, getInscritos);
 
 // HU30: calendario de programas y semanas sin cobertura
 // Va antes de /admin/programas/:idPrograma para que "calendario" no se tome como id
@@ -62,6 +71,6 @@ router.post(
 );
 
 // Rutas de creación de programas (HU31)
-router.use("/programas", verificarToken, requireRole(ROLES.ADMIN, ROLES.ROOT), programas);
+router.use("/programas", ...soloAdmin, programas);
 
 export default router;

@@ -111,7 +111,7 @@ Esta tabla define **qué NO debe hacer el Dashboard** (para no duplicar).
 | `/admin/voluntariado/calendario`    | Calendario mensual + semanas sin cobertura.                                                      | Vista de calendario completa.              |
 | `/admin/donativos`                  | Donativos pendientes de validación + aprobar.                                                    | Aprobar donativos.                         |
 | `/admin/donativos/solicitudes-cfdi` | Solicitudes de factura: revisar, validar/cargar XML+PDF, reintentar correo.                      | Cargar CFDI.                               |
-| `/donativos/resumen`                | Página pública con total de donativos pendientes.                                                | —                                          |
+| `/donativos/resumen`                | Resumen de donativos pendientes con sesión administrativa.                                       | —                                          |
 | `/admin/configuracion`              | **No existe aún.** Apunta a `HTML/htmlPerfiles/adminPerfiles.html` (inexistente).                | —                                          |
 | `/admin/login`                      | Inicio de sesión (Bootstrap). Al entrar redirige a **Perros**.                                   | —                                          |
 
@@ -192,7 +192,7 @@ Esta tabla define **qué NO debe hacer el Dashboard** (para no duplicar).
 | `GET /api/solicitudes/admin/solicitudes?estado&perro&page`    | `{ data[], resumen: { todas, pendientes, aprobadas, rechazadas }, paginacion }`               | KPI y bandeja (parcial).           |
 | `GET /api/donativos/admin/pendientes`                         | `[ { id_donativo, monto, fecha, estado, usuario: { nombre, apellidos } } ]`                   | KPI y bandeja.                     |
 | `GET /api/donativos/admin/solicitudes-cfdi`                   | `[ { id_solicitud_cfdi, id_donativo, fecha_solicitud, estado, donante, requiere_revision } ]` | KPI y bandeja.                     |
-| `GET /api/donativos/pendientes/resumen` (público)             | `{ totalPendientes }`                                                                         | Alternativa ligera para el conteo. |
+| `GET /api/donativos/pendientes/resumen` (admin)               | `{ totalPendientes }`                                                                         | Alternativa ligera para el conteo. |
 | `GET /api/catalogo/admin/perros`                              | `{ success, data: [perro + multimedia...] }`                                                  | KPI de perros, perro destacado.    |
 | `GET /api/voluntarios/admin/programas/calendario?desde&hasta` | `{ success, data: { programas[], semanasSinCobertura[] } }` (rango ≤ 62 días)                 | Agenda y alerta de cobertura.      |
 

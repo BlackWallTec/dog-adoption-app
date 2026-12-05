@@ -1884,9 +1884,11 @@ paths:
     get:
       tags: [Donativos]
       operationId: obtenerResumenDonativosPendientes
-      security: []
       summary: Contar donativos pendientes
-      description: Devuelve el total de donativos en estado `Pendiente de validación`. No requiere autenticación.
+      description: Devuelve el total de donativos en estado `Pendiente de validación`. Solo para `Administrador` o `Root`.
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
       responses:
         "200":
           description: Total de pendientes.
@@ -1900,9 +1902,13 @@ paths:
                     type: integer
                     minimum: 0
                     example: 4
+        "401":
+          $ref: "#/components/responses/NoAutenticadoSimple"
+        "403":
+          $ref: "#/components/responses/SinPermisos"
         "429":
           $ref: "#/components/responses/LimiteDePeticiones"
-          description: Se excedió el límite de 30 peticiones por minuto. Sin sesión, el límite se cuenta por dirección IP.
+          description: Se excedió el límite de 60 peticiones por minuto de la cuenta.
         "500":
           description: Error al consultar el total.
           content:

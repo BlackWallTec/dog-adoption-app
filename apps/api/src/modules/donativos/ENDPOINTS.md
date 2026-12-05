@@ -25,11 +25,6 @@ Prefijo: `/api/donativos`
 
 - 200 `{ module: "donativos", items: [] }` (ruta de marcador, siempre igual)
 
-**`GET /pendientes/resumen`** · sin auth
-
-- 200 `{ totalPendientes }` (donativos en `Pendiente de validación`)
-- 500 "No fue posible consultar el resumen de donativos."
-
 ## Cliente
 
 ### HU45 - Datos fiscales
@@ -97,6 +92,11 @@ Prefijo: `/api/donativos`
 - 500 "No fue posible procesar el CFDI."
 
 ## Administrador (token + Administrador o Root)
+
+**`GET /pendientes/resumen`** (HU44)
+
+- 200 `{ totalPendientes }` (donativos en `Pendiente de validación`)
+- 500 "No fue posible consultar el resumen de donativos."
 
 **`GET /admin/pendientes`** (HU44)
 

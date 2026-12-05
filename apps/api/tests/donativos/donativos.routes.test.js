@@ -4,13 +4,17 @@ import cookieParser from "cookie-parser";
 import jwt from "jsonwebtoken";
 import request from "supertest";
 
-const { getSolicitudesCfdiMock, getDetalleSolicitudCfdiMock, rechazarPendienteMock } = vi.hoisted(
-  () => ({
-    getSolicitudesCfdiMock: vi.fn().mockResolvedValue([]),
-    getDetalleSolicitudCfdiMock: vi.fn().mockResolvedValue(null),
-    rechazarPendienteMock: vi.fn(),
-  }),
-);
+const {
+  getSolicitudesCfdiMock,
+  getDetalleSolicitudCfdiMock,
+  rechazarPendienteMock,
+  countPendientesMock,
+} = vi.hoisted(() => ({
+  getSolicitudesCfdiMock: vi.fn().mockResolvedValue([]),
+  getDetalleSolicitudCfdiMock: vi.fn().mockResolvedValue(null),
+  rechazarPendienteMock: vi.fn(),
+  countPendientesMock: vi.fn().mockResolvedValue(7),
+}));
 
 vi.mock("../../src/config/supabaseClient.js", () => ({
   supabase: {},
@@ -28,7 +32,7 @@ vi.mock("../../src/modules/donativos/http/modelosDonativos/donativo.model.js", (
     getPendientes: vi.fn().mockResolvedValue([]),
     aprobarPendiente: vi.fn(),
     rechazarPendiente: rechazarPendienteMock,
-    countPendientes: vi.fn().mockResolvedValue(7),
+    countPendientes: countPendientesMock,
     registrarMonetario: vi.fn(),
   },
 }));
@@ -178,12 +182,26 @@ describe("HU44 - Protección de rutas administrativas", () => {
     expect(conflicto.status).toBe(409);
   });
 
-  it("publica solo el conteo agregado, sin registros individuales", async () => {
-    const response = await request(crearApp()).get("/api/donativos/pendientes/resumen");
+  it("rechaza el resumen sin sesión o sin rol administrativo", async () => {
+    const path = "/api/donativos/pendientes/resumen";
+    const sinSesion = await request(crearApp()).get(path);
+    const cliente = await request(crearApp())
+      .get(path)
+      .set("Cookie", `token=${crearToken("Cliente")}`);
+
+    expect(sinSesion.status).toBe(401);
+    expect(cliente.status).toBe(403);
+    expect(countPendientesMock).not.toHaveBeenCalled();
+  });
+
+  it.each(["Administrador", "Root"])("devuelve solo el conteo agregado a %s", async (rol) => {
+    const response = await request(crearApp())
+      .get("/api/donativos/pendientes/resumen")
+      .set("Cookie", `token=${crearToken(rol)}`);
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ totalPendientes: 7 });
-    expect(DonativoModel.countPendientes).toHaveBeenCalledOnce();
+    expect(countPendientesMock).toHaveBeenCalledOnce();
   });
 });
 
