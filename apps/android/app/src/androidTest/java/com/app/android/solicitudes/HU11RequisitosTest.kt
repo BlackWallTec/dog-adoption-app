@@ -11,8 +11,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import com.app.android.presentation.view.atomicDesign.page.RequisitosScreen
-import com.app.android.presentation.view.ui.theme.AndroidTheme
+import com.app.android.presentation.designsystem.pages.QRequisitosPage
+import com.app.android.presentation.designsystem.theme.QarinoTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -23,18 +23,18 @@ class HU11RequisitosTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    // Dibuja RequisitosScreen con un checkbox que sí funciona (como el preview)
+    // Dibuja QRequisitosPage con un checkbox que sí funciona (como el preview)
     private fun mostrarPantalla(onContinuar: () -> Unit = {}) {
         composeRule.setContent {
             var aceptado by remember { mutableStateOf(false) }
-            AndroidTheme {
-                RequisitosScreen(
-                    aceptado = aceptado,
-                    onAceptadoChange = { aceptado = it },
-                    cargando = false,
-                    errorMensaje = null,
-                    onBackClick = {},
-                    onContinuarClick = onContinuar,
+            w QarinoTheme {
+                QRequisitosPage(
+                    accepted = aceptado,
+                    onAcceptedChange = { aceptado = it },
+                    isLoading = false,
+                    errorMessage = null,
+                    onBack = {},
+                    onContinue = onContinuar,
                 )
             }
         }
