@@ -25,12 +25,6 @@ const limitarAdmin = rateLimiter({
   prefijo: "voluntarios:admin",
 });
 
-const limitarCreacion = rateLimiter({
-  max: 10,
-  ventana: "1 m",
-  prefijo: "voluntarios:crear-programa",
-});
-
 // HU38 editar y cancelar programas solo para administador o root
 const soloCliente = [verificarToken, limitarCliente];
 const soloAdmin = [verificarToken, requireRole(ROLES.ADMIN, ROLES.ROOT), limitarAdmin];
