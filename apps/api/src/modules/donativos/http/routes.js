@@ -100,10 +100,8 @@ router.get("/", limitarPublico, (req, res) => {
   res.json({ module: "donativos", items: [] });
 });
 
-// Público a propósito (la web muestra el conteo); solo devuelve un número
-router.get("/pendientes/resumen", limitarPublico, obtenerResumenDonativosPendientes);
-
-// HU44 - Listado administrativo de donativos pendientes
+// HU44 - Resumen y listado administrativo de donativos pendientes
+router.get("/pendientes/resumen", soloAdmin, obtenerResumenDonativosPendientes);
 router.get("/admin/pendientes", soloAdmin, obtenerDonativosPendientes);
 router.patch("/admin/pendientes/:idDonativo/aprobar", soloAdmin, aprobarDonativoPendiente);
 router.patch("/admin/pendientes/:idDonativo/rechazar", soloAdmin, rechazarDonativoPendiente);

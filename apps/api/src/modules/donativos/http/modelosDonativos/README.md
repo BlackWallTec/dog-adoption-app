@@ -3,7 +3,7 @@
 `donativo.model.js` consulta los donativos con estado `Pendiente de validación` y los ordena
 por fecha ascendente para la HU44. La consulta incluye el nombre y los apellidos del usuario
 donante; el endpoint administrativo devuelve el listado al panel web. El modelo también expone
-un conteo agregado para el resumen público, sin retornar registros individuales.
+un conteo agregado para el resumen administrativo.
 
 `solicitudCfdi.model.js` consulta solicitudes con estado `Pendiente de atención`, estado inicial
 definido por HU49. La migración `supabase/migrations/20261115000000_create_solicitud_cfdi.sql`
