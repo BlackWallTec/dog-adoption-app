@@ -1,0 +1,7 @@
+.env
+.dir_dump.txt
+node_modules
+.vitest
+
+performance_test/Voluntarios/.env
+performance_test/Voluntarios/tokens.json

@@ -1,12 +1,17 @@
 {
   "name": "dog-adoption-app",
-  "version": "0.0.0",
+  "version": "0.40.0",
   "private": true,
   "type": "module",
   "scripts": {
     "ready": "vp check && vp run -r test && vp run -r build",
-    "dev": "vp run web#dev",
+    "dev": "vp run --filter api --filter web --parallel dev",
     "prepare": "vp config --no-agent"
+  },
+  "dependencies": {
+    "cookie-parser": "catalog:",
+    "jsonwebtoken": "catalog:",
+    "postgres": "catalog:"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "catalog:",

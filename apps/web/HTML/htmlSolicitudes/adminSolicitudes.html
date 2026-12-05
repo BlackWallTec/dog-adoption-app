@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Panel de Administración | Solicitudes</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Roboto:wght@400;500;700&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0"
+    />
+    <link rel="stylesheet" href="../../CSS/layoutAdmin.css" />
+    <link rel="stylesheet" href="../../CSS/cssSolicitudes/adminSolicitudes.css" />
+    <link rel="stylesheet" href="../../CSS/cssSolicitudes/adminSolicitudesDetalle.css" />
+    <script type="module" src="../../components/admin-sidebar.js"></script>
+    <script type="module" src="../../components/admin-topbar.js"></script>
+  </head>
+  <body>
+    <div class="admin-layout">
+      <admin-sidebar></admin-sidebar>
+      <div class="main-wrapper">
+        <admin-topbar></admin-topbar>
+        <main class="content-area solicitudes-content">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Solicitudes de adopción</h1>
+              <p class="section-subtitle">Acompaña cada proceso hacia una adopción responsable.</p>
+            </div>
+          </div>
+
+          <div class="status-chips" id="status-chips" aria-label="Resumen de solicitudes"></div>
+
+          <div class="pill-filters">
+            <select id="filtro-estado" class="select-pill" aria-label="Filtrar por estado">
+              <option value="todos">Estado: Todos</option>
+              <option value="pendientes">Estado: Pendientes</option>
+              <option value="por_revisar">Estado: Por revisar</option>
+              <option value="en_revision">Estado: En revisión</option>
+              <option value="aprobada">Estado: Aprobada</option>
+              <option value="rechazada">Estado: Rechazada</option>
+            </select>
+            <select id="filtro-fecha" class="select-pill" aria-label="Filtrar por fecha">
+              <option value="todas">Fecha: Todas</option>
+            </select>
+            <select id="filtro-perro" class="select-pill" aria-label="Filtrar por perro">
+              <option value="todos">Perro: Todos</option>
+            </select>
+          </div>
+
+          <div class="table-card solicitudes-card">
+            <table class="solicitudes-table" aria-describedby="status-message">
+              <thead>
+                <tr>
+                  <th scope="col">Solicitud</th>
+                  <th scope="col">Adoptante</th>
+                  <th scope="col">Perro</th>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col"><span class="sr-only">Acción</span></th>
+                </tr>
+              </thead>
+              <tbody id="tabla-solicitudes-body"></tbody>
+            </table>
+            <div class="table-footer">
+              <span id="pagination-info" class="pagination-text"></span>
+              <div class="pagination-controls">
+                <button
+                  type="button"
+                  id="pagina-anterior"
+                  class="page-arrow"
+                  aria-label="Página anterior"
+                >
+                  <span class="material-symbols-rounded">chevron_left</span>
+                </button>
+                <span id="pagina-actual" class="page-number active">1</span>
+                <button
+                  type="button"
+                  id="pagina-siguiente"
+                  class="page-arrow"
+                  aria-label="Página siguiente"
+                >
+                  <span class="material-symbols-rounded">chevron_right</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="status-message" class="status-message" aria-live="polite"></div>
+        </main>
+      </div>
+    </div>
+
+    <!-- HU05: Pop-up unificado de detalle y gestión de solicitud -->
+    <dialog id="modal-detalle" class="detalle-modal" aria-labelledby="detalle-titulo">
+      <header class="detalle-header">
+        <div>
+          <h2 id="detalle-titulo" class="detalle-titulo">Solicitud</h2>
+          <p id="detalle-subtitulo" class="detalle-subtitulo"></p>
+        </div>
+        <div class="detalle-header-acciones">
+          <span id="detalle-estado" class="badge-estado"></span>
+          <button
+            type="button"
+            id="detalle-cerrar"
+            class="detalle-cerrar"
+            aria-label="Cerrar detalle"
+          >
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Aquí se renderizan todos los datos, cuestionario, documentos y al final el bloque de resolución -->
+      <div id="detalle-contenido" class="detalle-contenido"></div>
+
+      <!-- Sección de cambio de estado (se mueve al final del expediente al cargar el detalle) -->
+      <section id="bloque-resolucion" class="gestion-card" data-solicitud-id="" hidden>
+        <h4 class="gestion-title">Gestionar solicitud</h4>
+
+        <div class="gestion-field">
+          <label for="select-nuevo-estado" class="gestion-label">Estado de la solicitud</label>
+          <div class="custom-select-wrapper">
+            <span id="estado-dot" class="status-dot dot-revision"></span>
+            <select id="select-nuevo-estado" class="gestion-select">
+              <option value="en_revision">En revisión</option>
+              <option value="periodo_prueba">Periodo de prueba</option>
+              <option value="aprobada">Aprobada</option>
+              <option value="rechazada">Rechazada</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="contenedor-comentario-rechazo" class="gestion-field gestion-divider" hidden>
+          <label for="comentario-resolucion" class="gestion-label"
+            >Comentario para el cliente</label
+          >
+          <textarea
+            id="comentario-resolucion"
+            class="gestion-textarea"
+            rows="4"
+            maxlength="1000"
+            placeholder="Añade observaciones sobre el motivo del rechazo..."
+          ></textarea>
+          <div class="gestion-meta">
+            <label class="gestion-check">
+              <input type="checkbox" id="checkbox-puede-editar" />
+              <span>Permitir que el cliente edite y reenvíe su solicitud</span>
+            </label>
+            <span>Lo verá el cliente en Mis solicitudes</span>
+            <span id="contador-caracteres">0 / 1.000</span>
+          </div>
+        </div>
+
+        <p id="error-resolucion" class="gestion-error" hidden></p>
+
+        <div class="gestion-footer gestion-divider">
+          <p class="gestion-footer-title">Tú decides el siguiente paso</p>
+          <p class="gestion-footer-desc">
+            El estado y el comentario se actualizarán al guardar los cambios.
+          </p>
+        </div>
+
+        <div class="modal-botones">
+          <button type="button" id="btn-cancelar-modal" class="outline-button">Cancelar</button>
+          <button type="button" id="btn-guardar-estado" class="btn-primary-solid">
+            Guardar cambios
+          </button>
+        </div>
+      </section>
+    </dialog>
+
+    <div id="modal-confirmacion-estado" class="modal-overlay" hidden>
+      <div
+        class="modal-caja modal-confirmacion-caja"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-confirmacion-estado"
+      >
+        <div class="confirmacion-icono" id="confirmacion-icono">✓</div>
+        <h3 id="titulo-confirmacion-estado" class="confirmacion-titulo">
+          El estado de la solicitud se actualizó correctamente
+        </h3>
+        <p id="mensaje-confirmacion-estado" class="confirmacion-desc">
+          Los cambios ya se reflejan en el listado de solicitudes.
+        </p>
+        <button
+          type="button"
+          id="btn-cerrar-confirmacion"
+          class="btn-primary-solid confirmacion-btn"
+        >
+          Entendido
+        </button>
+      </div>
+    </div>
+
+    <script type="module" src="../../JS/jsSolicitudes/adminSolicitudes.view.js"></script>
+  </body>
+</html>

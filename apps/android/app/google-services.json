@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "112413047350",
+    "project_id": "qarinoapp-cdbf6",
+    "storage_bucket": "qarinoapp-cdbf6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:112413047350:android:fc5591e2cb746ecf70f697",
+        "android_client_info": {
+          "package_name": "com.app.android"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAcvimuJ7dua9IqHpfLJ1WU4TePgVJZFzc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
