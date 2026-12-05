@@ -4,26 +4,23 @@ import behaviourModel from "./modelosCatalogo/behaviour.model.js";
 import sizeModel from "./modelosCatalogo/size.model.js";
 import breedModel from "./modelosCatalogo/breed.model.js";
 import { validarCambiosPerro } from "./dogValidation.js";
+import { validarSubida } from "./uploadValidation.js";
 import { getTokenFromReq } from "../../../utils/getTokenFromReq.js";
 import { supabaseAdmin } from "../../../config/supabaseClient.js"; //Client de Supabase para operaciones directas si es necesario
 
 //===== Funciones de Subida de Documentos SUPEROPTIMIZADOS ====
-// Nosotros en Catalogo neceistamos que la subida de documentos sea lo más rápida posible, por eso no hacemos validaciones de tipo ni de tamaño ni de extensión.
+// El archivo va directo del navegador a Storage; aquí solo se validan sus datos antes de firmar.
 // Ruta de llamada
 export const obtenerUrlSubidaMultimedia = async (req, res) => {
   try {
-    //1. Obtener el ID del perro y los datos del archivo desde la solicitud
-    const { id_perro_temporal, nombreArchivo, tipoMime } = req.body; // Ej: "foto_perfil.jpg", "image/jpeg"
-
-    //2. Validar que se recibieron los datos necesarios
-    if (!id_perro_temporal || !nombreArchivo || !tipoMime) {
-      return res
-        .status(400)
-        .json({ error: "Faltan datos del archivo (id_perro_temporal, nombreArchivo o tipoMime)" });
+    //1 y 2. Validar los datos del archivo antes de firmar nada
+    const { error: errorValidacion, idCarpeta, nombre } = validarSubida(req.body);
+    if (errorValidacion) {
+      return res.status(400).json({ error: errorValidacion });
     }
 
     // 3. Definimos una ruta única dentro del bucket de Supabase
-    const rutaArchivo = `perros/${id_perro_temporal}/${Date.now()}_${nombreArchivo}`;
+    const rutaArchivo = `perros/${idCarpeta}/${Date.now()}_${nombre}`;
 
     //4. Solcitiamos a Supabase la URL de subida (Expira en 5 minutos / 300 segundos)
     const { data, error } = await supabaseAdmin.storage

@@ -144,6 +144,7 @@ async function subirArchivosNuevos(archivos) {
         idActual,
         nombreSeguro(archivo.name),
         archivo.type,
+        archivo.size,
       );
       await subirArchivoASupabase(uploadUrl, archivo);
       archivosSubidos.set(archivo, publicUrl);

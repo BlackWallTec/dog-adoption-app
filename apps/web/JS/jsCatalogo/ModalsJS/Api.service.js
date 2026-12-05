@@ -32,7 +32,12 @@ export async function fetchRegisterData() {
   }
 }
 
-export async function obtenerUrlFirmadaSupabase(idPerroTemporal, nombreArchivo, tipoMime) {
+export async function obtenerUrlFirmadaSupabase(
+  idPerroTemporal,
+  nombreArchivo,
+  tipoMime,
+  tamanoBytes,
+) {
   console.log("Consiguiendo URL firmada de Back previo a subir imagen a Bucket");
   try {
     const response = await fetch(`${API_BASE_URL}/solicitar-subida`, {
@@ -42,6 +47,7 @@ export async function obtenerUrlFirmadaSupabase(idPerroTemporal, nombreArchivo, 
         id_perro_temporal: idPerroTemporal,
         nombreArchivo,
         tipoMime,
+        tamanoBytes,
       }),
     });
     const data = await leerRespuesta(response);
