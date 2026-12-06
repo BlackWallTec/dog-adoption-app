@@ -1,0 +1,39 @@
+package com.app.android.data.repoImp.repoImpDonativos
+
+import com.app.android.data.dataSource.dataSourcesDonativos.DonativosApiService
+import com.app.android.data.dtos.dtosDonativos.toDomain
+import com.app.android.data.dtos.dtosDonativos.toRequest
+import com.app.android.domain.entities.entitiesDonativos.ConstanciaArchivo
+import com.app.android.domain.entities.entitiesDonativos.DatosFiscales
+import com.app.android.domain.repoInterface.repoIntDonativos.DatosFiscalesRepositoryInt
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
+import javax.inject.Inject
+
+class DatosFiscalesRepositoryImpl
+    @Inject
+    constructor(
+        private val api: DonativosApiService,
+    ) : DatosFiscalesRepositoryInt {
+        override suspend fun getDatosFiscales(): DatosFiscales {
+            val respuesta = api.fetchDatosFiscalesRemote()
+            return respuesta.data?.toDomain()
+                ?: throw Exception(respuesta.message ?: "No se encontraron los datos fiscales")
+        }
+
+        override suspend fun guardarDatosFiscales(datos: DatosFiscales) {
+            val respuesta = api.updateDatosFiscalesRemote(datos.toRequest())
+            if (respuesta.success != true) {
+                throw Exception(respuesta.message ?: "No se pudieron guardar los datos fiscales")
+            }
+        }
+
+        override suspend fun subirConstancia(archivo: ConstanciaArchivo): String {
+            val cuerpo = archivo.bytes.toRequestBody(archivo.tipo.toMediaType())
+            val respuesta = api.uploadConstanciaRemote(cuerpo)
+            if (respuesta.success != true) {
+                throw Exception(respuesta.message ?: "No se pudo subir tu CSF")
+            }
+            return respuesta.data?.get("constancia_url") ?: ""
+        }
+    }

@@ -12,6 +12,7 @@
 
 # Package Files #
 *.jar
+!apps/android/gradle/wrapper/gradle-wrapper.jar
 *.war
 *.nar
 *.ear
@@ -28,6 +29,7 @@ replay_pid*
 
 # Node / pnpm
 node_modules/
+.idea/
 dist/
 coverage/
 .env
@@ -40,6 +42,7 @@ coverage/
 # OS / editor
 .DS_Store
 Thumbs.db
+Icon?
 
 # Android / Gradle
 .gradle/
@@ -49,3 +52,20 @@ local.properties
 .idea/
 captures/
 .cxx/
+DIR_DUMPS
+.dir_dump.txt
+
+apps/android/pruebas-voluntariado/capturas/
+local.properties
+apps/.vitest/
+apps/api/.vitest
+# Estado privado de confirmación móvil (hashes HMAC; nunca se publica).
+apps/api/.local/
+apps/api/performance_test/performance_reports
+
+# Ignorar reportes de rendimiento, excepto el archivo .IGNORE
+/apps/api/performance_test/performance_reports/*
+!/apps/api/performance_test/performance_reports/REPORTES
+".vitest/" 
+".vitest/" 
+.vitest/

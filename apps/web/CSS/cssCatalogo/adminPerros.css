@@ -1,0 +1,569 @@
+/* ==================== MÓDULO CATÁLOGO: ÁREA DE CONTENIDO ==================== */
+.content-area {
+  padding: 36px 40px;
+}
+
+/* ==================== ENCABEZADO DE SECCIÓN ==================== */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.section-header > div {
+  min-width: 0;
+}
+
+.section-title {
+  font-family: var(--font-headline);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--md-sys-color-on-surface);
+  margin-bottom: 4px;
+}
+
+.section-subtitle {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ==================== TABLA DE PERROS ==================== */
+.table-card {
+  background-color: #ffffff;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.dogs-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.dogs-table thead {
+  background-color: var(--md-sys-color-surface-container);
+}
+
+.dogs-table th {
+  padding: 14px 20px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface-variant);
+  letter-spacing: 0.3px;
+}
+
+.dogs-table tbody tr {
+  border-bottom: 1px solid var(--md-sys-color-surface-container-low);
+  transition: background-color 0.15s ease;
+}
+
+.dogs-table tbody tr:hover {
+  background-color: var(--md-sys-color-surface);
+}
+
+.dogs-table tbody tr.fila-desactivada {
+  background-color: #eceff1;
+  color: #78909c;
+}
+
+.dogs-table tbody tr.fila-desactivada .dog-name,
+.dogs-table tbody tr.fila-desactivada .dog-meta,
+.dogs-table tbody tr.fila-desactivada td {
+  color: #78909c;
+}
+
+.dogs-table tbody tr.fila-desactivada:hover {
+  background-color: #e0e4e8;
+}
+
+.dogs-table td {
+  padding: 14px 20px;
+  vertical-align: middle;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--md-sys-color-on-surface);
+}
+
+.dog-photo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background-color: var(--md-sys-color-surface-container);
+}
+
+.dog-name-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.dog-name {
+  font-family: var(--font-headline);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--md-sys-color-on-surface);
+  margin-bottom: 2px;
+}
+
+.dog-meta {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Badges de estado con roles tonales */
+.badge-estado {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.badge-disponible,
+.badge-adoptado,
+.badge-adoptada {
+  background-color: #e6f4ea;
+  color: #1e4620;
+}
+
+.badge-tratamiento {
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+/* Acciones en fila */
+.actions-cell {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.action-btn span {
+  font-size: 18px;
+}
+
+.action-edit {
+  color: var(--md-sys-color-secondary);
+}
+
+.action-delete {
+  color: var(--md-sys-color-error);
+}
+
+/* HU26: botón de póster, mismo color que Editar; atenuado mientras se genera */
+.action-poster {
+  color: var(--md-sys-color-secondary);
+}
+
+.action-poster:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+/* Pie de tabla y controles de paginación */
+.table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+}
+
+.pagination-text {
+  font-size: 12.5px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-arrow {
+  background: none;
+  border: none;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.page-number {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.page-number.active {
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-weight: 700;
+}
+
+/* ==================== MODAL TAMAÑO GRANDE ==================== */
+.modal-card.modal-large {
+  max-width: 840px;
+}
+
+/* ==================== ESTRUCTURA DEL RESUMEN ==================== */
+.summary-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  padding: 24px;
+}
+
+/* --- Galería Multimedia (Izquierda) --- */
+.summary-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gallery-main {
+  width: 100%;
+  aspect-ratio: 4/3;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: var(--md-sys-color-surface-container);
+  position: relative;
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+}
+
+.gallery-main img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Indicador flotante para videos en la imagen principal */
+.video-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  backdrop-filter: blur(4px);
+}
+
+.gallery-thumbs {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.gallery-thumbs img {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+  cursor: pointer;
+  opacity: 0.5;
+  transition: all 0.2s ease;
+  border: 2px solid transparent;
+}
+
+.gallery-thumbs img:hover,
+.gallery-thumbs img.active {
+  opacity: 1;
+  border-color: var(--md-sys-color-secondary);
+}
+
+/* --- Detalles Textuales (Derecha) --- */
+.summary-details {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.summary-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.summary-name {
+  font-family: var(--font-headline);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--md-sys-color-on-surface);
+  margin-bottom: 4px;
+}
+
+.summary-meta {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.summary-description {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--md-sys-color-on-surface);
+  background-color: var(--md-sys-color-surface-container-low);
+  padding: 16px;
+  border-radius: 12px;
+  border-left: 4px solid var(--md-sys-color-primary);
+}
+
+.summary-subtitle {
+  font-family: var(--font-headline);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--md-sys-color-on-surface-variant);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.health-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.health-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
+}
+
+.icon-check {
+  color: #1e4620; /* Verde de tu paleta MD3 */
+  font-size: 20px;
+}
+
+/* ==================== BOTÓN LLAMATIVO (FETCH BD) ==================== */
+.footer-spaced {
+  justify-content: space-between;
+}
+
+.btn-submit-glow {
+  background-color: var(--md-sys-color-secondary);
+  color: var(--md-sys-color-on-secondary);
+  box-shadow: 0 4px 14px rgba(47, 111, 181, 0.35);
+  padding: 12px 32px;
+  font-size: 15px;
+  font-weight: 700;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.btn-submit-glow:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(47, 111, 181, 0.5);
+  background-color: #265d99;
+}
+
+/* ======== Bulking CSS ============== */
+/* Resaltado de fila al seleccionar el checkbox */
+.dogs-table tbody tr.selected-row {
+  background-color: var(--md-sys-color-secondary-container, #d8e8ff) !important;
+}
+
+/* ==================== BARRA FLOTANTE ACCIONES EN LOTE ==================== */
+.bulk-actions-bar {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 99;
+  background-color: #ffffff;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 16px;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  transform: translateY(100px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.25s ease,
+    visibility 0.25s ease;
+}
+
+.bulk-actions-bar.active {
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+.bulk-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface);
+}
+
+.bulk-info .material-symbols-rounded {
+  color: var(--md-sys-color-secondary);
+  font-size: 20px;
+}
+
+.bulk-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-bulk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    opacity 0.2s ease,
+    transform 0.15s ease;
+}
+
+.btn-bulk:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.btn-bulk .material-symbols-rounded {
+  font-size: 18px;
+}
+
+/* Botón A: Desactivar (Rojo) */
+.btn-bulk-danger {
+  background-color: var(--md-sys-color-error);
+  color: #ffffff;
+}
+
+/* Botón B: Activar (Verde) */
+.btn-bulk-success {
+  background-color: #1e4620;
+  color: #ffffff;
+}
+
+/* Botón Cierre 'X' */
+.icon-btn-bulk {
+  background: none;
+  border: none;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 50%;
+}
+
+.icon-btn-bulk:hover {
+  background-color: var(--md-sys-color-surface-container);
+}
+
+/* ==================== TEXTAREA CON PROMPTS Y CONTADOR ==================== */
+.prompt-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.prompt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background-color: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-secondary);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.prompt-chip:hover {
+  background-color: var(--md-sys-color-secondary-container);
+  border-color: var(--md-sys-color-secondary);
+}
+
+.textarea-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.char-counter {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.char-counter.limit-reached {
+  color: var(--md-sys-color-error);
+  font-weight: 700;
+}
+
+/* ==================== BLOQUE DE TEXTO EN RESUMEN ==================== */
+.summary-care-box {
+  background-color: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--md-sys-color-on-surface);
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+/* ======== END Bulking CSS ============== */

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Panel de Administración | Perros</title>
+    <!-- Fuentes e Íconos -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Roboto:wght@400;500;700&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0"
+    />
+
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+
+    <!-- CSS Atómico Global y Específico -->
+    <link rel="stylesheet" href="/CSS/layoutAdmin.css" />
+    <link rel="stylesheet" href="/CSS/cssCatalogo/adminPerros.css" />
+    <link rel="stylesheet" href="/CSS/cssCatalogo/perroForm.css" />
+
+    <!-- Componentes reutilizables -->
+    <script type="module" src="/components/admin-sidebar.js"></script>
+    <script type="module" src="/components/admin-topbar.js"></script>
+  </head>
+
+  <body>
+    <div class="admin-layout">
+      <!-- Organismo 1: Sidebar -->
+      <admin-sidebar></admin-sidebar>
+
+      <div class="main-wrapper">
+        <!-- Organismo 2: Topbar -->
+        <admin-topbar></admin-topbar>
+
+        <main class="content-area">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Nuestros Perros</h1>
+              <p id="perros-counter-subtitle" class="section-subtitle">
+                Cargando perfiles registrados...
+              </p>
+            </div>
+            <button
+              type="button"
+              class="button-registrar btn-accion"
+              aria-label="Registrar un perro"
+            >
+              <span class="material-symbols-rounded" aria-hidden="true">add</span>
+              <span>Registrar perro</span>
+            </button>
+          </div>
+
+          <!-- Tabla de perros -->
+          <div class="table-card">
+            <table class="dogs-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px; text-align: center">
+                    <input
+                      type="checkbox"
+                      id="select-all-perros"
+                      title="Seleccionar todos los perros"
+                    />
+                  </th>
+                  <th>Foto</th>
+                  <th>Nombre</th>
+                  <th>Edad</th>
+                  <th>Tamaño</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-perros-body">
+                <!-- Filas renderizadas dinámicamente -->
+              </tbody>
+            </table>
+
+            <!-- Pie de tabla / Paginación -->
+            <div class="table-footer">
+              <span id="pagination-info" class="pagination-text"> Mostrando 0 de 0 perros </span>
+              <div class="pagination-controls">
+                <button type="button" class="page-arrow" disabled>
+                  <span class="material-symbols-rounded">chevron_left</span>
+                </button>
+                <span class="page-number active">1</span>
+                <button type="button" class="page-arrow" disabled>
+                  <span class="material-symbols-rounded">chevron_right</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Modal de Registro de Perro -->
+    <div id="modal-container1"></div>
+
+    <!-- Modal de Resumen de Perro -->
+    <div id="modal-container2"></div>
+
+    <!-- Modal Confirmacion-->
+    <dic id="modal-container3"></dic>
+
+    <!-- Modal succes/Error-->
+    <!--
+  MODAL REUTILIZABLE DE FEEDBACK
+  Para alternar estados desde JS:
+  - Éxito: añade la clase 'modal-success' a .modal-card
+  - Error: añade la clase 'modal-error' a .modal-card
+-->
+    <div class="modal-overlay" id="modalFeedback">
+      <!-- Estado predeterminado: modal-success -->
+      <div class="modal-card modal-status modal-success" id="feedbackCard">
+        <!-- Esquina superior derecha: Botón X -->
+        <header class="modal-header" style="border: none; padding: 16px 20px 0">
+          <div></div>
+          <button type="button" class="icon-btn" aria-label="Cerrar" id="btnFeedbackCloseTop">
+            <span class="material-icons-round">close</span>
+          </button>
+        </header>
+
+        <!-- Cuerpo del mensaje -->
+        <div class="modal-body status-body">
+          <div class="status-icon-wrapper">
+            <span class="material-icons-round" id="feedbackIcon">check_circle</span>
+          </div>
+
+          <h3 class="status-title" id="feedbackTitle">Resultado del registro</h3>
+
+          <p class="status-message" id="feedbackMessage">
+            Aquí verás el resultado del registro del perro.
+          </p>
+        </div>
+
+        <!-- Pie del Modal: Botón Inferior Central -->
+        <footer class="modal-footer footer-center">
+          <button type="button" class="btn-primary" id="btnFeedbackAction">Continuar</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Modal de Bulking -->
+
+    <!-- Barra Flotante de Acciones en Lote (>1 seleccionados) -->
+    <div id="bulk-actions-bar" class="bulk-actions-bar">
+      <div class="bulk-info">
+        <span class="material-symbols-rounded">checklist</span>
+        <span id="bulk-counter-text">0 seleccionados</span>
+      </div>
+
+      <div class="bulk-buttons">
+        <button type="button" id="btn-bulk-desactivar" class="btn-bulk btn-bulk-danger">
+          <span class="material-symbols-rounded">block</span>
+          Desactivar
+        </button>
+        <button type="button" id="btn-bulk-activar" class="btn-bulk btn-bulk-success">
+          <span class="material-symbols-rounded">check_circle</span>
+          Activar
+        </button>
+        <button type="button" id="btn-bulk-deselect" class="icon-btn-bulk" title="Desmarcar todos">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Fin de Modal de Bulking-->
+
+    <!-- HU19C: edición de la ficha de un perro -->
+    <dialog id="dialog-editar-perro" class="dialog-perro" aria-labelledby="editar-perro-titulo">
+      <header class="dialog-header">
+        <h2 id="editar-perro-titulo">Editar perro</h2>
+        <p class="dialog-hint">
+          Los campos con * son obligatorios. Los cambios en fotos y videos se aplican hasta que
+          guardes.
+        </p>
+      </header>
+      <div id="editar-perro-cuerpo" class="dialog-body"></div>
+      <p id="editar-perro-aviso" class="form-notice" role="alert" hidden></p>
+      <footer class="dialog-footer">
+        <button type="button" id="editar-perro-cancelar" class="btn-secundario">Cancelar</button>
+        <button type="button" id="editar-perro-guardar" class="btn-primary" disabled>
+          Guardar cambios
+        </button>
+      </footer>
+    </dialog>
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <script type="module" src="/JS/jsCatalogo/adminPerros.view.js"></script>
+  </body>
+</html>
