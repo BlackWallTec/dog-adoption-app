@@ -1,8 +1,13 @@
 package com.app.android.data.dataSource.dataSourcesCatalogo
 
 import com.app.android.data.dtos.dtosCatalogo.ApiResponseDetailDogDto
+import com.app.android.data.dtos.dtosCatalogo.DogInfoDto
 import retrofit2.http.GET
 import retrofit2.http.Path
+data class PerrosResponse(
+    val success: Boolean,
+    val data: List<DogInfoDto>
+)
 
 interface DogApiService {
     @GET("api/catalogo/cliente/perros")         //
