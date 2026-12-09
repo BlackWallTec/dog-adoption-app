@@ -124,7 +124,7 @@ fun QProgramasPage(
             QInfoMessage(text = message)
         }
 
-        QButton(text = "Mis voluntariados", onClick = onMyVolunteeringClick, fillMaxWidth = true)
+        QButton(text = "Mis programas", onClick = onMyVolunteeringClick, fillMaxWidth = true)
 
         QStateContent(
             isLoading = isLoading,

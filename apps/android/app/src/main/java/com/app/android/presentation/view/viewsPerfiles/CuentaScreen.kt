@@ -19,7 +19,7 @@ fun CuentaScreen(
     onLogin: () -> Unit,
     onDelete: () -> Unit,
     onNavSelect: (Int) -> Unit = {},
-
+    onBack: (() -> Unit)? = null,
 ) {
     if (state.comprobando) {
         InicioSesionScreen(state, onRetry, onCatalog)
@@ -44,6 +44,7 @@ fun CuentaScreen(
         onLogin = onLogin,
         isDeletingAccount = state.eliminando,
         onDeleteAccount = { mostrarConfirmacion = true },
+        onBack = onBack,
         onTabSelected = { onNavSelect(it.ordinal) },
     )
 

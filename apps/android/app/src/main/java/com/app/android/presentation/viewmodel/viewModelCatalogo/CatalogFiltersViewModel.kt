@@ -8,6 +8,7 @@ import com.app.android.domain.entities.entitiesCatalogo.FilterChoice
 import com.app.android.domain.entities.entitiesCatalogo.FilterChoices
 import com.app.android.domain.useCases.useCasesCatalogo.GetFilterChoicesUseCase
 import com.app.android.domain.useCases.useCasesCatalogo.GetFilteredDogsUseCase
+import com.app.android.presentation.util.formatearEdad
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -213,12 +214,7 @@ class CatalogFiltersViewModel
             DogCardUi(
                 id = id,
                 nombre = nombre,
-                edad =
-                    when (edadAnios) {
-                        0 -> "Menos de 1 año"
-                        1 -> "1 año"
-                        else -> "$edadAnios años"
-                    },
+                edad = formatearEdad(edadAnios),
                 sexo = sexo,
                 tamano = tamano,
                 raza = raza,

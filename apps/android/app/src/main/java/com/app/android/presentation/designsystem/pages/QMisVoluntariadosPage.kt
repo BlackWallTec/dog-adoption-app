@@ -45,7 +45,7 @@ fun QMisVoluntariadosPage(
     var programToCancel by remember { mutableStateOf<ProgramaUi?>(null) }
 
     QDetailTemplate(
-        title = "Mis Programas",
+        title = "Mis programas",
         subtitle = "Estas son tus próximas jornadas agendadas.",
         onBack = onBack,
         selectedTab = QTab.Ayudar,

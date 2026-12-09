@@ -2,6 +2,8 @@ package com.app.android.presentation.view.viewsVoluntariado
 
 import com.app.android.domain.entities.entitiesVoluntariado.DetallePrograma
 import com.app.android.domain.entities.entitiesVoluntariado.MarcaPrograma
+import com.app.android.presentation.util.formatearCupo
+import com.app.android.presentation.util.formatearInscritos
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -24,9 +26,8 @@ fun DetallePrograma.horaInicioTexto(): String = FORMATO_HORA.format(programa.fec
 fun DetallePrograma.horaFinTexto(): String = FORMATO_HORA.format(programa.fechaFin)
 
 fun DetallePrograma.cupoTexto(): String {
-    val cupo = programa.cupoMaximo ?: return "$inscritos inscritos · Sin límite de lugares"
-    val disponibles = (cupo - inscritos).coerceAtLeast(0)
-    return "$inscritos/$cupo lugares ocupados · $disponibles disponibles"
+    val cupo = programa.cupoMaximo ?: return "${formatearInscritos(inscritos)} · Sin límite de lugares"
+    return formatearCupo(inscritos, cupo)
 }
 
 fun DetallePrograma.progresoCupo(): Float {

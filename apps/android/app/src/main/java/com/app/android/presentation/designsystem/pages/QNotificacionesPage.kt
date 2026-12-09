@@ -51,7 +51,7 @@ fun QNotificacionesPage(
     modifier: Modifier = Modifier,
 ) {
     QDetailTemplate(
-        title = "Avisos",
+        title = "Notificaciones",
         subtitle = "Novedades de tus solicitudes, donativos y voluntariados.",
         onBack = onBack,
         selectedTab = QTab.Ajustes,
