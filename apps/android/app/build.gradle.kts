@@ -80,7 +80,6 @@ secrets {
 
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
-    implementation("androidx.compose.remote:remote-creation-core:1.0.0-alpha22")
     androidTestImplementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.foundation.layout)
@@ -96,7 +95,6 @@ dependencies {
     // Hilt (Inyección de dependencias)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.hilt.navigation.compose)
 
     // Networking
@@ -116,26 +114,16 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
-    implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    implementation("com.squareup.retrofit2:retrofit:2.9.0")
-    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
 
     // para las imagenes
     implementation("io.coil-kt.coil3:coil-compose:3.6.3") //
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.6.3") //
-    implementation("androidx.hilt:hilt-navigation-compose:1.2.0") //
-    implementation(libs.retrofit)
     implementation(libs.converter.gson)
     implementation(libs.logging.interceptor) // Intercepta los json de llamadas HTTP
-    implementation(libs.coil.compose)
-    implementation(libs.coil)
     implementation("androidx.hilt:hilt-lifecycle-viewmodel-compose:1.3.0")
-    implementation("androidx.compose.material:material-icons-extended")
     implementation(libs.androidx.material.icons.extended)
-    // Hilt
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.compiler)
+
     // Lifecycle + Navigation
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
@@ -143,7 +131,4 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.converter.gson)
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-
-    // test
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
 }
