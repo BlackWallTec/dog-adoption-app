@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="/CSS/layoutAdmin.css" />
     <link rel="stylesheet" href="/CSS/cssCatalogo/adminPerros.css" />
     <link rel="stylesheet" href="/CSS/cssCatalogo/perroForm.css" />
+    <link rel="stylesheet" href="/CSS/cssCatalogo/adminPerrosLote.css" />
 
     <!-- Componentes reutilizables -->
     <script type="module" src="/components/admin-sidebar.js"></script>
@@ -42,14 +43,24 @@
                 Cargando perfiles registrados...
               </p>
             </div>
-            <button
-              type="button"
-              class="button-registrar btn-accion"
-              aria-label="Registrar un perro"
-            >
-              <span class="material-symbols-rounded" aria-hidden="true">add</span>
-              <span>Registrar perro</span>
-            </button>
+            <div class="section-actions">
+              <button
+                type="button"
+                class="button-lote btn-accion"
+                aria-label="Cargar perros por lote"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true">upload_file</span>
+                <span>Carga por lote</span>
+              </button>
+              <button
+                type="button"
+                class="button-registrar btn-accion"
+                aria-label="Registrar un perro"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true">add</span>
+                <span>Registrar perro</span>
+              </button>
+            </div>
           </div>
 
           <!-- Tabla de perros -->
@@ -183,6 +194,42 @@
         <button type="button" id="editar-perro-cancelar" class="btn-secundario">Cancelar</button>
         <button type="button" id="editar-perro-guardar" class="btn-primary" disabled>
           Guardar cambios
+        </button>
+      </footer>
+    </dialog>
+    <!-- M2.6: carga de perros por lote (CSV) -->
+    <dialog id="dialog-lote" class="dialog-perro" aria-labelledby="lote-titulo">
+      <header class="dialog-header">
+        <h2 id="lote-titulo">Carga por lote</h2>
+        <p class="dialog-hint">
+          Descarga el template, borra las filas de ejemplo y escribe un perro por fila. Las fotos se
+          agregan después editando cada perro. Si una fila tiene errores, no se guarda ningún perro.
+        </p>
+      </header>
+      <div class="dialog-body">
+        <div class="lote-pasos">
+          <button type="button" id="lote-template" class="btn-secundario">
+            <span class="material-symbols-rounded" aria-hidden="true">download</span>
+            Descargar template
+          </button>
+          <input type="file" id="lote-archivo" class="lote-input" accept=".csv,text/csv" />
+          <label for="lote-archivo" class="lote-archivo">
+            <span class="material-symbols-rounded" aria-hidden="true">upload_file</span>
+            <span id="lote-archivo-nombre">Selecciona tu archivo .csv</span>
+          </label>
+        </div>
+        <details class="lote-valores">
+          <summary>Valores válidos por columna</summary>
+          <div id="lote-valores-cuerpo">Cargando...</div>
+        </details>
+        <div id="lote-errores" class="lote-errores" role="alert" hidden></div>
+        <div id="lote-previa" class="lote-previa" hidden></div>
+      </div>
+      <p id="lote-aviso" class="form-notice" role="status" hidden></p>
+      <footer class="dialog-footer">
+        <button type="button" id="lote-cancelar" class="btn-secundario">Cancelar</button>
+        <button type="button" id="lote-confirmar" class="btn-primary" disabled>
+          Registrar perros
         </button>
       </footer>
     </dialog>
