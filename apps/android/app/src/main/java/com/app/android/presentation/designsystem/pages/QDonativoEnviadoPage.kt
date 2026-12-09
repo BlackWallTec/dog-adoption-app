@@ -50,7 +50,7 @@ fun QDonativoEnviadoPage(
         notificationCount = notificationCount,
     ) {
         QSuccessHeader(
-            title = "Registramos tu donativo, lo revisaremos pronto.",
+            title = "Registramos tu donativo y lo revisaremos pronto.",
             subtitle = "Estamos revisando tu transferencia. Te avisaremos cuando esté confirmada.",
             modifier = Modifier.padding(top = QSpacing.l),
         )
@@ -73,7 +73,7 @@ fun QDonativoEnviadoPage(
         QInfoMessage(text = "Puedes consultar el estado de tu transferencia en Mis donativos.")
 
         Column(verticalArrangement = Arrangement.spacedBy(QSpacing.m)) {
-            QButton(text = "Volver a Donar", onClick = onDonateAgainClick, fillMaxWidth = true)
+            QButton(text = "Volver a donar", onClick = onDonateAgainClick, fillMaxWidth = true)
             QButton(text = "Ver mis donativos", onClick = onMyDonationsClick, fillMaxWidth = true)
         }
     }

@@ -19,6 +19,7 @@ import com.app.android.domain.entities.entitiesCatalogo.ShareUIState
 import com.app.android.presentation.designsystem.atoms.QStatus
 import com.app.android.presentation.designsystem.model.QMediaItem
 import com.app.android.presentation.designsystem.pages.QDetallePerroPage
+import com.app.android.presentation.util.formatearEdad
 import com.app.android.presentation.viewmodel.viewModelCatalogo.CompartirViewModel
 import com.app.android.presentation.viewmodel.viewModelCatalogo.DogDetailUiState
 import com.app.android.presentation.viewmodel.viewModelCatalogo.DogDetailViewModel
@@ -129,7 +130,7 @@ private fun Dog.toPageContent(): DogPageContent =
                 },
         infoTiles =
             listOf(
-                "Edad" to formatAge(edad),
+                "Edad" to formatearEdad(edad),
                 "Sexo" to sexo.ifBlank { null },
                 "Tamaño" to tamanoNombre.ifBlank { null },
                 "Raza" to razaNombre.ifBlank { null },
@@ -142,13 +143,6 @@ private fun Dog.toPageContent(): DogPageContent =
         characteristics = listOfNotNull(perroCaracterNombre.takeIf { it.isNotBlank() }),
         aboutMe = descripcion,
     )
-
-private fun formatAge(years: Int): String =
-    when (years) {
-        0 -> "Menos de 1 año"
-        1 -> "1 año"
-        else -> "$years años"
-    }
 
 private fun openDogVideo(
     context: Context,

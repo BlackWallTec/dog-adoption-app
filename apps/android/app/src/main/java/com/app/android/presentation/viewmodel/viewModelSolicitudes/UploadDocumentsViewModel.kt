@@ -12,6 +12,7 @@ import com.app.android.domain.useCases.useCasesSolicitudes.GetEdicionUseCase
 import com.app.android.domain.useCases.useCasesSolicitudes.GuardarDocumentosUseCase
 import com.app.android.domain.useCases.useCasesSolicitudes.UploadDocumentUseCase
 import com.app.android.presentation.navigation.Screen
+import com.app.android.presentation.util.formatearTamano
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -142,5 +143,5 @@ class UploadDocumentsViewModel
                 pickedFile = PickedFile(uri = uri, name = nombre, sizeBytes = tamanoBytes, mimeType = mimeType),
             )
 
-        private fun Long.toReadableSize(): String = if (this >= 1_048_576) "%.1f MB".format(this / 1_048_576.0) else "${this / 1024} KB"
+        private fun Long.toReadableSize(): String = formatearTamano(this)
     }

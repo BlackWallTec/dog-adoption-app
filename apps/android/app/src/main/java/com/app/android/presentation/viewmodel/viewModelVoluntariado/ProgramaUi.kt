@@ -5,6 +5,7 @@ import com.app.android.domain.entities.entitiesVoluntariado.VoluntariadoError
 import com.app.android.domain.entities.entitiesVoluntariado.lugaresOcupados
 import com.app.android.domain.entities.entitiesVoluntariado.puedeCancelar
 import com.app.android.domain.entities.entitiesVoluntariado.validarInscripcion
+import com.app.android.presentation.util.formatearCupo
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -70,9 +71,7 @@ private fun botonDe(motivo: VoluntariadoError?): Pair<String, Boolean> =
 // Sin límite: "Sin límite de lugares"
 private fun Programa.cupoTexto(): String {
     val maximo = cupoMaximo ?: return "Sin límite de lugares"
-    val ocupados = lugaresOcupados() ?: 0
-    val disponibles = (maximo - ocupados).coerceAtLeast(0)
-    return "$ocupados/$maximo lugares ocupados · $disponibles disponibles"
+    return formatearCupo(lugaresOcupados() ?: 0, maximo)
 }
 
 // Sin límite = barra vacía; cupo 0 = barra llena (no cabe nadie)

@@ -104,7 +104,7 @@ private fun QDetailTemplatePlainPreview() {
 private fun QDetailTemplatePreview() {
     QarinoTheme {
         QDetailTemplate(
-            title = "Mis Programas",
+            title = "Mis programas",
             subtitle = "Estas son tus próximas jornadas agendadas.",
             onBack = {},
             selectedTab = QTab.Ayudar,
