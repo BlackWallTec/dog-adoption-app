@@ -29,6 +29,11 @@ sealed class Screen(
         fun crearRuta(dogId: String) = "detalle_perro_screen/$dogId"
     }
 
+    // Donativos - HU43: inicio de la pestaña Donar y donar en especie
+    object Donar : Screen("donar_screen")
+
+    object DonarEspecie : Screen("donar_especie_screen")
+
     // Donativos - HU46
     object DonarDinero : Screen("donar_dinero_screen")
 

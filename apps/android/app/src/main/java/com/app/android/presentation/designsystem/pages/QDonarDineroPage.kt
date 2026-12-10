@@ -16,18 +16,19 @@ import com.app.android.presentation.designsystem.molecules.QLabeledTextField
 import com.app.android.presentation.designsystem.molecules.QSection
 import com.app.android.presentation.designsystem.molecules.QUploadButton
 import com.app.android.presentation.designsystem.organisms.QBankDataCard
+import com.app.android.presentation.designsystem.atoms.QText
 import com.app.android.presentation.designsystem.organisms.QTab
-import com.app.android.presentation.designsystem.templates.QMainTabTemplate
+import com.app.android.presentation.designsystem.templates.QDetailTemplate
 import com.app.android.presentation.designsystem.theme.QIcons
 import com.app.android.presentation.designsystem.theme.QarinoTheme
 
 /**
- * Donar dinero (pestaña Donar): botón a "Mis donativos", monto y referencia (estado visual local mientras se
+ * Donar dinero (se entra desde el inicio de Donar, con flecha para regresar): monto y referencia (estado visual local mientras se
  * escriben), datos bancarios copiables, comprobante y botón fijo "Enviar donativo". Los errores de monto y
  * comprobante solo aparecen después del primer intento de envío. Elegir y validar el archivo lo hace quien
  * conecta la página (onPickReceipt); la página solo muestra el nombre o el error.
  *
- * Usa (obligatorio): QMainTabTemplate, QBankDataCard, QUploadButton, QLabeledTextField, QButton.
+ * Usa (obligatorio): QDetailTemplate, QBankDataCard, QUploadButton, QLabeledTextField, QButton.
  * Reemplaza a: DonarDineroScreen (DonarDineroRoute).
  */
 @Composable
@@ -37,7 +38,7 @@ fun QDonarDineroPage(
     onPickReceipt: () -> Unit,
     onCopy: (label: String, value: String) -> Unit,
     onSubmit: (amount: String, reference: String) -> Unit,
-    onMyDonationsClick: () -> Unit,
+    onBack: () -> Unit,
     onTabSelected: (QTab) -> Unit,
     modifier: Modifier = Modifier,
     receiptError: String? = null,
@@ -57,9 +58,10 @@ fun QDonarDineroPage(
     val receiptMessage =
         receiptError ?: if (triedToSend && receiptFileName == null) "Adjunta tu comprobante para enviar el donativo." else null
 
-    QMainTabTemplate(
+    QDetailTemplate(
         title = "Donar dinero",
-        subtitle = "Realiza una transferencia y adjunta tu comprobante para registrar tu donativo.",
+        subtitle = "Volver a Donar",
+        onBack = onBack,
         selectedTab = QTab.Donar,
         onTabSelected = onTabSelected,
         modifier = modifier,
@@ -79,7 +81,7 @@ fun QDonarDineroPage(
             )
         },
     ) {
-        QButton(text = "Ver mis donativos", onClick = onMyDonationsClick, fillMaxWidth = true)
+        QText(text = "Realiza una transferencia y adjunta tu comprobante para registrar tu donativo.")
 
         QLabeledTextField(
             label = "Monto donado",
@@ -141,7 +143,7 @@ private fun QDonarDineroPagePreview() {
             onPickReceipt = {},
             onCopy = { _, _ -> },
             onSubmit = { _, _ -> },
-            onMyDonationsClick = {},
+            onBack = {},
             onTabSelected = {},
         )
     }
@@ -157,7 +159,7 @@ private fun QDonarDineroPageSendingPreview() {
             onPickReceipt = {},
             onCopy = { _, _ -> },
             onSubmit = { _, _ -> },
-            onMyDonationsClick = {},
+            onBack = {},
             onTabSelected = {},
             onRemoveReceipt = {},
             isSending = true,

@@ -256,7 +256,7 @@ private val galleryPages: List<Pair<String, @Composable () -> Unit>> =
                 onPickReceipt = {},
                 onCopy = { _, _ -> },
                 onSubmit = { _, _ -> },
-                onMyDonationsClick = {},
+                onBack = {},
                 onTabSelected = {},
             )
         },
