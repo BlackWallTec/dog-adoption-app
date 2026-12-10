@@ -56,6 +56,7 @@ import com.app.android.presentation.designsystem.atoms.QStatus
 import com.app.android.presentation.designsystem.model.QMediaItem
 import com.app.android.presentation.designsystem.pages.QDetallePerroPage
 import com.app.android.presentation.designsystem.theme.QIcons
+import com.app.android.presentation.util.formatearEdad
 import com.app.android.presentation.viewmodel.viewModelCatalogo.CompartirViewModel
 import com.app.android.presentation.viewmodel.viewModelCatalogo.DogDetailUiState
 import com.app.android.presentation.viewmodel.viewModelCatalogo.DogDetailViewModel
@@ -361,7 +362,7 @@ private fun Dog.toPageContent(): DogPageContent {
                 },
         infoTiles =
             listOf(
-                "Edad" to formatAge(edad),
+                "Edad" to formatearEdad(edad),
                 "Sexo" to sexo.ifBlank { null },
                 "Tamaño" to tamanoNombre.ifBlank { null },
                 "Raza" to razaNombre.ifBlank { null },
@@ -376,9 +377,30 @@ private fun Dog.toPageContent(): DogPageContent {
     )
 }
 
-private fun formatAge(years: Int): String =
-    when (years) {
-        0 -> "Menos de 1 año"
-        1 -> "1 año"
-        else -> "$years años"
+private fun formatAge(years: Int): String = when (years) {
+    0 -> "Menos de 1 año"
+    1 -> "1 año"
+    else -> "$years años"
+}
+
+private fun openDogVideo(
+    context: Context,
+    videoUrl: String,
+) {
+    val uri = Uri.parse(videoUrl.trim())
+    if ((uri.scheme == "https" || uri.scheme == "http") && !uri.host.isNullOrBlank()) {
+        try {
+            val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "video/*")
+            context.startActivity(intent)
+            return
+        } catch (_: ActivityNotFoundException) {
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                return
+            } catch (_: ActivityNotFoundException) {
+            }
+        }
     }
+    Toast.makeText(context, "No se puede abrir el video", Toast.LENGTH_SHORT).show()
+}
+

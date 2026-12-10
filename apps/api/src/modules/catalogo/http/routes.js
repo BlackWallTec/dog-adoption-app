@@ -67,6 +67,15 @@ router.get("/admin/perros", soloAdmin, limitarLecturaAdmin, adminController.getP
 // POST /api/catalogo/admin/perros
 router.post("/admin/perros", soloAdmin, limitarEscrituraAdmin, adminController.postNuevoPerro);
 
+// carga de perros por lote (CSV). Todo o nada.
+// POST /api/catalogo/admin/perros/lote
+router.post(
+  "/admin/perros/lote",
+  soloAdmin,
+  limitarOperacionCostosaAdmin,
+  adminController.postLotePerros,
+);
+
 // GET /api/catalogo/admin/perros/:id
 router.get(
   "/admin/perros/:id",

@@ -28,6 +28,7 @@ import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTextStyle
 import com.app.android.presentation.designsystem.theme.QTheme
 import com.app.android.presentation.designsystem.theme.QarinoTheme
+import com.app.android.presentation.util.formatearMonto
 
 /**
  * Mis donativos: lista de transferencias registradas con monto, fecha y estado. Si el donativo ya está
@@ -123,7 +124,7 @@ private fun DonationCard(
                 horizontalArrangement = Arrangement.spacedBy(QSpacing.s),
             ) {
                 QText(
-                    text = "$" + "%,.2f".format(donation.monto) + " MXN",
+                    text = formatearMonto(donation.monto),
                     style = QTextStyle.Title,
                     maxLines = 1,
                     modifier = Modifier.weight(1f),

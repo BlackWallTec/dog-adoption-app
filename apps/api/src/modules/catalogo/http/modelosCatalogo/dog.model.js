@@ -245,6 +245,17 @@ class DogModel {
     return data[0]; // Retorna el primer elemento del array de datos insertados
   }
 
+  // guarda todos los perros del lote en una sola transacción (todo o nada).
+  static async createDogsLote(perros) {
+    const { data, error } = await supabaseAdmin.rpc("insert_perros_lote", { payload: perros });
+
+    if (error) {
+      throw new Error(`Error al crear el lote: ${error.message}`);
+    }
+
+    return data ?? [];
+  }
+
   static async desactivarPerro(id) {
     const { data, error } = await supabaseAdmin
       .from("perro")

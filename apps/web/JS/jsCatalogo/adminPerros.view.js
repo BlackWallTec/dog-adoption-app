@@ -9,6 +9,7 @@ import {
   crearWidgetAlmacenamiento,
   inicializarWidgetAlmacenamiento,
 } from "./almacenamientoWidget.js";
+import { initCargaLote } from "./adminPerros.lote.js";
 import { escaparHtml } from "./perroForm.js";
 import * as apiService from "./ModalsJS/Api.service.js";
 import {
@@ -86,6 +87,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   //4. Inicializar Bulking setup
   inicializarSeleccionLote();
+
+  //5. M2.6: Carga por lote (CSV)
+  const cargaLote = initCargaLote({ onExito: () => cargarPerros() });
+  document.querySelector(".button-lote")?.addEventListener("click", () => cargaLote.abrir());
 });
 
 // Referencias a elementos del DOM

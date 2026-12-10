@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.app.android.domain.entities.entitiesDonativos.ConstanciaArchivo
 import com.app.android.presentation.designsystem.pages.QDatosFiscalesPage
+import com.app.android.presentation.util.formatearTamano
 import com.app.android.presentation.viewmodel.viewModelDonativos.DatosFiscalesUiState
 import com.app.android.presentation.viewmodel.viewModelDonativos.DatosFiscalesViewModel
 import com.app.android.presentation.viewmodel.viewModelDonativos.GuardarDatosFiscalesUiState
@@ -57,7 +58,7 @@ fun DatosFiscalesRoute(
                         .onSuccess {
                             viewModel.onConstanciaSeleccionada(
                                 ConstanciaArchivo(nombre = it.nombre, tipo = it.tipo, bytes = it.bytes),
-                                "%.1f MB · Lista para guardar".format(it.bytes.size / 1_048_576.0),
+                                "${formatearTamano(it.bytes.size.toLong())} · Lista para guardar",
                             )
                         }.onFailure { viewModel.onConstanciaInvalida(it.message ?: "No se pudo leer el archivo.") }
                 }

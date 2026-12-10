@@ -8,6 +8,8 @@ import { validarSubida } from "./uploadValidation.js";
 import { getTokenFromReq } from "../../../utils/getTokenFromReq.js";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { validarLote } from "./loteValidation.js";
+import { supabaseAdmin } from "../../../config/supabaseClient.js"; //Client de Supabase para operaciones directas si es necesario
 
 import { r2Client, R2_BUCKET_NAME, R2_PUBLIC_URL } from "../../../config/r2Client.js"; // Cliente de R2 para subir archivos a Cloudflare R2
 
@@ -357,6 +359,51 @@ export const postNuevoPerro = async (req, res) => {
     });
   }
 };
+
+// POST Carga por lote
+export const postLotePerros = async (req, res) => {
+  try {
+    const filas = req.body?.perros;
+    if (!Array.isArray(filas)) {
+      return res.status(400).json({
+        success: false,
+        message: "Envía la lista de perros en el campo 'perros'.",
+      });
+    }
+
+    // Catálogos actuales: si mañana agregan una raza, el lote ya la reconoce.
+    const [razas, tamanos, caracteres] = await Promise.all([
+      breedModel.getBreeds(),
+      sizeModel.getSizes(),
+      behaviourModel.getBehaviours(),
+    ]);
+
+    const { errores, perros } = validarLote(filas, { razas, tamanos, caracteres });
+
+    if (errores.length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: "El archivo tiene errores. No se guardó ningún perro.",
+        errores,
+      });
+    }
+
+    const creados = await dogModel.createDogsLote(perros);
+
+    return res.status(201).json({
+      success: true,
+      message: `Se registraron ${creados.length} perros.`,
+      data: creados,
+    });
+  } catch (error) {
+    console.error("Error en carga por lote:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "No se pudo guardar el lote. No se guardó ningún perro.",
+    });
+  }
+};
+// ===== Fin M2.6 ====
 
 // ===== Fin Función POST Nuevo Perro ====
 

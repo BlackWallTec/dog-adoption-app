@@ -8,6 +8,7 @@ import com.app.android.domain.repoInterface.repoIntSolicitudes.BorradorRepositor
 import com.app.android.domain.repoInterface.repoIntSolicitudes.NoEditableException
 import com.app.android.domain.useCases.useCasesCatalogo.GetDogByIdUseCase
 import com.app.android.domain.useCases.useCasesSolicitudes.EnviarSolicitudUseCase
+import com.app.android.presentation.util.formatearEdad
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,7 +56,7 @@ class ConfirmarSolicitudViewModel
                             _mascota.value =
                                 MascotaResumen(
                                     nombre = perro.nombre,
-                                    detalle = "${perro.edad ?: 0} años · ${perro.sexo}",
+                                    detalle = "${formatearEdad(perro.edad)} · ${perro.sexo}",
                                     raza = "${perro.razaNombre} · Querétaro",
                                     fotoUrl = perro.multimedia.firstOrNull()?.url,
                                 )

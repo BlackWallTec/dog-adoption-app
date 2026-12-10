@@ -195,3 +195,20 @@ export async function fetchBulkActivationToggle(idList, action) {
     throw error;
   }
 }
+
+// manda las filas del CSV. Si el backend responde con errores, se adjuntan al Error.
+export async function cargarLotePerros(filas) {
+  const response = await fetch(`${API_BASE_URL}/perros/lote`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ perros: filas }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.message || `Error en el servidor: ${response.status}`);
+    error.errores = data.errores ?? [];
+    throw error;
+  }
+  return data;
+}

@@ -20,6 +20,7 @@ import com.app.android.presentation.designsystem.templates.QStateContent
 import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTextStyle
 import com.app.android.presentation.designsystem.theme.QarinoTheme
+import com.app.android.presentation.util.formatearEdad
 
 private const val TOTAL_STEPS = 6
 private const val OCCUPATION_MAX_LENGTH = 100
@@ -75,7 +76,7 @@ fun QDatosGeneralesPage(
                         fields =
                             listOf(
                                 Triple("Nombre", data.nombreCompleto, null),
-                                Triple("Edad", age?.let { "$it años" }.orEmpty(), birthText(data.fechaNacimiento)),
+                                Triple("Edad", age?.let { formatearEdad(it) }.orEmpty(), birthText(data.fechaNacimiento)),
                                 Triple("Domicilio", data.domicilio, null),
                                 Triple("Delegación/Municipio", data.municipio, null),
                                 Triple("Teléfono", data.telefono, null),
