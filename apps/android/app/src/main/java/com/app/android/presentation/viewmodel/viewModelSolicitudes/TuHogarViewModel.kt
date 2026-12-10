@@ -1,8 +1,8 @@
 package com.app.android.presentation.viewmodel.viewModelSolicitudes
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.app.android.AppLog
 import com.app.android.domain.entities.entitiesSolicitudes.TuHogar
 import com.app.android.domain.useCases.useCasesSolicitudes.GetTuHogarUseCase
 import com.app.android.domain.useCases.useCasesSolicitudes.GuardarTuHogarUseCase
@@ -51,7 +51,7 @@ class TuHogarViewModel
                 _uiState.value = TuHogarUiState.Success(datos = getTuHogarUseCase())
             } catch (e: Exception) {
                 _uiState.value = TuHogarUiState.Error("No se pudieron cargar tus respuestas.")
-                Log.e("SOLICITUDES", "Error al cargar tu hogar: ${e.message}", e)
+                AppLog.e("SOLICITUDES", "Error al cargar tu hogar: ${e.message}", e)
             }
         }
 

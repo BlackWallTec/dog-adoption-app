@@ -1,8 +1,8 @@
 package com.app.android.presentation.viewmodel.viewModelDonativos
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.app.android.AppLog
 import com.app.android.domain.entities.entitiesDonativos.ComprobanteArchivo
 import com.app.android.domain.useCases.useCasesDonativos.RegistrarDonativoUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -49,7 +49,7 @@ class DonarDineroViewModel
                     _uiState.value = DonarDineroUiState.Enviado(monto)
                 } catch (e: Exception) {
                     _uiState.value = DonarDineroUiState.Error("No se pudo enviar tu donativo. Intenta de nuevo.")
-                    Log.e("DONATIVOS", "Error al registrar el donativo: ${e.message}", e)
+                    AppLog.e("DONATIVOS", "Error al registrar el donativo: ${e.message}", e)
                 }
             }
         }

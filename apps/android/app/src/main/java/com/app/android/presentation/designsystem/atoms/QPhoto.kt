@@ -21,11 +21,12 @@ import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.app.android.AppLog
 import com.app.android.presentation.designsystem.theme.QRadius
 import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTheme
 import com.app.android.presentation.designsystem.theme.QarinoTheme
-import android.util.Log
+
 private val PREVIEW_SIZE = 120.dp
 
 /**
@@ -73,7 +74,7 @@ fun QPhoto(
             fallback = placeholder,
             contentScale = ContentScale.Crop,
             onError = { state ->
-                Log.e("QPhoto", "url=$model", state.result.throwable)
+                AppLog.e("QPhoto", "url=$model", state.result.throwable)
             },
         )
     }

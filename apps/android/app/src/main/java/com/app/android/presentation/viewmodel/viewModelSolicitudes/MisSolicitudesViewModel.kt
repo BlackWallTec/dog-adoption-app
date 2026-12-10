@@ -1,8 +1,8 @@
 package com.app.android.presentation.viewmodel.viewModelSolicitudes
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.app.android.AppLog
 import com.app.android.domain.repoInterface.repoIntSolicitudes.NoEditableException
 import com.app.android.domain.useCases.useCasesSolicitudes.GetMisSolicitudesUseCase
 import com.app.android.domain.useCases.useCasesSolicitudes.IniciarEdicionUseCase
@@ -41,7 +41,7 @@ class MisSolicitudesViewModel
                 } catch (e: CancellationException) {
                     throw e // Si se cancela la corrutina no es un error de pantalla
                 } catch (e: Exception) {
-                    Log.e("SOLICITUDES", "Error al cargar mis solicitudes: ${e.message} ", e)
+                    AppLog.e("SOLICITUDES", "Error al cargar mis solicitudes: ${e.message} ", e)
                     _uiState.value =
                         MisSolicitudesUiState.Error(
                             "No se pudieron cargar tus solicitudes. Revisa tu conexión e inténtalo de nuevo.",
@@ -66,7 +66,7 @@ class MisSolicitudesViewModel
                     _edicionState.value = EdicionUiState.NoEditable("Esta solicitud ya no se puede editar.")
                     onLoadSolicitudes()
                 } catch (e: Exception) {
-                    Log.e("SOLICITUDES", "Error al iniciar la edición: ${e.message}", e)
+                    AppLog.e("SOLICITUDES", "Error al iniciar la edición: ${e.message}", e)
                     _edicionState.value =
                         EdicionUiState.Error("No se pudo abrir tu solicitud. Revisa tu conexión e inténtalo de nuevo.")
                 }

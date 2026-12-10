@@ -1,7 +1,7 @@
 package com.app.android.presentation.viewmodel.viewModelSolicitudes
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
+import com.app.android.AppLog
 import com.app.android.domain.entities.entitiesSolicitudes.Compromiso
 import com.app.android.domain.useCases.useCasesSolicitudes.CompromisoErrors
 import com.app.android.domain.useCases.useCasesSolicitudes.GetCompromisoUseCase
@@ -68,7 +68,7 @@ class CompromisoViewModel
                 }
             } catch (e: Exception) {
                 _uiState.value = CompromisoUiState.Error("No se pudieron cargar tus respuestas.")
-                Log.e("SOLICITUDES", "Error al cargar compromiso: ${e.message}", e)
+                AppLog.e("SOLICITUDES", "Error al cargar compromiso: ${e.message}", e)
             }
         }
 
