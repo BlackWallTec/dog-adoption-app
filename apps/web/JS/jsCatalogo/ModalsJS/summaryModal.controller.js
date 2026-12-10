@@ -210,15 +210,19 @@ export function initDogSummaryModal({ onBack, onSuccess, onError }) {
     ui.btnConfirm.disabled = true;
     if (ui.btnClose) ui.btnClose.disabled = true;
     if (ui.btnBack) ui.btnBack.disabled = true;
-    ui.btnConfirm.innerHTML = `<span class="material-icons-round">sync</span> Guardando...`;
+    const archivosPendientes = currentData.archivos_multimedia ?? [];
+    ui.btnConfirm.innerHTML = `<span class="material-icons-round">sync</span> ${
+      archivosPendientes.length > 0 ? "Subiendo archivos..." : "Guardando ficha..."
+    }`;
     let saveCompleted = false;
 
     try {
       const urlsSubidas = [];
       const multimedia = [];
 
-      if (currentData.archivos_multimedia && currentData.archivos_multimedia.length > 0) {
-        for (const file of currentData.archivos_multimedia) {
+      if (archivosPendientes.length > 0) {
+        for (const file of archivosPendientes) {
+          ui.btnConfirm.innerHTML = `<span class="material-icons-round">sync</span> Subiendo archivos...`;
           const subido = await apiService.subirArchivoMultimedia(
             file,
             idPerroTemporal,
@@ -236,6 +240,7 @@ export function initDogSummaryModal({ onBack, onSuccess, onError }) {
       };
 
       delete payloadFinal.archivos_multimedia;
+      ui.btnConfirm.innerHTML = `<span class="material-icons-round">sync</span> Guardando ficha...`;
       await apiService.guardarPerroBD(payloadFinal);
       saveCompleted = true;
     } catch (error) {

@@ -1,11 +1,21 @@
 import { crearPaginaInicio } from "./inicio.js";
 import { COPY, ENLACE_CALENDARIO, textoActualizado, textoPieBandeja } from "./inicio.presentar.js";
+import {
+  crearWidgetAlmacenamiento,
+  inicializarWidgetAlmacenamiento,
+} from "../jsCatalogo/almacenamientoWidget.js";
 
 const raiz = document.querySelector(".qa-page");
 const pagina = crearPaginaInicio();
+const almacenamiento = crearWidgetAlmacenamiento({
+  id: "almacenamiento-widget-inicio",
+  variante: "inicio",
+});
+const refrescarAlmacenamiento = inicializarWidgetAlmacenamiento(almacenamiento);
 
 pagina.suscribir(pintar);
 void pagina.iniciar();
+void refrescarAlmacenamiento();
 
 /**
  * @param {string} tag
@@ -86,7 +96,7 @@ function pintar(estado) {
         : [
             encabezado(estado, falloAlguno),
             indicadores(estado.resumen),
-            cuerpo(estado, jornadaHref),
+            cuerpo(estado, jornadaHref, almacenamiento),
           ],
     ),
   );
@@ -190,11 +200,12 @@ function indicadores(resumen) {
   return seccion;
 }
 
-function cuerpo(estado, jornadaHref) {
+function cuerpo(estado, jornadaHref, almacenamientoWidget) {
   return nodo("div", { class: "qa-dashboard__cuerpo" }, [
     bandeja(estado.pendientes),
     nodo("div", { class: "qa-pila" }, [
       agenda(estado.agenda, jornadaHref),
+      almacenamientoWidget,
       perro(estado.destacado),
     ]),
   ]);

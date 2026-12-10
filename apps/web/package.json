@@ -12,6 +12,7 @@
   "dependencies": {
     "@qarino/shared": "workspace:*",
     "fullcalendar": "catalog:",
+    "mp4-muxer": "catalog:",
     "temporal-polyfill": "catalog:"
   },
   "devDependencies": {

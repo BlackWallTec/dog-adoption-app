@@ -13,6 +13,11 @@ export function initDropzone({ onFilesChanged, onProcessingChanged }) {
   if (!dropzone || !fileInput || !progressList) return null;
 
   fileInput.accept = ACCEPT;
+  const estadoProcesamiento = document.createElement("p");
+  estadoProcesamiento.setAttribute("role", "status");
+  estadoProcesamiento.setAttribute("aria-live", "polite");
+  estadoProcesamiento.hidden = true;
+  progressList.before(estadoProcesamiento);
 
   let archivosEnMemoria = [];
   const urlsTemporales = new Map();
@@ -69,6 +74,8 @@ export function initDropzone({ onFilesChanged, onProcessingChanged }) {
       mostrarAvisos([`No se pudieron preparar los archivos: ${error.message}`]);
     } finally {
       procesando = false;
+      estadoProcesamiento.textContent = "";
+      estadoProcesamiento.hidden = true;
       onProcessingChanged?.(false);
     }
   }
@@ -89,7 +96,12 @@ export function initDropzone({ onFilesChanged, onProcessingChanged }) {
     const errores = [];
     for (const original of files) {
       try {
-        const file = await prepararArchivoMultimedia(original);
+        const file = await prepararArchivoMultimedia(original, {
+          onProgress: (texto) => {
+            estadoProcesamiento.textContent = texto;
+            estadoProcesamiento.hidden = false;
+          },
+        });
         agregarVistaPrevia(file);
       } catch (error) {
         errores.push(`${original.name}: ${error.message}`);
@@ -184,6 +196,8 @@ export function initDropzone({ onFilesChanged, onProcessingChanged }) {
       urlsTemporales.clear();
       fileInput.value = "";
       progressList.innerHTML = "";
+      estadoProcesamiento.textContent = "";
+      estadoProcesamiento.hidden = true;
       avisoValidacion = null;
     },
   };

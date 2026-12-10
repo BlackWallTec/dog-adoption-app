@@ -36,7 +36,10 @@ vi.mock("../../src/modules/catalogo/http/modelosCatalogo/breed.model.js", () => 
   default: {},
 }));
 
-import { obtenerUrlSubidaMultimedia } from "../../src/modules/catalogo/http/catalogAdmin.controller.js";
+import {
+  getUsoAlmacenamientoAdmin,
+  obtenerUrlSubidaMultimedia,
+} from "../../src/modules/catalogo/http/catalogAdmin.controller.js";
 
 function crearRes() {
   return { status: vi.fn().mockReturnThis(), json: vi.fn().mockReturnThis() };
@@ -61,8 +64,8 @@ describe("obtenerUrlSubidaMultimedia", () => {
     res = crearRes();
   });
 
-  test("rechaza con 507 si el total más el archivo excede 9.5 GB", async () => {
-    getTotalMultimediaBytes.mockResolvedValue(9_500_000_000 - 99);
+  test("rechaza con 507 si el total más el archivo excede 9.5 GiB", async () => {
+    getTotalMultimediaBytes.mockResolvedValue(10_200_547_328 - 99);
 
     await obtenerUrlSubidaMultimedia(req, res);
 
@@ -72,7 +75,7 @@ describe("obtenerUrlSubidaMultimedia", () => {
   });
 
   test("firma el PutObject por 300 segundos al no superar la cuota", async () => {
-    getTotalMultimediaBytes.mockResolvedValue(9_500_000_000 - 100);
+    getTotalMultimediaBytes.mockResolvedValue(10_200_547_328 - 100);
 
     await obtenerUrlSubidaMultimedia(req, res);
 
@@ -88,5 +91,33 @@ describe("obtenerUrlSubidaMultimedia", () => {
       { expiresIn: 300 },
     );
     expect(res.status).toHaveBeenCalledWith(200);
+  });
+
+  test("devuelve el uso, disponible y porcentaje de almacenamiento", async () => {
+    getTotalMultimediaBytes.mockResolvedValue(12_582_912);
+
+    await getUsoAlmacenamientoAdmin({}, res);
+
+    expect(getTotalMultimediaBytes).toHaveBeenCalledOnce();
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith({
+      usadoBytes: 12_582_912,
+      limiteBytes: 10_200_547_328,
+      disponibleBytes: 10_187_964_416,
+      porcentaje: 0.12,
+    });
+  });
+
+  test("responde 500 si hay registros sin tamaño calculado", async () => {
+    getTotalMultimediaBytes.mockRejectedValue(
+      Object.assign(new Error("sin tamaño"), { code: "MULTIMEDIA_TAMANO_NO_CALCULADO" }),
+    );
+
+    await getUsoAlmacenamientoAdmin({}, res);
+
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({
+      error: "Existen registros de multimedia sin tamaño calculado.",
+    });
   });
 });

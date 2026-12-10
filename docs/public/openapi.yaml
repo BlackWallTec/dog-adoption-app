@@ -989,6 +989,52 @@ paths:
   # ============================================================
   # CATÁLOGO
   # ============================================================
+  /api/catalogo/admin/almacenamiento:
+    get:
+      tags: [Catálogo]
+      operationId: obtenerUsoAlmacenamientoMultimedia
+      summary: Consultar uso de almacenamiento multimedia
+      description: |
+        Devuelve el uso registrado de multimedia y el límite de 10,200,547,328 bytes. Solo para `Administrador`
+        o `Root` con sesión activa.
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
+      responses:
+        "200":
+          description: Uso de almacenamiento calculado.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [usadoBytes, limiteBytes, disponibleBytes, porcentaje]
+                properties:
+                  usadoBytes:
+                    type: integer
+                    example: 12582912
+                  limiteBytes:
+                    type: integer
+                    example: 10200547328
+                  disponibleBytes:
+                    type: integer
+                    example: 10187964416
+                  porcentaje:
+                    type: number
+                    description: Porcentaje usado, redondeado a dos decimales.
+                    example: 0.12
+        "401":
+          $ref: "#/components/responses/NoAutenticadoSimple"
+        "403":
+          $ref: "#/components/responses/SinPermisos"
+        "500":
+          description: No se pudo calcular el almacenamiento o existen filas sin tamaño registrado.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorSimple"
+              example:
+                error: Existen registros de multimedia sin tamaño calculado.
+
   /api/catalogo/admin/solicitar-subida:
     post:
       tags: [Catálogo]
@@ -1002,7 +1048,7 @@ paths:
         El archivo queda en la clave `perros/{id_perro_temporal}/{marca de tiempo}_{nombreArchivo}`. Solo se
         permiten WebP (`image/webp`, máximo 1 MiB) y MP4 (`video/mp4`, máximo 12 MiB). El servidor consulta
         `multimedia_bytes_total()` antes de firmar y responde `507` si el total más el tamaño declarado supera
-        9.5 GB. Al registrar multimedia, vuelve a comprobar en R2 el tamaño real del objeto.
+        10,200,547,328 bytes (9.5 GiB). Al registrar multimedia, vuelve a comprobar en R2 el tamaño real del objeto.
       security:
         - BearerAuth: []
         - CookieAuth: []
@@ -1032,7 +1078,7 @@ paths:
         "400":
           $ref: "#/components/responses/ErrorSimpleBadRequest"
         "507":
-          description: El total de almacenamiento multimedia excedería 9.5 GB.
+          description: El total de almacenamiento multimedia excedería 10,200,547,328 bytes (9.5 GiB).
           content:
             application/json:
               schema:

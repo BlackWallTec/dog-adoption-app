@@ -11,6 +11,8 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 import { r2Client, R2_BUCKET_NAME, R2_PUBLIC_URL } from "../../../config/r2Client.js"; // Cliente de R2 para subir archivos a Cloudflare R2
 
+const LIMITE_ALMACENAMIENTO_MULTIMEDIA_BYTES = 10_200_547_328;
+
 //===== Funciones de Subida de Documentos SUPEROPTIMIZADOS a Cloudflare R2 ====
 // El archivo va directo del navegador a Storage; aquí solo se validan sus datos antes de firmar.
 // Ruta de llamada
@@ -28,12 +30,10 @@ export const obtenerUrlSubidaMultimedia = async (req, res) => {
       return res.status(400).json({ error: errorValidacion });
     }
 
-    // 9.5 GB decimales. Si el requisito era 9.5 GiB, cambia la constante.
-    const MAX_BYTES = 9_500_000_000;
     const bytesActuales = await multimediaModel.getTotalMultimediaBytes();
 
     // Se incluye el tamaño solicitado, no solo el total ya guardado.
-    if (bytesActuales + tamanoBytes > MAX_BYTES) {
+    if (bytesActuales + tamanoBytes > LIMITE_ALMACENAMIENTO_MULTIMEDIA_BYTES) {
       return res.status(507).json({
         error: "Se alcanzó el límite de almacenamiento multimedia.",
       });
@@ -83,6 +83,31 @@ export const getPerrosAdmin = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: error.message || "Error interno al consultar los perros.",
+    });
+  }
+};
+
+export const getUsoAlmacenamientoAdmin = async (req, res) => {
+  try {
+    const usadoBytes = await multimediaModel.getTotalMultimediaBytes();
+    const limiteBytes = LIMITE_ALMACENAMIENTO_MULTIMEDIA_BYTES;
+
+    return res.status(200).json({
+      usadoBytes,
+      limiteBytes,
+      disponibleBytes: Math.max(0, limiteBytes - usadoBytes),
+      porcentaje: Number(((usadoBytes / limiteBytes) * 100).toFixed(2)),
+    });
+  } catch (error) {
+    if (error.code === "MULTIMEDIA_TAMANO_NO_CALCULADO") {
+      return res.status(500).json({
+        error: "Existen registros de multimedia sin tamaño calculado.",
+      });
+    }
+
+    console.error("Error al consultar el almacenamiento multimedia:", error.message);
+    return res.status(500).json({
+      error: "No se pudo consultar el almacenamiento multimedia.",
     });
   }
 };

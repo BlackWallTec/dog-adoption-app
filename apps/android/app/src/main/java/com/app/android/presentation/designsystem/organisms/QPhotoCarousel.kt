@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -80,6 +82,7 @@ fun QPhotoCarousel(
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
+
                 is QMediaItem.Video -> {
                     Box(
                         modifier =
@@ -90,9 +93,16 @@ fun QPhotoCarousel(
                         contentAlignment = Alignment.Center,
                     ) {
                         QPhoto(
-                            model = item.thumbnailUrl,
+                            model = item.thumbnailUrl ?: com.app.android.R.drawable.logo,
+                            placeholder = painterResource(com.app.android.R.drawable.logo),
                             contentDescription = null,
                             modifier = Modifier.fillMaxSize(),
+                        )
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .background(Color.Black.copy(alpha = 0.35f)),
                         )
                         QIcon(
                             icon = QIcons.Play,

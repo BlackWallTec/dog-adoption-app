@@ -252,7 +252,9 @@ class MultimediaModel {
     }
 
     if (data === null || data === undefined) {
-      throw new Error("No se puede calcular la cuota: hay multimedia sin tamano_bytes.");
+      throw Object.assign(new Error("Existen registros de multimedia sin tamaño calculado."), {
+        code: "MULTIMEDIA_TAMANO_NO_CALCULADO",
+      });
     }
 
     const total = Number(data);

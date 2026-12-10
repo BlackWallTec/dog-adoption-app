@@ -141,8 +141,8 @@ async function cargar() {
 // en la ficha. Lanza un Error con mensaje legible si alguno falla.
 async function subirArchivosNuevos(archivos) {
   const subidos = [];
-  for (const [indice, archivo] of archivos.entries()) {
-    btnGuardar.textContent = `Subiendo ${indice + 1}/${archivos.length}…`;
+  for (const archivo of archivos) {
+    btnGuardar.textContent = "Subiendo archivos...";
     subidos.push(await subirArchivoMultimedia(archivo, idActual, archivosSubidos));
   }
   return subidos;
@@ -166,7 +166,7 @@ function ponerGuardando(valor) {
   guardando = valor;
   btnGuardar.disabled = valor;
   btnCancelar.disabled = valor;
-  btnGuardar.textContent = valor ? "Guardando…" : "Guardar cambios";
+  btnGuardar.textContent = valor ? "Guardando ficha..." : "Guardar cambios";
 }
 
 // Junta el aviso del servidor con los errores de campos que el formulario no tiene a la vista.
