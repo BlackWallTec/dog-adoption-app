@@ -1,26 +1,24 @@
-// Validación de los datos que se piden antes de firmar una URL de subida al catálogo.
-// El tamaño y el tipo son los que declara el cliente: el límite que de verdad se aplica al
-// archivo es el del bucket multimedia_perros (file_size_limit y allowed_mime_types).
-const MB = 1024 * 1024;
+// Valida lo que declara el cliente antes de generar la URL.
+// Esta validación no demuestra que el contenido real del objeto coincida.
+const MiB = 1024 * 1024;
 
-const FORMATOS = {
-  jpg: { mime: "image/jpeg", maxBytes: 10 * MB },
-  jpeg: { mime: "image/jpeg", maxBytes: 10 * MB },
-  mp4: { mime: "video/mp4", maxBytes: 50 * MB },
-  mov: { mime: "video/quicktime", maxBytes: 50 * MB },
+export const FORMATOS_MULTIMEDIA = {
+  webp: { mime: "image/webp", tipo: "imagen", maxBytes: 1 * MiB },
+  mp4: { mime: "video/mp4", tipo: "video", maxBytes: 12 * MiB },
 };
 
 const NOMBRE_MAX = 200;
-// UUID de la ficha (edición) o "registro-<timestamp>" (alta). Sin "/" ni "..".
+
+// UUID de la ficha o "registro-<timestamp>". No acepta rutas ni puntos dobles.
 const ID_CARPETA = /^[A-Za-z0-9-]{1,64}$/;
 
-// Devuelve { error } o { idCarpeta, nombre, mime }.
 export function validarSubida(body) {
   const { id_perro_temporal, nombreArchivo, tipoMime, tamanoBytes } = body ?? {};
 
   if (typeof id_perro_temporal !== "string" || !ID_CARPETA.test(id_perro_temporal)) {
     return { error: "id_perro_temporal no es válido." };
   }
+
   if (
     typeof nombreArchivo !== "string" ||
     !nombreArchivo ||
@@ -31,15 +29,20 @@ export function validarSubida(body) {
   }
 
   const extension = nombreArchivo.includes(".") ? nombreArchivo.split(".").pop().toLowerCase() : "";
-  const formato = Object.hasOwn(FORMATOS, extension) ? FORMATOS[extension] : null;
+  const formato = Object.hasOwn(FORMATOS_MULTIMEDIA, extension)
+    ? FORMATOS_MULTIMEDIA[extension]
+    : null;
+
   if (!formato || tipoMime !== formato.mime) {
-    return { error: "Formato no permitido. Usa JPG, MP4 o MOV." };
+    return { error: "Formato no permitido. Usa WEBP o MP4." };
   }
-  if (!Number.isInteger(tamanoBytes) || tamanoBytes <= 0) {
+
+  if (!Number.isSafeInteger(tamanoBytes) || tamanoBytes <= 0) {
     return { error: "tamanoBytes no es válido." };
   }
+
   if (tamanoBytes > formato.maxBytes) {
-    return { error: `El archivo supera los ${formato.maxBytes / MB} MB.` };
+    return { error: `El archivo supera el límite de ${formato.maxBytes / MiB} MiB.` };
   }
 
   const nombre = nombreArchivo
@@ -47,5 +50,11 @@ export function validarSubida(body) {
     .replace(/\p{Diacritic}/gu, "")
     .replace(/[^a-zA-Z0-9._-]+/g, "_");
 
-  return { idCarpeta: id_perro_temporal, nombre, mime: formato.mime };
+  // Devolvemos también el tamaño declarado para la comprobación de cuota previa.
+  return {
+    idCarpeta: id_perro_temporal,
+    nombre,
+    mime: formato.mime,
+    tamanoBytes,
+  };
 }

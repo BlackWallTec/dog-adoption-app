@@ -12,6 +12,11 @@ vi.mock("../../src/config/supabaseClient.js", () => ({
   supabase: { from: vi.fn() },
   supabaseAdmin: { from: vi.fn(), storage: { from: vi.fn() } },
 }));
+vi.mock("../../src/config/r2Client.js", () => ({
+  r2Client: { send: vi.fn() },
+  R2_BUCKET_NAME: "bucket-test",
+  R2_PUBLIC_URL: "https://cdn.test",
+}));
 vi.mock("../../src/modules/catalogo/http/modelosCatalogo/dog.model.js", () => ({
   default: {
     updateDog: mocks.updateDog,
@@ -111,7 +116,7 @@ describe("HU19C: PATCH /api/catalogo/admin/perros/:id", () => {
     const orden = [];
     mocks.removeDogMultimedia.mockImplementation(async () => orden.push("quitar"));
     mocks.addDogMultimediaBulk.mockImplementation(async () => orden.push("agregar"));
-    const nuevas = [{ url: "https://x/a.jpg", tipo: "imagen" }];
+    const nuevas = [{ url: "https://cdn.test/perros/p/a.webp", tipo: "imagen" }];
 
     await patch({ multimedia_eliminar: [ID_B], multimedia_agregar: nuevas });
 
@@ -127,7 +132,7 @@ describe("HU19C: PATCH /api/catalogo/admin/perros/:id", () => {
       cuidado_especial: "Medicación diaria.",
       caracteres: [ID_A],
       multimedia_eliminar: [ID_A],
-      multimedia_agregar: [{ url: "https://x/v.mp4", tipo: "video" }],
+      multimedia_agregar: [{ url: "https://cdn.test/perros/p/v.mp4", tipo: "video" }],
     });
 
     expect(mocks.updateDog).toHaveBeenCalledWith(ID, {
@@ -198,5 +203,17 @@ describe("HU19C: PATCH /api/catalogo/admin/perros/:id", () => {
     expect(res.status).toHaveBeenCalledWith(500);
     expect(res.json).toHaveBeenCalledWith({ success: false, message: "sin conexión" });
     expect(mocks.removeDogMultimedia).not.toHaveBeenCalled();
+  });
+
+  test("si falla el borrado en R2, el PATCH no responde éxito", async () => {
+    mocks.removeDogMultimedia.mockRejectedValue(new Error("R2 no disponible"));
+
+    await patch({ multimedia_eliminar: [ID_B] });
+
+    expect(res.status).toHaveBeenCalledWith(500);
+    expect(res.json).toHaveBeenCalledWith({
+      success: false,
+      message: "R2 no disponible",
+    });
   });
 });

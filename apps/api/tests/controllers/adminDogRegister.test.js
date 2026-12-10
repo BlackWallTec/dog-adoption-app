@@ -1,5 +1,9 @@
 import { describe, test, expect, beforeEach, vi } from "vite-plus/test";
 
+const multimediaModel = vi.hoisted(() => ({
+  verificarObjetosSubidos: vi.fn(),
+}));
+
 // 1. Mock de Supabase Client para evitar que pida variables .env en CI
 vi.mock("../../src/config/supabaseClient.js", () => ({
   supabase: {
@@ -13,12 +17,20 @@ vi.mock("../../src/config/supabaseClient.js", () => ({
     },
   },
 }));
+vi.mock("../../src/config/r2Client.js", () => ({
+  r2Client: { send: vi.fn() },
+  R2_BUCKET_NAME: "bucket-test",
+  R2_PUBLIC_URL: "https://cdn.test",
+}));
 
 import { postNuevoPerro } from "../../src/modules/catalogo/http/catalogAdmin.controller.js";
 import dogModel from "../../src/modules/catalogo/http/modelosCatalogo/dog.model.js";
 
 // El mock DEBE usar exactamente la misma ruta relativa que usaste para importar el modelo arriba
 vi.mock("../../src/modules/catalogo/http/modelosCatalogo/dog.model.js");
+vi.mock("../../src/modules/catalogo/http/modelosCatalogo/multimedia.model.js", () => ({
+  default: multimediaModel,
+}));
 
 describe("Branch Coverage: POST postNuevoPerro (HU19)", () => {
   let req, res;
@@ -34,6 +46,9 @@ describe("Branch Coverage: POST postNuevoPerro (HU19)", () => {
       json: vi.fn().mockReturnThis(),
     };
     vi.clearAllMocks();
+    multimediaModel.verificarObjetosSubidos.mockImplementation(async (items) =>
+      items.map((item) => ({ ...item, tamano_bytes: 500_000 })),
+    );
   });
 
   // -------------------------------------------------------------
@@ -53,7 +68,7 @@ describe("Branch Coverage: POST postNuevoPerro (HU19)", () => {
       estado: "Disponible",
       id_raza: validUUID_Raza,
       id_tamano: validUUID_Tamano,
-      multimedia: [{ url: "https://storage.com/foto.jpg", tipo: "imagen" }],
+      multimedia: [{ url: "https://cdn.test/perros/registro-1/foto.webp", tipo: "imagen" }],
       caracteres: [validUUID_Caracter],
     };
 
@@ -67,12 +82,50 @@ describe("Branch Coverage: POST postNuevoPerro (HU19)", () => {
       expect.objectContaining({
         nombre: "Rocky",
         cuidado_especial: "Se asusta con los truenos. Darle su pelota.",
+        multimedia: [
+          {
+            url: "https://cdn.test/perros/registro-1/foto.webp",
+            tipo: "imagen",
+            tamano_bytes: 500_000,
+          },
+        ],
       }),
     );
+    expect(multimediaModel.verificarObjetosSubidos).toHaveBeenCalledWith([
+      { url: "https://cdn.test/perros/registro-1/foto.webp", tipo: "imagen" },
+    ]);
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.json).toHaveBeenCalledWith({
       success: true,
       data: mockPerroCreado,
+    });
+  });
+
+  test("rechaza el alta si R2 confirma que un archivo excede su máximo", async () => {
+    req.body = {
+      nombre: "Rocky",
+      sexo: "Macho",
+      edad_aprox: 2,
+      tamano_medida: 40.5,
+      esterilizado: true,
+      vacunado: true,
+      estado: "Disponible",
+      id_raza: validUUID_Raza,
+      id_tamano: validUUID_Tamano,
+      multimedia: [{ url: "https://cdn.test/perros/registro-1/foto.webp", tipo: "imagen" }],
+      caracteres: [],
+    };
+    multimediaModel.verificarObjetosSubidos.mockRejectedValue(
+      Object.assign(new Error("El archivo excede el límite."), { statusCode: 413 }),
+    );
+
+    await postNuevoPerro(req, res);
+
+    expect(dogModel.createFullDog).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(413);
+    expect(res.json).toHaveBeenCalledWith({
+      success: false,
+      message: "El archivo excede el límite.",
     });
   });
 

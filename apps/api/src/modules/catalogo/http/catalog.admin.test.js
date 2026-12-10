@@ -22,6 +22,11 @@ vi.mock("../../../config/supabaseClient.js", () => ({
     }),
   },
 }));
+vi.mock("../../../config/r2Client.js", () => ({
+  r2Client: { send: vi.fn() },
+  R2_BUCKET_NAME: "bucket-test",
+  R2_PUBLIC_URL: "https://cdn.test",
+}));
 vi.mock("./modelosCatalogo/dog.model.js", () => ({ default: dogModel }));
 vi.mock("./modelosCatalogo/breed.model.js", () => ({
   default: { getBreeds: vi.fn().mockResolvedValue([{ id_raza: "r1", nombre: "Mestizo" }]) },

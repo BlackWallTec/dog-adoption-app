@@ -995,13 +995,14 @@ paths:
       operationId: solicitarUrlSubidaMultimedia
       summary: Solicitar URL de subida de multimedia
       description: |
-        Genera una URL firmada para subir una foto o video del perro al bucket `multimedia_perros`. La URL vence
+        Genera una URL firmada para subir una foto o video del perro a Cloudflare R2. La URL vence
         en 300 segundos. Después hay que registrar el perro con `POST /api/catalogo/admin/perros`.
         Solo para `Administrador` o `Root`.
 
-        El archivo queda en la ruta `perros/{id_perro_temporal}/{marca de tiempo}_{nombreArchivo}`. El servidor solo
-        revisa que lleguen los tres campos: no valida el formato de `id_perro_temporal`, el tipo MIME, el tamaño
-        ni los caracteres de `nombreArchivo`. `tipoMime` es obligatorio, pero no se usa al generar la URL.
+        El archivo queda en la clave `perros/{id_perro_temporal}/{marca de tiempo}_{nombreArchivo}`. Solo se
+        permiten WebP (`image/webp`, máximo 1 MiB) y MP4 (`video/mp4`, máximo 12 MiB). El servidor consulta
+        `multimedia_bytes_total()` antes de firmar y responde `507` si el total más el tamaño declarado supera
+        9.5 GB. Al registrar multimedia, vuelve a comprobar en R2 el tamaño real del objeto.
       security:
         - BearerAuth: []
         - CookieAuth: []
@@ -1013,8 +1014,9 @@ paths:
               $ref: "#/components/schemas/SolicitudSubida"
             example:
               id_perro_temporal: 7c9e6679-7425-40de-944b-e07fc1f90ae7
-              nombreArchivo: foto_perfil.jpg
-              tipoMime: image/jpeg
+              nombreArchivo: foto_perfil.webp
+              tipoMime: image/webp
+              tamanoBytes: 524288
       responses:
         "200":
           description: URL de subida generada.
@@ -1024,11 +1026,19 @@ paths:
                 $ref: "#/components/schemas/SubidaMultimediaRespuesta"
               example:
                 message: Pase de subida generado exitosamente
-                uploadUrl: https://xyzcompany.supabase.co/storage/v1/object/upload/sign/multimedia_perros/perros/7c9e6679/1732633200000_foto_perfil.jpg?token=abc
-                rutaFinal: perros/7c9e6679-7425-40de-944b-e07fc1f90ae7/1732633200000_foto_perfil.jpg
-                publicUrl: https://xyzcompany.supabase.co/storage/v1/object/public/multimedia_perros/perros/7c9e6679/1732633200000_foto_perfil.jpg
+                uploadUrl: https://<account-id>.r2.cloudflarestorage.com/bucket/perros/7c9e6679/1732633200000_foto_perfil.webp?X-Amz-Signature=abc
+                rutaFinal: perros/7c9e6679-7425-40de-944b-e07fc1f90ae7/1732633200000_foto_perfil.webp
+                publicUrl: https://media.example.com/perros/7c9e6679/1732633200000_foto_perfil.webp
         "400":
           $ref: "#/components/responses/ErrorSimpleBadRequest"
+        "507":
+          description: El total de almacenamiento multimedia excedería 9.5 GB.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorSimple"
+              example:
+                error: Se alcanzó el límite de almacenamiento multimedia.
         "401":
           $ref: "#/components/responses/NoAutenticadoSimple"
         "403":
@@ -1140,7 +1150,7 @@ paths:
               id_raza: 5d41402a-bc4b-4a76-b971-9d911017c592
               id_tamano: 2b7e1516-28ae-4d2a-9b0a-8f3c5e2d1a9b
               multimedia:
-                - url: https://xyzcompany.supabase.co/storage/v1/object/public/multimedia_perros/luna.jpg
+                - url: https://media.example.com/perros/registro-123/1732633200000_luna.webp
                   tipo: imagen
               caracteres:
                 - 9a1f3c2e-6b4d-4e8a-8c1f-2d3e4f5a6b7c
@@ -1171,6 +1181,24 @@ paths:
                 message: Datos inválidos en la solicitud.
                 errors:
                   - El campo obligatorio 'nombre' está vacío.
+        "413":
+          description: Un archivo verificado desde R2 excede el máximo permitido para su formato.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMensaje"
+              example:
+                success: false
+                message: El archivo supera el límite de 1 MiB.
+        "502":
+          description: No fue posible verificar o retirar el objeto en R2.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMensaje"
+              example:
+                success: false
+                message: No se pudo verificar el archivo subido en R2.
         "401":
           $ref: "#/components/responses/NoAutenticadoSimple"
         "403":
@@ -1250,8 +1278,9 @@ paths:
         `errors.body`. Los errores de validación se reportan todos juntos, uno por campo.
 
         Los cambios se aplican por pasos (ficha, características, multimedia a quitar, multimedia nueva) sin
-        transacción: si un paso falla, los anteriores quedan guardados. Al quitar multimedia también se intenta
-        borrar el archivo del bucket `multimedia_perros`; si ese borrado falla, la edición no se revierte.
+        transacción: si un paso falla, los anteriores quedan guardados. Antes de registrar multimedia nueva, el
+        servidor verifica en R2 que el objeto exista y guarda su tamaño real. Si falla el borrado físico, la
+        operación responde con error y conserva las filas para permitir un reintento.
 
         Responde la ficha ya actualizada, con la misma forma que `GET /api/catalogo/admin/perros/{id}`. Si el perro
         no existe o el `id` no tiene formato UUID, responde `404`.
@@ -1332,6 +1361,18 @@ paths:
           $ref: "#/components/responses/SinPermisos"
         "404":
           $ref: "#/components/responses/PerroNoEncontrado"
+        "413":
+          description: Un archivo verificado desde R2 excede el máximo permitido para su formato.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMensaje"
+        "502":
+          description: No fue posible verificar o retirar el objeto en R2.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMensaje"
         "429":
           $ref: "#/components/responses/LimiteDePeticiones"
           description: |
@@ -1665,7 +1706,7 @@ paths:
                       nombre: Mediano
                     multimedia:
                       - id_multimedia: 3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f
-                        url: https://xyzcompany.supabase.co/storage/v1/object/public/multimedia_perros/perros/7c9e6679-7425-40de-944b-e07fc1f90ae7/1732633200000_luna.jpg
+                        url: https://media.example.com/perros/7c9e6679-7425-40de-944b-e07fc1f90ae7/1732633200000_luna.webp
                         tipo: imagen
                         fecha_subida: "2026-11-20T10:16:00"
                 meta:
@@ -6085,14 +6126,14 @@ components:
         multimedia:
           type: array
           description: |
-            Puede ir vacío. El servidor no valida los elementos; el procedimiento lee `url`, `tipo` y `fecha_subida`
-            de cada uno.
+            Puede ir vacío. Antes de llamar a `insert_full_dog`, el servidor comprueba que cada URL corresponda a
+            un objeto en R2 y reemplaza el tamaño declarado por el `ContentLength` obtenido desde R2.
           items:
             type: object
             properties:
               url:
                 type: string
-                example: https://xyzcompany.supabase.co/storage/v1/object/public/multimedia_perros/luna.jpg
+                example: https://media.example.com/perros/registro-123/1732633200000_luna.webp
               tipo:
                 type: string
                 example: imagen
@@ -6172,7 +6213,7 @@ components:
         multimedia_agregar:
           type: array
           maxItems: 20
-          description: Archivos ya subidos al bucket. Las URL que el perro ya tiene se omiten.
+          description: Archivos ya subidos a R2. Se verifica su existencia y tamaño real; las URL que el perro ya tiene se omiten.
           items:
             type: object
             required: [url, tipo]
@@ -6187,8 +6228,8 @@ components:
         multimedia_eliminar:
           type: array
           description: |
-            Valores de `id_multimedia` del perro que se quitan. Si la URL del archivo es del bucket
-            `multimedia_perros`, también se intenta borrar el archivo.
+            Valores de `id_multimedia` del perro que se quitan. El objeto de R2 se borra antes de eliminar su fila;
+            si el borrado falla, la fila se conserva y el endpoint responde con error.
           items:
             type: string
             format: uuid
@@ -6218,17 +6259,23 @@ components:
           example: Mestizo
     SolicitudSubida:
       type: object
-      required: [id_perro_temporal, nombreArchivo, tipoMime]
+      required: [id_perro_temporal, nombreArchivo, tipoMime, tamanoBytes]
       properties:
         id_perro_temporal:
           type: string
-          description: Identificador temporal del perro antes de registrarlo. El servidor no valida su formato.
+          description: Identificador temporal del perro antes de registrarlo.
         nombreArchivo:
           type: string
-          example: foto_perfil.jpg
+          example: foto_perfil.webp
         tipoMime:
           type: string
-          example: image/jpeg
+          enum: [image/webp, video/mp4]
+          example: image/webp
+        tamanoBytes:
+          type: integer
+          minimum: 1
+          description: Tamaño declarado por el cliente; el objeto se vuelve a medir desde R2 al registrarlo.
+          example: 524288
     SubidaMultimediaRespuesta:
       type: object
       required: [message, uploadUrl, rutaFinal, publicUrl]
@@ -6242,7 +6289,7 @@ components:
           description: URL firmada que vence en 300 segundos.
         rutaFinal:
           type: string
-          example: perros/7c9e6679-7425-40de-944b-e07fc1f90ae7/1732633200000_foto_perfil.jpg
+          example: perros/7c9e6679-7425-40de-944b-e07fc1f90ae7/1732633200000_foto_perfil.webp
         publicUrl:
           type: string
           format: uri
