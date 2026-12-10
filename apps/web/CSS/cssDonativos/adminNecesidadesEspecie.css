@@ -1,0 +1,122 @@
+/* Se carga después de adminDonativos.css: reutiliza su tabla, botones y diálogos */
+
+.especie-seccion {
+  margin-bottom: 32px;
+}
+
+.especie-seccion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.especie-seccion-titulo {
+  margin-bottom: 4px;
+  font: 800 20px var(--font-headline);
+  color: var(--md-sys-color-on-surface);
+}
+
+.especie-table td:nth-child(3) {
+  max-width: 320px;
+  color: var(--md-sys-color-on-surface-variant);
+  overflow-wrap: anywhere;
+}
+
+.especie-table td:nth-child(4) {
+  white-space: nowrap;
+}
+
+.especie-table tbody td[colspan="5"] {
+  text-align: center;
+  padding: 32px 24px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.badge-categoria {
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-secondary);
+}
+
+.donativo-accion.necesidad-eliminar {
+  margin-left: 16px;
+  color: var(--md-sys-color-error);
+}
+
+/* Formulario de contacto */
+.especie-contacto {
+  margin-top: 16px;
+  padding: 24px;
+  background-color: #ffffff;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 16px;
+  font-family: var(--font-body);
+}
+
+.especie-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.especie-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface);
+}
+
+.especie-campo input,
+.especie-campo textarea,
+.donativo-dialogo input,
+.donativo-dialogo select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: var(--md-sys-color-on-surface);
+  font: 400 14px var(--font-body);
+}
+
+.especie-campo textarea {
+  resize: vertical;
+}
+
+.especie-campo input:focus-visible,
+.especie-campo textarea:focus-visible,
+.donativo-dialogo input:focus-visible,
+.donativo-dialogo select:focus-visible,
+.donativo-dialogo textarea:focus-visible {
+  outline: 2px solid var(--md-sys-color-secondary);
+  outline-offset: 1px;
+}
+
+.especie-error {
+  margin-top: 12px;
+  color: #a12622;
+  font-size: 14px;
+}
+
+.especie-contacto-pie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+@media (max-width: 640px) {
+  .especie-seccion-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .especie-campos {
+    grid-template-columns: 1fr;
+  }
+}

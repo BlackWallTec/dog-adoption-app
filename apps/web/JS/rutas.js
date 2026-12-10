@@ -58,6 +58,13 @@ export const PANTALLAS = [
     archivo: "/HTML/htmlDonativos/adminSolicitudesCsf.html",
   },
   {
+    id: "adminNecesidadesEspecie",
+    grupo: "donativos",
+    titulo: "Donativos",
+    ruta: "/admin/donativos/especie",
+    archivo: "/HTML/htmlDonativos/adminNecesidadesEspecie.html",
+  },
+  {
     id: "login",
     ruta: "/admin/login",
     archivo: "/HTML/htmlPerfiles/login.html",

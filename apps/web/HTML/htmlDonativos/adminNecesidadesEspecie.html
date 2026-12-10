@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel de Administración | Donativos en especie</title>
+
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@800&family=Roboto:wght@400;500;700&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded"
+    />
+
+    <link rel="stylesheet" href="../../CSS/layoutAdmin.css" />
+    <link rel="stylesheet" href="../../CSS/cssDonativos/adminDonativos.css" />
+    <link rel="stylesheet" href="../../CSS/cssDonativos/adminNecesidadesEspecie.css" />
+
+    <script type="module" src="../../components/admin-sidebar.js"></script>
+    <script type="module" src="../../components/admin-topbar.js"></script>
+  </head>
+
+  <body>
+    <div class="admin-layout">
+      <admin-sidebar></admin-sidebar>
+
+      <div class="main-wrapper">
+        <admin-topbar></admin-topbar>
+
+        <main class="content-area">
+          <div class="section-header">
+            <div>
+              <h1 class="section-title">Donativos en especie</h1>
+              <p class="section-subtitle">
+                Lo que necesita el refugio y cómo coordinar la entrega.
+              </p>
+              <p
+                id="especie-mensaje"
+                class="donativos-action-message"
+                role="status"
+                aria-live="polite"
+                hidden
+              ></p>
+            </div>
+            <div class="donations-header-actions">
+              <a id="especie-volver" class="donativos-button" href="/admin/donativos">
+                Volver a donativos
+              </a>
+            </div>
+          </div>
+
+          <section class="especie-seccion" aria-labelledby="necesidades-titulo">
+            <div class="especie-seccion-header">
+              <div>
+                <h2 id="necesidades-titulo" class="especie-seccion-titulo">
+                  Necesidades en especie
+                </h2>
+                <p id="necesidades-contador" class="section-subtitle">Cargando artículos...</p>
+              </div>
+              <button id="necesidad-agregar" class="btn-accion" type="button">
+                <span class="material-symbols-rounded" aria-hidden="true">add</span>
+                <span>Agregar artículo</span>
+              </button>
+            </div>
+
+            <div class="table-card">
+              <div class="table-scroll">
+                <table class="donations-table especie-table">
+                  <thead>
+                    <tr>
+                      <th>Nombre</th>
+                      <th>Categoría</th>
+                      <th>Descripción</th>
+                      <th>Última actualización</th>
+                      <th>Acción</th>
+                    </tr>
+                  </thead>
+
+                  <tbody id="necesidades-body" aria-live="polite">
+                    <tr>
+                      <td colspan="5">Cargando artículos...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="especie-seccion" aria-labelledby="contacto-titulo">
+            <h2 id="contacto-titulo" class="especie-seccion-titulo">
+              Datos para coordinar la entrega
+            </h2>
+            <p class="section-subtitle">
+              Lo que escribas aquí lo ve el donante en la app. Si dejas un campo vacío, ese botón no
+              aparece.
+            </p>
+
+            <form id="contacto-formulario" class="especie-contacto" novalidate>
+              <div class="especie-campos">
+                <label class="especie-campo" for="contacto-telefono">
+                  Teléfono
+                  <input
+                    id="contacto-telefono"
+                    name="telefono"
+                    type="tel"
+                    maxlength="20"
+                    placeholder="Ej. 442 123 4567"
+                    autocomplete="off"
+                  />
+                </label>
+                <label class="especie-campo" for="contacto-whatsapp">
+                  WhatsApp
+                  <input
+                    id="contacto-whatsapp"
+                    name="whatsapp"
+                    type="tel"
+                    maxlength="20"
+                    placeholder="Ej. 442 123 4567"
+                    autocomplete="off"
+                  />
+                </label>
+              </div>
+              <label class="especie-campo" for="contacto-direccion">
+                Dirección
+                <textarea
+                  id="contacto-direccion"
+                  name="direccion"
+                  rows="3"
+                  maxlength="300"
+                  placeholder="Calle, número, colonia y ciudad"
+                ></textarea>
+              </label>
+              <p id="contacto-error" class="especie-error" role="alert" hidden></p>
+              <div class="especie-contacto-pie">
+                <span id="contacto-actualizado" class="pagination-text"></span>
+                <button id="contacto-guardar" class="donativos-button" type="submit">
+                  Guardar
+                </button>
+              </div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <dialog id="necesidad-dialogo" class="donativo-dialogo" aria-labelledby="necesidad-titulo">
+      <form id="necesidad-formulario" novalidate>
+        <h2 id="necesidad-titulo">Agregar artículo</h2>
+        <label for="necesidad-nombre">Nombre</label>
+        <input id="necesidad-nombre" name="nombre" type="text" maxlength="80" required />
+        <label for="necesidad-categoria">Categoría</label>
+        <select id="necesidad-categoria" name="categoria" required>
+          <option value="">Selecciona una categoría</option>
+        </select>
+        <label for="necesidad-descripcion">Descripción (opcional)</label>
+        <textarea
+          id="necesidad-descripcion"
+          name="descripcion"
+          rows="3"
+          maxlength="300"
+          aria-describedby="necesidad-ayuda"
+        ></textarea>
+        <p id="necesidad-ayuda" class="rechazo-ayuda">Máximo 300 caracteres.</p>
+        <p id="necesidad-error" class="donativo-dialogo-error" role="alert" hidden></p>
+        <div class="donativo-dialogo-botones">
+          <button id="necesidad-cancelar" class="donativo-dialogo-cancelar" type="button">
+            Cancelar
+          </button>
+          <button id="necesidad-guardar" class="aprobacion-confirmar" type="submit">
+            Guardar artículo
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="eliminar-dialogo" class="donativo-dialogo" aria-labelledby="eliminar-titulo">
+      <form id="eliminar-formulario">
+        <h2 id="eliminar-titulo">Eliminar artículo</h2>
+        <p id="eliminar-texto">¿Eliminar este artículo? El donante ya no lo verá en la app.</p>
+        <p id="eliminar-error" class="donativo-dialogo-error" role="alert" hidden></p>
+        <div class="donativo-dialogo-botones">
+          <button id="eliminar-cancelar" class="donativo-dialogo-cancelar" type="button">
+            Cancelar
+          </button>
+          <button id="eliminar-confirmar" class="donativo-rechazar" type="submit">
+            Eliminar artículo
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="../../JS/jsDonativos/adminNecesidadesEspecie.view.js"></script>
+  </body>
+</html>
