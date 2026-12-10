@@ -2,6 +2,9 @@
 
 package com.app.android.presentation.view.viewsCatalogo
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import android.widget.Toast
@@ -158,7 +161,6 @@ private fun QVideoPlayerModal(
     var hasError by remember { mutableStateOf(false) }
     var useSoftwareDecoder by remember(videoUrl) { mutableStateOf(false) }
 
-    // 👈 Configuración de decodificador por software si el códec de hardware (c2.goldfish) falla en tiempo de ejecución
     val renderersFactory =
         remember(context, useSoftwareDecoder) {
             DefaultRenderersFactory(context).apply {
@@ -202,7 +204,6 @@ private fun QVideoPlayerModal(
 
                 override fun onPlayerError(error: PlaybackException) {
                     Log.e("QVideoPlayer", "Error ExoPlayer [${error.errorCodeName}]: ${error.message}", error)
-                    // 👈 Si falla la decodificación de hardware, activamos el fallback por software automáticamente sin mostrar la pantalla de error
                     if (error.errorCode == PlaybackException.ERROR_CODE_DECODING_FAILED && !useSoftwareDecoder) {
                         isBuffering = true
                         useSoftwareDecoder = true
@@ -230,7 +231,6 @@ private fun QVideoPlayerModal(
                     .fillMaxSize()
                     .background(Color.Black),
         ) {
-            // Oculta el PlayerView cuando hay un error no recuperable
             if (!hasError) {
                 AndroidView(
                     factory = { ctx ->
@@ -331,7 +331,6 @@ private data class DogPageContent(
 )
 
 private fun Dog.toPageContent(): DogPageContent {
-    // 👈 1. Busca la primera foto disponible del perro para usarla como portada del video
     val primeraFotoUrl =
         multimedia
             .firstOrNull { !it.tipo.equals("video", ignoreCase = true) && it.url.isNotBlank() }
@@ -354,7 +353,7 @@ private fun Dog.toPageContent(): DogPageContent {
                     if (item.tipo.equals("video", ignoreCase = true)) {
                         QMediaItem.Video(
                             videoUrl = item.url,
-                            thumbnailUrl = primeraFotoUrl, // 👈 2. Asigna la portada del video
+                            thumbnailUrl = primeraFotoUrl,
                         )
                     } else {
                         QMediaItem.Image(url = item.url)
@@ -377,11 +376,12 @@ private fun Dog.toPageContent(): DogPageContent {
     )
 }
 
-private fun formatAge(years: Int): String = when (years) {
-    0 -> "Menos de 1 año"
-    1 -> "1 año"
-    else -> "$years años"
-}
+private fun formatAge(years: Int): String =
+    when (years) {
+        0 -> "Menos de 1 año"
+        1 -> "1 año"
+        else -> "$years años"
+    }
 
 private fun openDogVideo(
     context: Context,
@@ -403,4 +403,3 @@ private fun openDogVideo(
     }
     Toast.makeText(context, "No se puede abrir el video", Toast.LENGTH_SHORT).show()
 }
-
