@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vite-plus/test";
+import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import {
   ajustarNombre,
   cargarImagen,
@@ -11,6 +11,11 @@ import {
 
 // Medida falsa: cada carácter mide 10 px (y escala con el tamaño de fuente en ajustarNombre).
 const medir = (texto) => texto.length * 10;
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 const perro = {
   nombre: "Luna",
@@ -149,7 +154,6 @@ describe("HU26: ajustarNombre", () => {
 });
 
 describe("HU26: cargarImagen", () => {
-  // Imagen falsa que deja disparar onload/onerror a mano.
   class ImagenFalsa {
     static ultima = null;
     constructor() {
@@ -157,26 +161,65 @@ describe("HU26: cargarImagen", () => {
     }
   }
 
-  test("pide la foto con crossOrigin anonymous para no contaminar el canvas", async () => {
+  function prepararFetch(ok = true) {
+    const blob = new Blob(["foto"], { type: "image/jpeg" });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok,
+        blob: vi.fn().mockResolvedValue(blob),
+      }),
+    );
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:foto");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    return blob;
+  }
+
+  async function esperarImagen() {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    return ImagenFalsa.ultima;
+  }
+
+  test("descarga en modo CORS y carga el Blob mediante una URL temporal", async () => {
+    const blob = prepararFetch();
     const promesa = cargarImagen("https://x/a.jpg", ImagenFalsa);
-    const imagen = ImagenFalsa.ultima;
-    expect(imagen.crossOrigin).toBe("anonymous");
-    expect(imagen.src).toBe("https://x/a.jpg");
+    const imagen = await esperarImagen();
+    expect(fetch).toHaveBeenCalledWith("https://x/a.jpg", {
+      mode: "cors",
+      cache: "reload",
+    });
+    expect(URL.createObjectURL).toHaveBeenCalledWith(blob);
+    expect(imagen.src).toBe("blob:foto");
     imagen.naturalWidth = 800;
     imagen.onload();
     await expect(promesa).resolves.toBe(imagen);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:foto");
   });
 
-  test("si la foto no carga, rechaza con un mensaje claro", async () => {
+  test("si fetch no obtiene la foto, rechaza antes de crear la URL temporal", async () => {
+    prepararFetch(false);
+    await expect(cargarImagen("https://x/rota.jpg", ImagenFalsa)).rejects.toThrow(
+      "No se pudo cargar la foto del perro.",
+    );
+    expect(URL.createObjectURL).not.toHaveBeenCalled();
+  });
+
+  test("si falla la imagen, libera la URL temporal y rechaza", async () => {
+    prepararFetch();
     const promesa = cargarImagen("https://x/rota.jpg", ImagenFalsa);
-    ImagenFalsa.ultima.onerror();
-    await expect(promesa).rejects.toThrow("No se pudo cargar la foto del perro.");
+    const imagen = await esperarImagen();
+    imagen.onerror();
+    await expect(promesa).rejects.toThrow("No se pudo procesar la foto del perro.");
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:foto");
   });
 
   test("una imagen vacía también se rechaza", async () => {
+    prepararFetch();
     const promesa = cargarImagen("https://x/vacia.jpg", ImagenFalsa);
-    ImagenFalsa.ultima.naturalWidth = 0;
-    ImagenFalsa.ultima.onload();
+    const imagen = await esperarImagen();
+    imagen.naturalWidth = 0;
+    imagen.onload();
     await expect(promesa).rejects.toThrow(/vacía o dañada/);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:foto");
   });
 });

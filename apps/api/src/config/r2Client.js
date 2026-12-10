@@ -23,6 +23,7 @@ export const R2_PUBLIC_URL = variableRequerida("R2_PUBLIC_URL").replace(/\/+$/, 
 export const r2Client = new S3Client({
   region: "auto",
   endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
+  forcePathStyle: true,
   credentials: {
     accessKeyId: variableRequerida("R2_ACCESS_KEY_ID"),
     secretAccessKey: variableRequerida("R2_SECRET_ACCESS_KEY"),

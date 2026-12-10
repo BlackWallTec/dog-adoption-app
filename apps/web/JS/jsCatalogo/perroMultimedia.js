@@ -6,14 +6,29 @@
 
 export const MAX_NUEVOS = 20; // mismo tope que el servidor por edición
 
+export const MAX_IMAGEN_BYTES = 1024 * 1024;
+export const MAX_VIDEO_BYTES = 12 * 1024 * 1024;
+export const MAX_IMAGEN_DIMENSION = 1280;
+
 const MIME_POR_EXTENSION = {
-  jpg: "image/jpeg",
-  jpeg: "image/jpeg",
+  jpg: "image/webp",
+  jpeg: "image/webp",
+  png: "image/webp",
+  webp: "image/webp",
   mp4: "video/mp4",
-  mov: "video/quicktime",
 };
 
-export const ACCEPT = ".jpg,.jpeg,.mp4,.mov,image/jpeg,video/mp4,video/quicktime";
+export const ACCEPT = ".jpg,.jpeg,.png,.webp,.mp4,image/jpeg,image/png,image/webp,video/mp4";
+
+const MIME_ORIGINAL_POR_EXTENSION = {
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+  mp4: "video/mp4",
+};
+
+const preparaciones = new WeakMap();
 
 function extensionDe(nombre) {
   return String(nombre ?? "")
@@ -23,24 +38,154 @@ function extensionDe(nombre) {
     .toLowerCase();
 }
 
-// Devuelve { extension, mime, tipo } si es JPG, MP4 o MOV (mismos formatos que el alta);
-// si no, null. Se rechaza también cuando el navegador dice un tipo que contradice la extensión.
+// Las imágenes aceptadas se convierten a WebP antes de firmar; los videos solo pueden ser MP4.
 export function clasificarArchivo(archivo) {
   const extension = extensionDe(archivo?.name);
   const mime = MIME_POR_EXTENSION[extension];
   if (!mime) return null;
   const reportado = archivo.type;
-  const compatible =
-    !reportado ||
-    reportado === mime ||
-    reportado === "application/octet-stream" ||
-    (mime === "video/quicktime" && reportado === "video/x-quicktime");
-  if (!compatible) return null;
-  return { extension, mime, tipo: mime.startsWith("video/") ? "video" : "imagen" };
+  const mimeOriginal = MIME_ORIGINAL_POR_EXTENSION[extension];
+  if (reportado && reportado !== mimeOriginal && reportado !== "application/octet-stream") {
+    return null;
+  }
+  return {
+    extension,
+    mime,
+    tipo: extension === "mp4" ? "video" : "imagen",
+  };
 }
 
-// Nombre sin acentos, espacios ni símbolos para la ruta en el bucket (Supabase Storage
-// rechaza algunos caracteres). Conserva la extensión.
+export function validarArchivoMultimedia(archivo) {
+  const info = clasificarArchivo(archivo);
+  if (!info) {
+    return "Formato no compatible. Las imágenes deben ser JPG, JPEG, PNG o WebP; los videos, MP4.";
+  }
+  if (info.tipo === "video" && archivo.size > MAX_VIDEO_BYTES) {
+    return `El video ${archivo.name} supera el límite de 12 MiB.`;
+  }
+  return null;
+}
+
+async function decodificarImagen(archivo) {
+  if (typeof createImageBitmap === "function") {
+    return createImageBitmap(archivo);
+  }
+
+  if (typeof Image === "undefined") {
+    throw new Error("Este navegador no permite procesar imágenes para convertirlas a WebP.");
+  }
+
+  const url = URL.createObjectURL(archivo);
+  try {
+    const imagen = new Image();
+    imagen.src = url;
+    await imagen.decode();
+    return imagen;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function codificarWebp(canvas, calidad) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          reject(new Error("No se pudo comprimir la imagen. Intenta con otra imagen."));
+          return;
+        }
+        if (blob.type !== "image/webp") {
+          reject(new Error("Este navegador no pudo generar imágenes WebP."));
+          return;
+        }
+        resolve(blob);
+      },
+      "image/webp",
+      calidad,
+    );
+  });
+}
+
+async function convertirImagenWebp(archivo) {
+  const imagen = await decodificarImagen(archivo);
+  try {
+    const escalaInicial = Math.min(1, MAX_IMAGEN_DIMENSION / Math.max(imagen.width, imagen.height));
+    let ancho = Math.max(1, Math.round(imagen.width * escalaInicial));
+    let alto = Math.max(1, Math.round(imagen.height * escalaInicial));
+    const canvas = document.createElement("canvas");
+    const contexto = canvas.getContext("2d", { alpha: false });
+    if (!contexto) {
+      throw new Error("No se pudo preparar la imagen para comprimirla.");
+    }
+
+    const calidades = [0.8, 0.75, 0.7, 0.65, 0.6, 0.55, 0.5, 0.45, 0.4];
+    for (let intentoDimension = 0; intentoDimension < 32; intentoDimension += 1) {
+      canvas.width = ancho;
+      canvas.height = alto;
+      contexto.drawImage(imagen, 0, 0, ancho, alto);
+
+      for (const calidad of calidades) {
+        const blob = await codificarWebp(canvas, calidad);
+        if (blob.size <= MAX_IMAGEN_BYTES) {
+          const nombreBase = archivo.name.replace(/\.[^.]+$/, "") || "imagen";
+          return new File([blob], `${nombreBase}.webp`, {
+            type: "image/webp",
+            lastModified: archivo.lastModified,
+          });
+        }
+      }
+
+      if (ancho === 1 && alto === 1) break;
+      ancho = Math.max(1, Math.floor(ancho * 0.85));
+      alto = Math.max(1, Math.floor(alto * 0.85));
+    }
+
+    throw new Error("No se pudo reducir la imagen a 1 MiB. Elige otra imagen.");
+  } finally {
+    imagen.close?.();
+  }
+}
+
+async function prepararArchivo(archivo) {
+  const error = validarArchivoMultimedia(archivo);
+  if (error) throw new Error(error);
+
+  const info = clasificarArchivo(archivo);
+  if (info.tipo === "video") {
+    if (archivo.type === "video/mp4") return archivo;
+    return new File([archivo], archivo.name, {
+      type: "video/mp4",
+      lastModified: archivo.lastModified,
+    });
+  }
+
+  return convertirImagenWebp(archivo);
+}
+
+export function prepararArchivoMultimedia(archivo) {
+  if (!archivo || typeof archivo !== "object") {
+    return Promise.reject(new Error("No se recibió un archivo multimedia válido."));
+  }
+
+  const existente = preparaciones.get(archivo);
+  if (existente) return existente;
+
+  const preparacion = prepararArchivo(archivo)
+    .then((preparado) => {
+      const resultado = Promise.resolve(preparado);
+      preparaciones.set(archivo, resultado);
+      preparaciones.set(preparado, resultado);
+      return preparado;
+    })
+    .catch((error) => {
+      preparaciones.delete(archivo);
+      throw error;
+    });
+  preparaciones.set(archivo, preparacion);
+  return preparacion;
+}
+
+// Nombre sin acentos, espacios ni símbolos para la ruta de almacenamiento.
 export function nombreSeguro(nombre) {
   const limpio = String(nombre ?? "")
     .normalize("NFD")
@@ -94,9 +239,12 @@ function crearMedia({ url, video, texto }) {
 //   destruir()       -> libera las vistas previas temporales
 // Los archivos se agregan con el mosaico "Agregar" o arrastrándolos sobre la galería.
 export function montarGaleria(contenedor, { multimedia = [] } = {}) {
-  const existentes = multimedia.filter((m) => m?.id_multimedia && m?.url);
+  let existentes = multimedia.filter((m) => m?.id_multimedia && m?.url);
   const quitadas = new Set();
   let nuevos = []; // { id, file, url, video }
+  const urlsRemotasPorArchivo = new Map();
+  const colaArchivos = [];
+  let procesando = false;
   let contador = 0;
   const recientes = new Set(); // ids recién agregados: solo ellos hacen la animación de entrada
 
@@ -104,7 +252,7 @@ export function montarGaleria(contenedor, { multimedia = [] } = {}) {
   const lista = el("div", { className: "galeria-lista" });
   const ayuda = el("p", {
     className: "galeria-ayuda",
-    textContent: `JPG, MP4 o MOV · hasta ${MAX_NUEVOS} por edición · también puedes arrastrarlos aquí. Los cambios se aplican al guardar.`,
+    textContent: `Imágenes WebP optimizadas de hasta 1 MiB y 1280 px; videos MP4 de hasta 12 MiB · hasta ${MAX_NUEVOS} por edición. Los cambios se aplican al guardar.`,
   });
   const aviso = el("p", { className: "galeria-aviso" });
   aviso.setAttribute("role", "status");
@@ -189,49 +337,60 @@ export function montarGaleria(contenedor, { multimedia = [] } = {}) {
       quitadas: quitadas.size,
       nuevos: nuevos.length,
     });
-    agregar.disabled = nuevos.length >= MAX_NUEVOS;
+    agregar.disabled = procesando || nuevos.length >= MAX_NUEVOS;
   }
 
   function agregarArchivos(archivos) {
+    colaArchivos.push(...archivos);
+    if (procesando) return;
+
+    procesando = true;
+    pintar();
+    raiz.dispatchEvent(new Event("multimediachange", { bubbles: true }));
+    void procesarCola();
+  }
+
+  async function procesarCola() {
     const rechazados = [];
     let sobrantes = 0;
-    for (const archivo of archivos) {
-      const info = clasificarArchivo(archivo);
-      if (!info) {
-        rechazados.push(archivo.name);
-      } else if (nuevos.length >= MAX_NUEVOS) {
-        sobrantes += 1;
-      } else {
-        // Se fija el tipo según la extensión: algunos navegadores no reportan el de .mov
-        // y Storage lo serviría mal.
-        const normalizado =
-          archivo.type === info.mime
-            ? archivo
-            : new File([archivo], archivo.name, {
-                type: info.mime,
-                lastModified: archivo.lastModified,
-              });
-        contador += 1;
-        const id = `nuevo-${contador}`;
-        recientes.add(id);
-        nuevos.push({
-          id,
-          file: normalizado,
-          url: URL.createObjectURL(normalizado),
-          video: info.tipo === "video",
-        });
+    try {
+      while (colaArchivos.length > 0) {
+        const archivo = colaArchivos.shift();
+        const error = validarArchivoMultimedia(archivo);
+        if (error) {
+          rechazados.push(`${archivo.name}: ${error}`);
+        } else if (nuevos.length >= MAX_NUEVOS) {
+          sobrantes += 1;
+        } else {
+          try {
+            const preparado = await prepararArchivoMultimedia(archivo);
+            const info = clasificarArchivo(preparado);
+            contador += 1;
+            const id = `nuevo-${contador}`;
+            recientes.add(id);
+            nuevos.push({
+              id,
+              file: preparado,
+              url: URL.createObjectURL(preparado),
+              video: info.tipo === "video",
+            });
+          } catch (errorPreparacion) {
+            rechazados.push(`${archivo.name}: ${errorPreparacion.message}`);
+          }
+        }
       }
-    }
 
-    const mensajes = [];
-    if (rechazados.length > 0) {
-      mensajes.push(`Formato no compatible: ${rechazados.join(", ")}. Solo JPG, MP4 y MOV.`);
+      const mensajes = [];
+      if (rechazados.length > 0) mensajes.push(rechazados.join(" "));
+      if (sobrantes > 0) {
+        mensajes.push(`Solo se pueden agregar ${MAX_NUEVOS} archivos por edición.`);
+      }
+      mostrarAviso(mensajes.join(" "));
+    } finally {
+      procesando = false;
+      pintar();
+      raiz.dispatchEvent(new Event("multimediachange", { bubbles: true }));
     }
-    if (sobrantes > 0) {
-      mensajes.push(`Solo se pueden agregar ${MAX_NUEVOS} archivos por edición.`);
-    }
-    mostrarAviso(mensajes.join(" "));
-    pintar();
   }
 
   agregar.addEventListener("click", () => entrada.click());
@@ -267,8 +426,32 @@ export function montarGaleria(contenedor, { multimedia = [] } = {}) {
       eliminar: [...quitadas],
       nuevos: nuevos.map((n) => n.file),
     }),
+    sincronizar: (multimedia, urlsRegistradas = []) => {
+      const registradas = new Set(urlsRegistradas);
+      nuevos = nuevos.filter((nuevo) => {
+        const urlRemota = urlsRemotasPorArchivo.get(nuevo.file);
+        const registro = urlRemota && registradas.has(urlRemota);
+        if (registro) {
+          URL.revokeObjectURL(nuevo.url);
+          urlsRemotasPorArchivo.delete(nuevo.file);
+        }
+        return !registro;
+      });
+      existentes = multimedia.filter((item) => item?.id_multimedia && item?.url);
+      const idsExistentes = new Set(existentes.map((item) => item.id_multimedia));
+      quitadas.forEach((id) => {
+        if (!idsExistentes.has(id)) quitadas.delete(id);
+      });
+      pintar();
+    },
+    estaProcesando: () => procesando,
+    marcarSubidos: (archivos) => {
+      archivos.forEach(({ file, url }) => urlsRemotasPorArchivo.set(file, url));
+    },
     destruir: () => {
+      colaArchivos.length = 0;
       nuevos.forEach((n) => URL.revokeObjectURL(n.url));
+      urlsRemotasPorArchivo.clear();
       nuevos = [];
       contenedor.replaceChildren();
     },

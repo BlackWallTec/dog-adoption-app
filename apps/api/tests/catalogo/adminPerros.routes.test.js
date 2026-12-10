@@ -19,6 +19,12 @@ vi.mock("../../src/config/supabaseClient.js", () => ({
   },
 }));
 
+vi.mock("../../src/config/r2Client.js", () => ({
+  r2Client: { send: vi.fn() },
+  R2_BUCKET_NAME: "bucket-test",
+  R2_PUBLIC_URL: "https://cdn.test",
+}));
+
 vi.mock("../../src/modules/catalogo/http/modelosCatalogo/dog.model.js", () => ({
   default: { getDogsAdmin: getDogsMock },
 }));

@@ -10,8 +10,8 @@ import {
   pintarFormulario,
   validarFormulario,
 } from "./perroForm.js";
-import { clasificarArchivo, montarGaleria, nombreSeguro } from "./perroMultimedia.js";
-import { obtenerUrlFirmadaSupabase, subirArchivoASupabase } from "./ModalsJS/Api.service.js";
+import { montarGaleria } from "./perroMultimedia.js";
+import { subirArchivoMultimedia } from "./ModalsJS/Api.service.js";
 
 const dialogo = document.getElementById("dialog-editar-perro");
 const cuerpo = document.getElementById("editar-perro-cuerpo");
@@ -56,6 +56,8 @@ function mostrarToast(texto) {
 function mensajeDeEstado(status, json) {
   if (status === 401) return "Tu sesión terminó. Inicia sesión de nuevo para continuar.";
   if (status === 403) return "No tienes permisos para modificar fichas.";
+  if (status === 507) return "La cuota de almacenamiento multimedia está llena.";
+  if (status === 413) return "El tamaño real del archivo excede el límite permitido.";
   return json.message || "No se pudo completar la operación.";
 }
 
@@ -72,6 +74,9 @@ function actualizarBotonGuardar() {
     hayCambios(perroActual, leerFormulario(cuerpo), galeria.obtenerCambios());
   btnGuardar.classList.toggle("con-cambios", conCambios);
   btnGuardar.title = conCambios ? "Hay cambios sin guardar" : "";
+  const procesando = Boolean(galeria?.estaProcesando());
+  btnGuardar.disabled = guardando || procesando;
+  btnCancelar.disabled = guardando || procesando;
 }
 
 function estadoCargando() {
@@ -138,21 +143,23 @@ async function subirArchivosNuevos(archivos) {
   const subidos = [];
   for (const [indice, archivo] of archivos.entries()) {
     btnGuardar.textContent = `Subiendo ${indice + 1}/${archivos.length}…`;
-    let url = archivosSubidos.get(archivo);
-    if (!url) {
-      const { uploadUrl, publicUrl } = await obtenerUrlFirmadaSupabase(
-        idActual,
-        nombreSeguro(archivo.name),
-        archivo.type,
-        archivo.size,
-      );
-      await subirArchivoASupabase(uploadUrl, archivo);
-      archivosSubidos.set(archivo, publicUrl);
-      url = publicUrl;
-    }
-    subidos.push({ url, tipo: clasificarArchivo(archivo)?.tipo ?? "imagen" });
+    subidos.push(await subirArchivoMultimedia(archivo, idActual, archivosSubidos));
   }
   return subidos;
+}
+
+async function sincronizarFichaTrasFallo(urlsSubidas = []) {
+  const ficha = await api(`/admin/perros/${encodeURIComponent(idActual)}`);
+  if (!ficha.ok) {
+    throw new Error(mensajeDeEstado(ficha.status, ficha.json));
+  }
+  perroActual = ficha.json.data;
+  galeria?.marcarSubidos(urlsSubidas);
+  galeria?.sincronizar(
+    perroActual.multimedia ?? [],
+    (perroActual.multimedia ?? []).map((item) => item.url),
+  );
+  actualizarBotonGuardar();
 }
 
 function ponerGuardando(valor) {
@@ -180,6 +187,8 @@ async function guardar() {
   mostrarErrores(cuerpo, errores);
   if (Object.keys(errores).length) return; // CA-03
 
+  if (galeria?.estaProcesando()) return;
+
   const fotos = galeria?.obtenerCambios() ?? { eliminar: [], nuevos: [] };
   const cambios = {
     ...cambiosRespectoA(perroActual, datos),
@@ -196,11 +205,13 @@ async function guardar() {
   try {
     if (fotos.nuevos.length > 0) {
       try {
-        cambios.multimedia_agregar = await subirArchivosNuevos(fotos.nuevos);
+        const subidos = await subirArchivosNuevos(fotos.nuevos);
+        galeria?.marcarSubidos(subidos);
+        cambios.multimedia_agregar = subidos.map(({ url, tipo }) => ({ url, tipo }));
       } catch (error) {
         // No se guardó nada de la ficha: el formulario conserva lo capturado para reintentar.
         mostrarErrores(cuerpo, { multimedia_agregar: error.message });
-        mostrarAviso("No se pudieron subir las fotos. Intenta de nuevo.");
+        mostrarAviso(error.message || "No se pudieron subir las fotos. Intenta de nuevo.");
         return;
       }
     }
@@ -223,11 +234,24 @@ async function guardar() {
       mostrarErrores(cuerpo, r.json.errors);
       mostrarAviso(textoDeErrores(r.json));
     } else {
-      mostrarAviso(mensajeDeEstado(r.status, r.json)); // conserva lo capturado
+      let mensaje = mensajeDeEstado(r.status, r.json);
+      if (![401, 403].includes(r.status)) {
+        try {
+          await sincronizarFichaTrasFallo(cambios.multimedia_agregar ?? []);
+        } catch (error) {
+          mensaje += ` No se pudo sincronizar la ficha: ${error.message}`;
+        }
+      }
+      mostrarAviso(mensaje);
     }
   } catch {
-    // CA-05: error de red, el formulario conserva lo capturado y se puede reintentar
-    mostrarAviso("No se pudo conectar con el servidor. Intenta de nuevo.");
+    let mensaje = "No se pudo conectar con el servidor. Intenta de nuevo.";
+    try {
+      await sincronizarFichaTrasFallo(cambios.multimedia_agregar ?? []);
+    } catch (error) {
+      mensaje += ` No se pudo sincronizar la ficha: ${error.message}`;
+    }
+    mostrarAviso(mensaje);
   } finally {
     ponerGuardando(false);
   }
@@ -237,7 +261,7 @@ btnGuardar?.addEventListener("click", guardar);
 btnCancelar?.addEventListener("click", () => dialogo.close());
 // Con "Esc" no se puede cerrar mientras se sube o se guarda.
 dialogo?.addEventListener("cancel", (evento) => {
-  if (guardando) evento.preventDefault();
+  if (guardando || galeria?.estaProcesando()) evento.preventDefault();
 });
 // Al cerrar (guardar, cancelar o Esc) se liberan las vistas previas de archivos nuevos.
 // "close" llega de forma asíncrona: si el diálogo ya se volvió a abrir, no se toca la galería nueva.
@@ -251,7 +275,7 @@ dialogo?.addEventListener("close", () => {
 // Cualquier edición (teclear, elegir, activar una característica, tocar la galería o soltar
 // archivos) vuelve a evaluar si hay cambios. Los manejadores del propio control corren antes
 // que estos, así que el estado ya está actualizado al llegar aquí.
-for (const evento of ["input", "change", "click", "drop"]) {
+for (const evento of ["input", "change", "click", "drop", "multimediachange"]) {
   cuerpo?.addEventListener(evento, actualizarBotonGuardar);
 }
 

@@ -3,9 +3,25 @@ export const NO_ESPECIFICADO = "No especificado";
 
 export function urlFoto(perro) {
   const multimedia = Array.isArray(perro?.multimedia) ? perro.multimedia : [];
-  const primera = multimedia.find((item) => typeof item?.url === "string" && item.url.trim());
-  const candidata = primera?.url || perro?.foto_url || perro?.foto;
-  if (typeof candidata === "string" && candidata.trim()) return candidata.trim();
+  const primera = multimedia.find((item) => {
+    if (typeof item?.url !== "string" || !item.url.trim()) return false;
+    if (
+      String(item?.tipo ?? "")
+        .trim()
+        .toLowerCase() === "imagen"
+    )
+      return true;
+    if (typeof item.tipo !== "undefined") return false;
+    const ruta = item.url.split(/[?#]/, 1)[0];
+    return !/\.(mp4|mov|webm)$/i.test(ruta);
+  });
+  if (primera) return primera.url.trim();
+
+  const candidata = [perro?.foto_url, perro?.foto].find(
+    (url) => typeof url === "string" && url.trim(),
+  );
+  if (candidata) return candidata.trim();
+
   return FOTO_RESPALDO;
 }
 
