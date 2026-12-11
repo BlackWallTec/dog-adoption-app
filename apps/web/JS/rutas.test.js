@@ -51,3 +51,11 @@ test("voluntariado abre directo el calendario de programas", () => {
   expect(idMenuActivo("/admin/voluntariado")).toBe("voluntariado");
   expect(tituloDe("/admin/voluntariado")).toBe("Voluntariado");
 });
+
+test("el aviso de privacidad es público y no depende del panel", () => {
+  expect(rutaDe("aviso")).toBe("/aviso-privacidad");
+  expect(archivoDeRuta("/aviso-privacidad")).toBe("/HTML/htmlPerfiles/aviso-privacidad.html");
+  expect(archivoDeRuta("/aviso-privacidad#eliminar-cuenta")).toBe(
+    "/HTML/htmlPerfiles/aviso-privacidad.html",
+  );
+});
