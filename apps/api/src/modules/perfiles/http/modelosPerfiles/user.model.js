@@ -1,5 +1,10 @@
 import { supabase, supabaseAdmin } from "../../../../config/supabaseClient.js";
 import { instanciarError } from "@qarino/shared/errores.js";
+import { rutaEnBucket } from "../../../../utils/storagePaths.js";
+
+// `cfdi-documentos` NO se toca nunca: son los comprobantes fiscales que se conservan.
+const BUCKET_DOCUMENTOS = "documento";
+const BUCKET_CONSTANCIAS = "constancias-fiscales";
 
 // Se parametrizan las consultas, para que se traten como dato y no
 // como instrucción
@@ -78,13 +83,87 @@ export default class Usuario {
     return data === true;
   }
 
-  // La base decide si quien llama puede borrar esa cuenta y devuelve el resultado como texto.
+  // Se leen ANTES de la baja: después ya no hay filas que digan dónde estaban los archivos.
+  static async rutasDeStorage(id) {
+    const [documentos, solicitudes, contacto] = await Promise.all([
+      supabaseAdmin.from("documento").select("url_archivo").eq("id_usuario", id),
+      supabaseAdmin.from("solicitud_adopcion").select("id_solicitud").eq("id_usuario", id),
+      supabaseAdmin
+        .from("datos_confidenciales")
+        .select("constancia_url")
+        .eq("id_usuario", id)
+        .maybeSingle(),
+    ]);
+
+    for (const { error } of [documentos, solicitudes, contacto]) {
+      if (error) instanciarError("Error al consultar los archivos de la cuenta", error.code);
+    }
+
+    const rutas = new Map();
+    const agregar = (bucket, ruta) => {
+      if (ruta) rutas.set(`${bucket}/${ruta}`, { bucket, ruta });
+    };
+
+    for (const { url_archivo } of documentos.data ?? []) {
+      agregar(BUCKET_DOCUMENTOS, rutaEnBucket(url_archivo, BUCKET_DOCUMENTOS));
+    }
+    agregar(BUCKET_CONSTANCIAS, contacto.data?.constancia_url);
+
+    // Archivos sin fila (p. ej. constancia .pdf reemplazada por .png): se buscan en las carpetas.
+    const carpetas = [
+      ...(solicitudes.data ?? []).map((s) => ({
+        bucket: BUCKET_DOCUMENTOS,
+        carpeta: s.id_solicitud,
+      })),
+      { bucket: BUCKET_CONSTANCIAS, carpeta: id },
+    ];
+    for (const { bucket, carpeta } of carpetas) {
+      const { data, error } = await supabaseAdmin.storage
+        .from(bucket)
+        .list(carpeta, { limit: 1000 });
+      if (error) instanciarError("Error al listar los archivos de la cuenta", error.statusCode);
+      for (const archivo of data ?? []) {
+        if (archivo.id) agregar(bucket, `${carpeta}/${archivo.name}`); // sin id = subcarpeta
+      }
+    }
+
+    return [...rutas.values()];
+  }
+
+  // No lanza: la cuenta ya se dio de baja. Si falla, se registra solo la carpeta (ids, sin datos personales).
+  static async borrarArchivos(rutas) {
+    const porBucket = new Map();
+    for (const { bucket, ruta } of rutas) {
+      porBucket.set(bucket, [...(porBucket.get(bucket) ?? []), ruta]);
+    }
+
+    for (const [bucket, lista] of porBucket) {
+      for (let i = 0; i < lista.length; i += 100) {
+        const lote = lista.slice(i, i + 100);
+        try {
+          const { error } = await supabaseAdmin.storage.from(bucket).remove(lote);
+          if (error) throw error;
+        } catch (error) {
+          const carpetas = [...new Set(lote.map((r) => r.split("/")[0]))].join(", ");
+          console.error(
+            `No se pudieron borrar ${lote.length} archivo(s) de "${bucket}" (carpetas: ${carpetas}):`,
+            error?.message,
+          );
+        }
+      }
+    }
+  }
+
   static async eliminarCuenta(actor, objetivo) {
+    const archivos = await this.rutasDeStorage(objetivo);
+
     const { data, error } = await supabaseAdmin.rpc("eliminar_cuenta", {
       p_actor: actor,
       p_objetivo: objetivo,
     });
     if (error) instanciarError("Error al eliminar la cuenta", error.code);
+
+    if (data === "ok") await this.borrarArchivos(archivos);
     return data;
   }
 
