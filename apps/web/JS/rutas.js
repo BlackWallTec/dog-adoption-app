@@ -63,6 +63,11 @@ export const PANTALLAS = [
     archivo: "/HTML/htmlPerfiles/login.html",
   },
   {
+    id: "aviso",
+    ruta: "/aviso-privacidad",
+    archivo: "HTML/htmlPerfiles/aviso-privacidad.html",
+  },
+  {
     id: "registro",
     ruta: "/admin/registro",
     archivo: "/HTML/htmlPerfiles/registro.html",

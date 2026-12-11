@@ -50,6 +50,8 @@ import com.app.android.presentation.designsystem.theme.QTheme
 import com.app.android.presentation.designsystem.theme.QarinoTheme
 import java.util.Calendar
 import java.util.Locale
+import com.app.android.BuildConfig
+
 
 /**
  * Crear cuenta: datos personales, dirección (código postal + colonia) y contraseña, con aviso de privacidad.
@@ -421,5 +423,4 @@ private fun QRegistroPageErrorPreview() {
 }
 
 // Aviso integral publicado en el sitio web
-private const val AVISO_PRIVACIDAD_URL =
-    "https://dog-adoption-app-mauve.vercel.app/HTML/htmlPerfiles/aviso-privacidad.html"
+private const val AVISO_PRIVACIDAD_URL = BuildConfig.BASE_URL.trimEnd('/') + "/aviso-privacidad"

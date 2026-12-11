@@ -59,7 +59,7 @@ cp apps/api/.env.example apps/api/.env
 
 ### App Android (`apps/android/local.properties`)
 
-`apps/android/local.defaults.properties` (rastreado en Git) define `BASE_URL=https://dog-adoption-app-mauve.vercel.app/` como valor por defecto mediante el `secrets-gradle-plugin`. Para sobrescribir valores sin modificar archivos rastreados, agrégalos en `apps/android/local.properties` (ignorado por Git):
+`apps/android/local.defaults.properties` (rastreado en Git) define `BASE_URL=https://dog-adoption-app-ruddy.vercel.app/` como valor por defecto mediante el `secrets-gradle-plugin`. Para sobrescribir valores sin modificar archivos rastreados, agrégalos en `apps/android/local.properties` (ignorado por Git):
 
 ```properties
 BASE_URL=http://localhost:3000/
