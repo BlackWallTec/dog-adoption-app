@@ -10,6 +10,9 @@ import { router as catalogo } from "./modules/catalogo/index.js";
 import { router as voluntarios } from "./modules/voluntarios/index.js";
 import { router as recordatorios } from "./modules/recordatorios/index.js";
 import { notificacionesRouter as notificaciones } from "./modules/perfiles/index.js";
+import { secretoValido } from "./modules/recordatorios/http/recordatorios.controller.js";
+import { supabaseAdmin } from "./config/supabaseClient.js";
+import { crearHealthDb } from "./utils/healthDb.js";
 
 export function createApp() {
   const app = express();
@@ -37,6 +40,14 @@ export function createApp() {
   });
 
   app.get("/api/health", (req, res) => res.json({ status: "ok" }));
+
+  app.get(
+    "/api/health/db",
+    crearHealthDb({
+      secretoValido,
+      consultar: () => supabaseAdmin.from("raza").select("id_raza").limit(1),
+    }),
+  );
 
   app.use("/api/perfiles", perfiles);
   app.use("/api/donativos", donativos);
