@@ -126,9 +126,14 @@ dependencies {
 
     // Lifecycle + Navigation
     implementation(libs.androidx.lifecycle.runtime.compose)
+    // Media3 ExoPlayer
+    implementation("androidx.media3:media3-exoplayer:1.5.1")
+    implementation("androidx.media3:media3-ui:1.5.1")
     implementation(libs.androidx.navigation.compose)
     // Retrofit
     implementation(libs.retrofit)
     implementation(libs.converter.gson)
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+
+    implementation("androidx.exifinterface:exifinterface:1.4.2")
 }

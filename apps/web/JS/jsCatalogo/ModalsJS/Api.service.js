@@ -1,12 +1,28 @@
+import { clasificarArchivo, nombreSeguro, prepararArchivoMultimedia } from "../perroMultimedia.js";
+
 // ======== Api Service de modals Admin Dog View ========
 // Este archivo contiene funciones para interactuar con la API de modals en la vista de administración de perros.
 
 const API_BASE_URL = "/api/catalogo/admin";
 
+export class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 async function leerRespuesta(response) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(data.message || data.error || `Error en el servidor: ${response.status}`);
+    const message =
+      response.status === 507
+        ? "El almacenamiento multimedia está lleno. No se pudo subir el archivo."
+        : response.status === 413
+          ? "El archivo supera el límite de tamaño permitido por el almacenamiento."
+          : data.message || data.error || `Error en el servidor: ${response.status}`;
+    throw new ApiError(message, response.status);
   }
   return data;
 }
@@ -32,47 +48,65 @@ export async function fetchRegisterData() {
   }
 }
 
-export async function obtenerUrlFirmadaSupabase(
-  idPerroTemporal,
-  nombreArchivo,
-  tipoMime,
-  tamanoBytes,
-) {
-  console.log("Consiguiendo URL firmada de Back previo a subir imagen a Bucket");
-  try {
-    const response = await fetch(`${API_BASE_URL}/solicitar-subida`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        id_perro_temporal: idPerroTemporal,
-        nombreArchivo,
-        tipoMime,
-        tamanoBytes,
-      }),
-    });
-    const data = await leerRespuesta(response);
+export async function obtenerUrlFirmada(idPerroTemporal, nombreArchivo, tipoMime, tamanoBytes) {
+  const response = await fetch(`${API_BASE_URL}/solicitar-subida`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      id_perro_temporal: idPerroTemporal,
+      nombreArchivo,
+      tipoMime,
+      tamanoBytes,
+    }),
+  });
+  const data = await leerRespuesta(response);
 
-    if (!data.uploadUrl || !data.publicUrl) {
-      throw new Error("El servidor no devolvió las URLs necesarias para subir el archivo.");
-    }
-
-    return { uploadUrl: data.uploadUrl, publicUrl: data.publicUrl };
-  } catch (error) {
-    console.log("Error al conseguir URL firmada");
-    throw error;
+  if (!data.uploadUrl || !data.publicUrl) {
+    throw new Error("El servidor no devolvió las URLs necesarias para subir el archivo.");
   }
+
+  return { uploadUrl: data.uploadUrl, publicUrl: data.publicUrl };
 }
 
-export async function subirArchivoASupabase(uploadUrl, file) {
+export async function subirArchivoFirmado(uploadUrl, file, tipoMime = file.type) {
   const response = await fetch(uploadUrl, {
     method: "PUT",
-    headers: { "Content-Type": file.type || "application/octet-stream" },
+    credentials: "omit",
+    headers: { "Content-Type": tipoMime },
     body: file,
   });
 
   if (!response.ok) {
-    throw new Error(`No se pudo subir ${file.name}: ${response.status}`);
+    const message =
+      response.status === 507
+        ? "El almacenamiento multimedia está lleno. No se pudo subir el archivo."
+        : response.status === 413
+          ? "El archivo supera el límite de tamaño permitido por el almacenamiento."
+          : `No se pudo subir ${file.name}: ${response.status}`;
+    throw new ApiError(message, response.status);
   }
+}
+
+export async function subirArchivoMultimedia(archivo, idPerro, archivosSubidos) {
+  const existente = archivosSubidos.get(archivo);
+  if (existente) return existente;
+
+  const archivoFinal = await prepararArchivoMultimedia(archivo);
+  const info = clasificarArchivo(archivoFinal);
+  if (!info) throw new Error("El archivo preparado no tiene un formato permitido.");
+
+  const { uploadUrl, publicUrl } = await obtenerUrlFirmada(
+    idPerro,
+    nombreSeguro(archivoFinal.name),
+    info.mime,
+    archivoFinal.size,
+  );
+  await subirArchivoFirmado(uploadUrl, archivoFinal, info.mime);
+
+  const subido = { file: archivo, archivoFinal, url: publicUrl, tipo: info.tipo };
+  archivosSubidos.set(archivo, subido);
+  return subido;
 }
 
 export async function guardarPerroBD(datosFrontend) {
@@ -80,10 +114,12 @@ export async function guardarPerroBD(datosFrontend) {
   console.log("Datos del frontend:", datosFrontend);
   console.groupEnd();
 
-  const multimediaFormateada = (datosFrontend.imagenes_urls || []).map((url) => ({
-    url,
-    tipo: url.match(/\.(mp4|mov|webm)(?:\?|$)/i) ? "video" : "imagen",
-  }));
+  const multimediaFormateada =
+    datosFrontend.multimedia ??
+    (datosFrontend.imagenes_urls || []).map((url) => ({
+      url,
+      tipo: url.match(/\.mp4(?:\?|$)/i) ? "video" : "imagen",
+    }));
 
   const payloadBackend = {
     nombre: datosFrontend.nombre,

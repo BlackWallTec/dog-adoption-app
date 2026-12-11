@@ -19,7 +19,7 @@ export const CAMPOS_EDITABLES = [
 
 // Relaciones que viven en otras tablas (carácter y fotos/videos).
 // - caracteres: lista COMPLETA de ids que debe tener el perro al terminar.
-// - multimedia_agregar: [{ url, tipo }] de archivos ya subidos al bucket.
+// - multimedia_agregar: [{ url, tipo }] de archivos ya subidos a R2.
 // - multimedia_eliminar: ids de multimedia que se quitan de la ficha.
 // (Desde HU20 el cuidado especial es un texto en la columna `cuidado_especial` de `perro`,
 // ya no una relación con insignias.)
@@ -190,7 +190,9 @@ export function validarCambiosPerro(body) {
           valido = false;
           break;
         }
-        if (!limpios.some((x) => x.url === url)) limpios.push({ url, tipo: item.tipo });
+        if (!limpios.some((x) => x.url === url)) {
+          limpios.push({ url, tipo: item.tipo });
+        }
       }
       if (!valido) {
         errores.multimedia_agregar =

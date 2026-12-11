@@ -45,6 +45,9 @@ export function initDogSummaryModal({ onBack, onSuccess, onError }) {
   }
 
   let currentData = null;
+  let idPerroTemporal = null;
+  let archivosSubidos = new Map();
+  let guardando = false;
 
   // 2. Control de visibilidad
   const open = () => ui.modalOverlay?.classList.add("active");
@@ -61,7 +64,16 @@ export function initDogSummaryModal({ onBack, onSuccess, onError }) {
       })),
     );
     console.groupEnd();
+    const archivosActuales = datos.archivos_multimedia ?? [];
+    if (
+      archivosSubidos.size > 0 &&
+      !archivosActuales.some((archivo) => archivosSubidos.has(archivo))
+    ) {
+      archivosSubidos.clear();
+      idPerroTemporal = null;
+    }
     currentData = datos;
+    idPerroTemporal ??= `registro-${Date.now()}`;
 
     // Datos generales
     if (ui.name) ui.name.textContent = datos.nombre || "Sin nombre";
@@ -191,51 +203,74 @@ export function initDogSummaryModal({ onBack, onSuccess, onError }) {
   });
 
   ui.btnConfirm?.addEventListener("click", async () => {
-    if (!currentData) return;
+    if (!currentData || guardando) return;
 
     // Estado visual de carga (Deshabilitar para evitar múltiples envíos)
+    guardando = true;
     ui.btnConfirm.disabled = true;
-    ui.btnConfirm.innerHTML = `<span class="material-icons-round">sync</span> Guardando...`;
+    if (ui.btnClose) ui.btnClose.disabled = true;
+    if (ui.btnBack) ui.btnBack.disabled = true;
+    const archivosPendientes = currentData.archivos_multimedia ?? [];
+    ui.btnConfirm.innerHTML = `<span class="material-icons-round">sync</span> ${
+      archivosPendientes.length > 0 ? "Subiendo archivos..." : "Guardando ficha..."
+    }`;
     let saveCompleted = false;
 
     try {
-      // Llamada al Service desacoplado
       const urlsSubidas = [];
+      const multimedia = [];
 
-      if (currentData.archivos_multimedia && currentData.archivos_multimedia.length > 0) {
-        const idPerroTemporal = `registro-${Date.now()}`;
-        for (const file of currentData.archivos_multimedia) {
-          const { uploadUrl, publicUrl } = await apiService.obtenerUrlFirmadaSupabase(
+      if (archivosPendientes.length > 0) {
+        for (const file of archivosPendientes) {
+          ui.btnConfirm.innerHTML = `<span class="material-icons-round">sync</span> Subiendo archivos...`;
+          const subido = await apiService.subirArchivoMultimedia(
+            file,
             idPerroTemporal,
-            file.name,
-            file.type,
-            file.size,
+            archivosSubidos,
           );
-
-          await apiService.subirArchivoASupabase(uploadUrl, file);
-          urlsSubidas.push(publicUrl);
+          urlsSubidas.push(subido.url);
+          multimedia.push({ url: subido.url, tipo: subido.tipo });
         }
       }
 
       const payloadFinal = {
         ...currentData,
         imagenes_urls: urlsSubidas,
+        multimedia,
       };
 
       delete payloadFinal.archivos_multimedia;
+      ui.btnConfirm.innerHTML = `<span class="material-icons-round">sync</span> Guardando ficha...`;
       await apiService.guardarPerroBD(payloadFinal);
       saveCompleted = true;
     } catch (error) {
-      console.error("Error al registrar el perro:", error);
-      if (typeof onError === "function") onError(error, currentData);
-      else alert(`Ocurrió un error al intentar guardar: ${error.message}`);
+      const errorUsuario =
+        error?.status === 507
+          ? new apiService.ApiError(
+              "La cuota de almacenamiento multimedia está llena. La subida se canceló.",
+              507,
+            )
+          : error?.status === 413
+            ? new apiService.ApiError(
+                "El tamaño real del archivo excede el límite. No se guardó el perro.",
+                413,
+              )
+            : error;
+      console.error("Error al registrar el perro:", errorUsuario);
+      if (typeof onError === "function") onError(errorUsuario, currentData);
+      else mostrarErrorFeedback(errorUsuario, "No se pudo registrar el perro");
     } finally {
+      guardando = false;
       ui.btnConfirm.disabled = false;
+      if (ui.btnClose) ui.btnClose.disabled = false;
+      if (ui.btnBack) ui.btnBack.disabled = false;
       ui.btnConfirm.innerHTML = `<span class="material-icons-round">cloud_upload</span> Confirmar y Registrar`;
     }
 
     if (saveCompleted) {
       close();
+      archivosSubidos.clear();
+      idPerroTemporal = null;
       if (typeof onSuccess === "function") onSuccess(currentData);
     }
   });

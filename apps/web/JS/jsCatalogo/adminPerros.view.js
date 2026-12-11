@@ -5,6 +5,10 @@ import { initDogRegisterModal } from "./ModalsJS/registerModal.controller.js";
 import { initDogSummaryModal } from "./ModalsJS/summaryModal.controller.js";
 import { abrirEdicion } from "./adminPerros.edit.js";
 import { descargarPoster } from "./adminPerros.poster.js";
+import {
+  crearWidgetAlmacenamiento,
+  inicializarWidgetAlmacenamiento,
+} from "./almacenamientoWidget.js";
 import { initCargaLote } from "./adminPerros.lote.js";
 import { escaparHtml } from "./perroForm.js";
 import * as apiService from "./ModalsJS/Api.service.js";
@@ -22,8 +26,18 @@ import {
 
 // referencias globales de modulo
 let feedback = null;
+let refrescarAlmacenamiento = async () => {};
 
 document.addEventListener("DOMContentLoaded", async () => {
+  const hostAlmacenamiento = document.getElementById("almacenamiento-widget-host");
+  const widgetAlmacenamiento = crearWidgetAlmacenamiento({
+    id: "almacenamiento-widget",
+    variante: "catalogo",
+  });
+  hostAlmacenamiento?.append(widgetAlmacenamiento);
+  refrescarAlmacenamiento = inicializarWidgetAlmacenamiento(widgetAlmacenamiento);
+  void refrescarAlmacenamiento();
+
   // 1. Cargar los modales de manera dinámica
   await Promise.all([
     loadModal("/HTML/htmlCatalogo/registerDogModal.html", "#modal-container1"),
@@ -49,6 +63,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       registerModalController.reset();
       feedback.showSuccess(datosPerro?.nombre);
       cargarPerros();
+      void refrescarAlmacenamiento();
     },
     // SIGNAL: El backend rechazó el registro o ocurrió un error al guardar:
     onError: (error, datosPerro) => {
@@ -250,7 +265,7 @@ tablaBody?.addEventListener("click", async (event) => {
       throw new Error(data.message || `No se pudo desactivar el perro (${respuesta.status}).`);
     }
 
-    await cargarPerros();
+    await Promise.all([cargarPerros(), refrescarAlmacenamiento()]);
   } catch (error) {
     console.error("Error al desactivar el perro:", error);
     window.alert(error instanceof Error ? error.message : "No se pudo desactivar el perro.");
@@ -266,7 +281,12 @@ tablaBody?.addEventListener("click", (evento) => {
   const boton = evento.target.closest(".action-edit");
   if (!boton) return;
   const id = boton.closest("tr")?.dataset.id;
-  if (id) abrirEdicion(id, cargarPerros);
+  if (id) {
+    abrirEdicion(id, () => {
+      void cargarPerros();
+      void refrescarAlmacenamiento();
+    });
+  }
 });
 
 // HU26: botón de póster de cada fila. Consulta la ficha en la API y descarga el JPG.
@@ -393,7 +413,7 @@ btnBulkDesactivar.addEventListener("click", () => {
         console.log("Activación exitosa:", response);
 
         //Recargamos a los perros
-        await cargarPerros();
+        await Promise.all([cargarPerros(), refrescarAlmacenamiento()]);
         btnBulkDeselect.click();
 
         feedback.show({
@@ -434,7 +454,7 @@ btnBulkActivar.addEventListener("click", () => {
         console.log("Activación exitosa:", response);
         //Llamar al modal de Success
 
-        await cargarPerros();
+        await Promise.all([cargarPerros(), refrescarAlmacenamiento()]);
         btnBulkDeselect.click();
 
         feedback.show({

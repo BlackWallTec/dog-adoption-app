@@ -4,8 +4,9 @@ import cookieParser from "cookie-parser";
 import jwt from "jsonwebtoken";
 import request from "supertest";
 
-const { getDogsMock } = vi.hoisted(() => ({
+const { getDogsMock, getTotalMultimediaBytesMock } = vi.hoisted(() => ({
   getDogsMock: vi.fn().mockResolvedValue([{ id_perro: "1", nombre: "Luna" }]),
+  getTotalMultimediaBytesMock: vi.fn(),
 }));
 
 vi.mock("../../src/config/supabaseClient.js", () => ({
@@ -19,8 +20,18 @@ vi.mock("../../src/config/supabaseClient.js", () => ({
   },
 }));
 
+vi.mock("../../src/config/r2Client.js", () => ({
+  r2Client: { send: vi.fn() },
+  R2_BUCKET_NAME: "bucket-test",
+  R2_PUBLIC_URL: "https://cdn.test",
+}));
+
 vi.mock("../../src/modules/catalogo/http/modelosCatalogo/dog.model.js", () => ({
   default: { getDogsAdmin: getDogsMock },
+}));
+
+vi.mock("../../src/modules/catalogo/http/modelosCatalogo/multimedia.model.js", () => ({
+  default: { getTotalMultimediaBytes: getTotalMultimediaBytesMock },
 }));
 
 import { router as catalogoRouter } from "../../src/modules/catalogo/index.js";
@@ -45,6 +56,7 @@ function crearToken(rol) {
 beforeEach(() => {
   vi.clearAllMocks();
   process.env.JWT_SECRET = JWT_SECRET_TEST;
+  getTotalMultimediaBytesMock.mockResolvedValue(12_582_912);
 });
 
 afterAll(() => {
@@ -99,5 +111,38 @@ describe("GET /api/catalogo/admin/perros pasa por la sesión existente", () => {
 
     expect(response.status).toBe(200);
     expect(getDogsMock).toHaveBeenCalledOnce();
+  });
+});
+
+describe("GET /api/catalogo/admin/almacenamiento requiere sesión de administrador", () => {
+  it("rechaza la petición sin sesión", async () => {
+    const response = await request(crearApp()).get("/api/catalogo/admin/almacenamiento");
+
+    expect(response.status).toBe(401);
+    expect(getTotalMultimediaBytesMock).not.toHaveBeenCalled();
+  });
+
+  it("rechaza una sesión de cliente", async () => {
+    const response = await request(crearApp())
+      .get("/api/catalogo/admin/almacenamiento")
+      .set("Cookie", `token=${crearToken("Cliente")}`);
+
+    expect(response.status).toBe(403);
+    expect(getTotalMultimediaBytesMock).not.toHaveBeenCalled();
+  });
+
+  it("devuelve el uso solo a una sesión de administrador", async () => {
+    const response = await request(crearApp())
+      .get("/api/catalogo/admin/almacenamiento")
+      .set("Cookie", `token=${crearToken("Administrador")}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      usadoBytes: 12_582_912,
+      limiteBytes: 10_200_547_328,
+      disponibleBytes: 10_187_964_416,
+      porcentaje: 0.12,
+    });
+    expect(getTotalMultimediaBytesMock).toHaveBeenCalledOnce();
   });
 });

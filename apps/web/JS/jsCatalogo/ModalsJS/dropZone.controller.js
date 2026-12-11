@@ -3,17 +3,27 @@
  * Inicializa la funcionalidad de Drag & Drop reteniendo los archivos en memoria
  * para permitir cambios antes de la subida definitiva.
  */
-export function initDropzone({ onFilesChanged }) {
+import { ACCEPT, prepararArchivoMultimedia } from "../perroMultimedia.js";
+
+export function initDropzone({ onFilesChanged, onProcessingChanged }) {
   const dropzone = document.getElementById("imageDropzone");
   const fileInput = document.getElementById("multimediaInput");
   const progressList = document.getElementById("uploadProgressList");
 
   if (!dropzone || !fileInput || !progressList) return null;
 
-  fileInput.accept = ".jpg,.jpeg,.mp4,.mov,image/jpeg,video/mp4,video/quicktime";
+  fileInput.accept = ACCEPT;
+  const estadoProcesamiento = document.createElement("p");
+  estadoProcesamiento.setAttribute("role", "status");
+  estadoProcesamiento.setAttribute("aria-live", "polite");
+  estadoProcesamiento.hidden = true;
+  progressList.before(estadoProcesamiento);
 
   let archivosEnMemoria = [];
   const urlsTemporales = new Map();
+  let avisoValidacion = null;
+  const colaArchivos = [];
+  let procesando = false;
 
   dropzone.addEventListener("click", (e) => {
     if (e.target.closest(".btn-eliminar") || e.target === fileInput) return;
@@ -22,7 +32,7 @@ export function initDropzone({ onFilesChanged }) {
 
   fileInput.addEventListener("change", (e) => {
     const files = Array.from(e.target.files);
-    acumularArchivos(files);
+    encolarArchivos(files);
     fileInput.value = "";
   });
 
@@ -43,44 +53,71 @@ export function initDropzone({ onFilesChanged }) {
 
   dropzone.addEventListener("drop", (e) => {
     const files = Array.from(e.dataTransfer.files);
-    acumularArchivos(files);
+    encolarArchivos(files);
   });
 
-  function acumularArchivos(files) {
-    const archivosInvalidos = [];
-    const archivosValidos = [];
+  function encolarArchivos(archivos) {
+    colaArchivos.push(...archivos);
+    if (procesando) return;
 
-    files.forEach((file) => {
-      const extension = obtenerExtension(file.name);
-      const tipoMime = obtenerTipoMime(extension);
+    procesando = true;
+    onProcessingChanged?.(true);
+    void procesarCola();
+  }
 
-      if (!tipoMime || !esTipoMimeCompatible(file.type, tipoMime)) {
-        archivosInvalidos.push(file.name);
-        return;
+  async function procesarCola() {
+    try {
+      while (colaArchivos.length > 0) {
+        await acumularArchivos(colaArchivos.splice(0));
       }
+    } catch (error) {
+      mostrarAvisos([`No se pudieron preparar los archivos: ${error.message}`]);
+    } finally {
+      procesando = false;
+      estadoProcesamiento.textContent = "";
+      estadoProcesamiento.hidden = true;
+      onProcessingChanged?.(false);
+    }
+  }
 
-      const archivoNormalizado =
-        file.type === tipoMime
-          ? file
-          : new File([file], file.name, { type: tipoMime, lastModified: file.lastModified });
-      archivosValidos.push(archivoNormalizado);
-    });
+  function mostrarAvisos(mensajes) {
+    avisoValidacion?.remove();
+    avisoValidacion = null;
+    if (mensajes.length === 0) return;
 
-    if (archivosInvalidos.length > 0) {
-      alert(
-        `Formato no compatible: ${archivosInvalidos.join(", ")}. Solo se permiten JPG, MOV y MP4.`,
-      );
+    avisoValidacion = document.createElement("p");
+    avisoValidacion.dataset.uploadValidation = "";
+    avisoValidacion.setAttribute("role", "alert");
+    avisoValidacion.textContent = mensajes.join(" ");
+    progressList.prepend(avisoValidacion);
+  }
+
+  async function acumularArchivos(files) {
+    const errores = [];
+    for (const original of files) {
+      try {
+        const file = await prepararArchivoMultimedia(original, {
+          onProgress: (texto) => {
+            estadoProcesamiento.textContent = texto;
+            estadoProcesamiento.hidden = false;
+          },
+        });
+        agregarVistaPrevia(file);
+      } catch (error) {
+        errores.push(`${original.name}: ${error.message}`);
+      }
     }
 
-    archivosValidos.forEach((file) => {
-      const localId = `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      const urlMiniaturaTemporal = URL.createObjectURL(file);
-      archivosEnMemoria.push({ id: localId, file });
-      urlsTemporales.set(localId, urlMiniaturaTemporal);
-      renderVistaPreviaUI(localId, file, urlMiniaturaTemporal);
-    });
-
+    mostrarAvisos(errores);
     notificarCambios();
+  }
+
+  function agregarVistaPrevia(file) {
+    const localId = `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const urlMiniaturaTemporal = URL.createObjectURL(file);
+    archivosEnMemoria.push({ id: localId, file });
+    urlsTemporales.set(localId, urlMiniaturaTemporal);
+    renderVistaPreviaUI(localId, file, urlMiniaturaTemporal);
   }
 
   function eliminarArchivo(localId) {
@@ -159,26 +196,13 @@ export function initDropzone({ onFilesChanged }) {
       urlsTemporales.clear();
       fileInput.value = "";
       progressList.innerHTML = "";
+      estadoProcesamiento.textContent = "";
+      estadoProcesamiento.hidden = true;
+      avisoValidacion = null;
     },
   };
 }
 
 function obtenerExtension(nombreArchivo) {
   return nombreArchivo.split(".").pop()?.toLowerCase() || "";
-}
-
-function obtenerTipoMime(extension) {
-  if (extension === "jpg" || extension === "jpeg") return "image/jpeg";
-  if (extension === "mp4") return "video/mp4";
-  if (extension === "mov") return "video/quicktime";
-  return null;
-}
-
-function esTipoMimeCompatible(tipoRecibido, tipoEsperado) {
-  return (
-    !tipoRecibido ||
-    tipoRecibido === tipoEsperado ||
-    tipoRecibido === "application/octet-stream" ||
-    (tipoEsperado === "video/quicktime" && tipoRecibido === "video/x-quicktime")
-  );
 }

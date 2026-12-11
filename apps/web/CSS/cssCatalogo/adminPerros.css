@@ -8,8 +8,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 24px;
+  gap: 16px;
+  margin-bottom: 16px;
 }
 
 .section-header > div {
@@ -567,3 +567,13 @@
 }
 
 /* ======== END Bulking CSS ============== */
+
+@media (max-width: 700px) {
+  .content-area {
+    padding: 24px 16px;
+  }
+
+  .section-header {
+    gap: 8px;
+  }
+}

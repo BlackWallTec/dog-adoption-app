@@ -11,6 +11,11 @@ export function initDogRegisterModal({ onContinue }) {
     onFilesChanged: (archivosPuros) => {
       archivosMultimediaLocales = archivosPuros;
     },
+    onProcessingChanged: (procesando) => {
+      if (ui.btnContinue) ui.btnContinue.disabled = procesando;
+      if (ui.btnCancel) ui.btnCancel.disabled = procesando;
+      if (ui.btnClose) ui.btnClose.disabled = procesando;
+    },
   });
 
   // Mapa de nodos UI centralizados (variables @export)

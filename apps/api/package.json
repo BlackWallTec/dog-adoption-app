@@ -11,6 +11,8 @@
     "test:solicitudes": "vp test tests/solicitudes"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "catalog:",
+    "@aws-sdk/s3-request-presigner": "catalog:",
     "@qarino/shared": "workspace:*",
     "@supabase/supabase-js": "catalog:",
     "@upstash/ratelimit": "catalog:",

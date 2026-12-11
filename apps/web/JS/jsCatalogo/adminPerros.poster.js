@@ -121,19 +121,30 @@ export function ajustarNombre(nombre, medirConTamano, anchoMax) {
   return { tamano: NOMBRE_MIN, lineas: partirEnLineas(nombre, medir, anchoMax, NOMBRE_LINEAS) };
 }
 
-// Carga la foto con crossOrigin "anonymous": Supabase Storage responde con
-// Access-Control-Allow-Origin, así el canvas no queda "contaminado" y se puede exportar.
-export function cargarImagen(url, CrearImagen = Image) {
+// El CDN debe permitir el origen de la aplicación para que el canvas pueda exportarse.
+export async function cargarImagen(url, CrearImagen = Image) {
+  const respuesta = await fetch(url, { mode: "cors", cache: "reload" }).catch(() => {
+    throw new Error("No se pudo cargar la foto del perro (CORS o red).");
+  });
+  if (!respuesta.ok) throw new Error("No se pudo cargar la foto del perro.");
+
+  const blob = await respuesta.blob();
+  const objectUrl = URL.createObjectURL(blob);
+
   return new Promise((resolve, reject) => {
     const imagen = new CrearImagen();
-    imagen.crossOrigin = "anonymous";
     imagen.decoding = "async";
-    imagen.onload = () =>
+    imagen.onload = () => {
+      URL.revokeObjectURL(objectUrl);
       imagen.naturalWidth > 0
         ? resolve(imagen)
         : reject(new Error("La foto del perro está vacía o dañada."));
-    imagen.onerror = () => reject(new Error("No se pudo cargar la foto del perro."));
-    imagen.src = url;
+    };
+    imagen.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("No se pudo procesar la foto del perro."));
+    };
+    imagen.src = objectUrl;
   });
 }
 

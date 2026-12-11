@@ -53,6 +53,13 @@ router.post(
 // ====== Fin Rutas Especiales =======
 
 // ==== Rutas Admin ======
+router.get(
+  "/admin/almacenamiento",
+  soloAdmin,
+  limitarLecturaAdmin,
+  adminController.getUsoAlmacenamientoAdmin,
+);
+
 // GET /api/catalogo/admin/perros
 // Web: cookie `token` (no mandar x-client). Móvil: x-client mobile + Authorization Bearer.
 router.get("/admin/perros", soloAdmin, limitarLecturaAdmin, adminController.getPerrosAdmin);

@@ -6,43 +6,67 @@ import breedModel from "./modelosCatalogo/breed.model.js";
 import { validarCambiosPerro } from "./dogValidation.js";
 import { validarSubida } from "./uploadValidation.js";
 import { getTokenFromReq } from "../../../utils/getTokenFromReq.js";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { validarLote } from "./loteValidation.js";
 import { supabaseAdmin } from "../../../config/supabaseClient.js"; //Client de Supabase para operaciones directas si es necesario
 
-//===== Funciones de Subida de Documentos SUPEROPTIMIZADOS ====
+import { r2Client, R2_BUCKET_NAME, R2_PUBLIC_URL } from "../../../config/r2Client.js"; // Cliente de R2 para subir archivos a Cloudflare R2
+
+const LIMITE_ALMACENAMIENTO_MULTIMEDIA_BYTES = 10_200_547_328;
+
+//===== Funciones de Subida de Documentos SUPEROPTIMIZADOS a Cloudflare R2 ====
 // El archivo va directo del navegador a Storage; aquí solo se validan sus datos antes de firmar.
 // Ruta de llamada
 export const obtenerUrlSubidaMultimedia = async (req, res) => {
   try {
-    //1 y 2. Validar los datos del archivo antes de firmar nada
-    const { error: errorValidacion, idCarpeta, nombre } = validarSubida(req.body);
+    const {
+      error: errorValidacion,
+      idCarpeta,
+      nombre,
+      mime,
+      tamanoBytes,
+    } = validarSubida(req.body);
+
     if (errorValidacion) {
       return res.status(400).json({ error: errorValidacion });
     }
 
-    // 3. Definimos una ruta única dentro del bucket de Supabase
-    const rutaArchivo = `perros/${idCarpeta}/${Date.now()}_${nombre}`;
+    const bytesActuales = await multimediaModel.getTotalMultimediaBytes();
 
-    //4. Solcitiamos a Supabase la URL de subida (Expira en 5 minutos / 300 segundos)
-    const { data, error } = await supabaseAdmin.storage
-      .from("multimedia_perros") //Nombre del bucket en Supabase
-      .createSignedUploadUrl(rutaArchivo, 300); // URL válida por 300 segundos
+    // Se incluye el tamaño solicitado, no solo el total ya guardado.
+    if (bytesActuales + tamanoBytes > LIMITE_ALMACENAMIENTO_MULTIMEDIA_BYTES) {
+      return res.status(507).json({
+        error: "Se alcanzó el límite de almacenamiento multimedia.",
+      });
+    }
 
-    if (error) throw error;
-    const { data: publicUrlData } = supabaseAdmin.storage
-      .from("multimedia_perros")
-      .getPublicUrl(rutaArchivo);
+    const key = `perros/${idCarpeta}/${Date.now()}_${nombre}`;
 
-    //5. Retornamos la URL especial de subida y la URL final donde quedará el archivo
+    const command = new PutObjectCommand({
+      Bucket: R2_BUCKET_NAME,
+      Key: key,
+      ContentType: mime,
+    });
+
+    const uploadUrl = await getSignedUrl(r2Client, command, {
+      expiresIn: 300,
+    });
+
+    const keyParaUrl = key.split("/").map(encodeURIComponent).join("/");
+    const publicUrl = `${R2_PUBLIC_URL}/${keyParaUrl}`;
+
     return res.status(200).json({
       message: "Pase de subida generado exitosamente",
-      uploadUrl: data.signedUrl, // URL para subir el archivo
-      rutaFinal: rutaArchivo, // Ruta final donde quedará el archivo en el bucket
-      publicUrl: publicUrlData.publicUrl,
+      uploadUrl,
+      rutaFinal: key,
+      publicUrl,
     });
   } catch (error) {
     console.error("Error al generar URL firmada:", error.message);
-    return res.status(500).json({ error: "No se pudo generar la URL de subida" });
+    return res.status(500).json({
+      error: "No se pudo generar la URL de subida",
+    });
   }
 };
 
@@ -61,6 +85,31 @@ export const getPerrosAdmin = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: error.message || "Error interno al consultar los perros.",
+    });
+  }
+};
+
+export const getUsoAlmacenamientoAdmin = async (req, res) => {
+  try {
+    const usadoBytes = await multimediaModel.getTotalMultimediaBytes();
+    const limiteBytes = LIMITE_ALMACENAMIENTO_MULTIMEDIA_BYTES;
+
+    return res.status(200).json({
+      usadoBytes,
+      limiteBytes,
+      disponibleBytes: Math.max(0, limiteBytes - usadoBytes),
+      porcentaje: Number(((usadoBytes / limiteBytes) * 100).toFixed(2)),
+    });
+  } catch (error) {
+    if (error.code === "MULTIMEDIA_TAMANO_NO_CALCULADO") {
+      return res.status(500).json({
+        error: "Existen registros de multimedia sin tamaño calculado.",
+      });
+    }
+
+    console.error("Error al consultar el almacenamiento multimedia:", error.message);
+    return res.status(500).json({
+      error: "No se pudo consultar el almacenamiento multimedia.",
     });
   }
 };
@@ -285,6 +334,12 @@ export const postNuevoPerro = async (req, res) => {
       });
     }
 
+    // Comprueba en R2 que cada objeto ya existe y usa su ContentLength real
+    // antes de entregarlo al RPC que registra el perro y sus archivos.
+    mappedDogData.multimedia = await multimediaModel.verificarObjetosSubidos(
+      mappedDogData.multimedia,
+    );
+
     // Crear el nuevo perro en la base de datos mediante Stored Procedure (RPC) que maneja la inserción en todas las tablas relacionadas
     // 1. Inserción en tabla Perro: (Incluye Raza & Tamaño)
     console.log("Datos Mapeados para nuevo perro: ", mappedDogData);
@@ -297,8 +352,8 @@ export const postNuevoPerro = async (req, res) => {
       data: perroCreado,
     });
   } catch (error) {
-    console.error("Detalle completo del errror desde supabase:", error);
-    return res.status(500).json({
+    console.error("Error al crear el perro o verificar su multimedia:", error);
+    return res.status(error.statusCode || 500).json({
       success: false,
       message: error.message || "Error interno al crear el perro.",
     });
@@ -480,7 +535,7 @@ export const updatePerroAdmin = async (req, res) => {
         errors,
       });
     }
-    return res.status(500).json({
+    return res.status(error.statusCode || 500).json({
       success: false,
       message: error.message || "Error interno al actualizar el perro.",
     });

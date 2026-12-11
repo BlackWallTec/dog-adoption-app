@@ -19,6 +19,10 @@ vi.mock("../../src/modules/solicitudes/http/notificarResolucion.js", () => ({
   notificarResolucion: notificarMock,
 }));
 
+vi.mock("../../src/modules/solicitudes/http/modelosSolicitudes/documentos.url.js", () => ({
+  firmarUrlDocumento: vi.fn(),
+}));
+
 import { adoptionRequest } from "../../src/modules/solicitudes/http/solicitudAdmin.controller.js";
 
 function crearRes() {
