@@ -15,7 +15,7 @@ object AppLog {
         msg: String,
         tr: Throwable? = null,
     ) {
-        if (BuildConfig.DEBUG) AppLog.w(tag, msg, tr)
+        if (BuildConfig.DEBUG) Log.w(tag, msg, tr)
     }
 
     fun e(
@@ -23,6 +23,6 @@ object AppLog {
         msg: String,
         tr: Throwable? = null,
     ) {
-        if (BuildConfig.DEBUG) AppLog.e(tag, msg, tr)
+        if (BuildConfig.DEBUG) Log.e(tag, msg, tr)
     }
 }
