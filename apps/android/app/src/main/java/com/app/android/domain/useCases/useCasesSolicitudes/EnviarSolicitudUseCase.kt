@@ -3,7 +3,9 @@ package com.app.android.domain.useCases.useCasesSolicitudes
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.net.Uri
+import androidx.exifinterface.media.ExifInterface
 import com.app.android.data.TokenProvider
 import com.app.android.data.repoImp.repoImpSolicitudes.SolicitudHttpException
 import com.app.android.domain.entities.entitiesSolicitudes.BorradorSolicitud
@@ -78,14 +80,14 @@ class EnviarSolicitudUseCase
                     docs.comprobanteDomicilio
                         ?: throw IllegalStateException("Falta el comprobante de domicilio.")
 
-                // 1. Read and compress both files first (fail fast before hitting server)
-                val (ineCompressed, inePickedFile) = compressFileToMax2Mb(ineLocal.uri, ineLocal.mimeType, ineLocal.nombre)
-                val (domCompressed, domPickedFile) = compressFileToMax2Mb(domLocal.uri, domLocal.mimeType, domLocal.nombre)
+                // 1. Procesar y comprimir ambos archivos antes de subir a la red
+                val (ineCompressed, inePickedFile) = processAndCompressDocument(ineLocal.uri, ineLocal.mimeType, ineLocal.nombre)
+                val (domCompressed, domPickedFile) = processAndCompressDocument(domLocal.uri, domLocal.mimeType, domLocal.nombre)
 
-                // 2. Create or reuse draft on server
+                // 2. Crear o reutilizar borrador en servidor
                 val solicitudId = solicitudRepo.crearOReutilizarBorrador(borrador)
 
-                // 3. Upload INE and Domicilio
+                // 3. Subir INE y Comprobante de Domicilio
                 solicitudRepo.subirDocumento(
                     solicitudId = solicitudId,
                     type = DocumentType.INE,
@@ -100,10 +102,10 @@ class EnviarSolicitudUseCase
                     bytes = domCompressed,
                 )
 
-                // 4. Call finalize
+                // 4. Finalizar solicitud
                 solicitudRepo.finalizarSolicitud(solicitudId)
 
-                // 5. Clear only the locally saved draft after success
+                // 5. Limpiar borrador local
                 borradorRepo.limpiar()
 
                 return solicitudId
@@ -111,7 +113,6 @@ class EnviarSolicitudUseCase
                 if (e is SolicitudHttpException && e.statusCode == 401) {
                     runCatching { tokenProvider.clear() }
                 }
-                // Keep the draft on network/document failures
                 throw e
             }
         }
@@ -123,8 +124,8 @@ class EnviarSolicitudUseCase
             if (!hayCambios(borrador, edicion.original)) throw SinCambiosException()
             val ine = borrador.documentos?.identificacion
             val dom = borrador.documentos?.comprobanteDomicilio
-            val ineComprimida = ine?.let { compressFileToMax2Mb(it.uri, it.mimeType, it.nombre) }
-            val domComprimida = dom?.let { compressFileToMax2Mb(it.uri, it.mimeType, it.nombre) }
+            val ineComprimida = ine?.let { processAndCompressDocument(it.uri, it.mimeType, it.nombre) }
+            val domComprimida = dom?.let { processAndCompressDocument(it.uri, it.mimeType, it.nombre) }
 
             ineComprimida?.let { (bytes, file) ->
                 solicitudRepo.subirDocumento(
@@ -160,7 +161,12 @@ class EnviarSolicitudUseCase
                 borrador.documentos?.identificacion != null ||
                 borrador.documentos?.comprobanteDomicilio != null
 
-        private suspend fun compressFileToMax2Mb(
+        /**
+         * Procesa y optimiza documentos antes de subirlos a Supabase Storage:
+         * - PDF: Valida máximo 5 MB sin alterar el archivo.
+         * - Imágenes: Escala a máximo 1280 px, respeta orientación EXIF y comprime a JPEG 78%.
+         */
+        private suspend fun processAndCompressDocument(
             uriString: String,
             mimeType: String,
             originalName: String,
@@ -175,73 +181,174 @@ class EnviarSolicitudUseCase
                     throw IOException("El archivo $originalName está vacío.")
                 }
 
-                val maxBytes = 2 * 1024 * 1024 // 2 MB
+                val maxPdfBytes = 5L * 1024 * 1024 // 5 MB para PDF
+                val isPdf = mimeType.equals("application/pdf", ignoreCase = true) || originalName.endsWith(".pdf", ignoreCase = true)
                 val isImage = mimeType.contains("image", ignoreCase = true) || isImageUri(uriString)
 
-                if (bytes.size <= maxBytes) {
+                if (isPdf) {
+                    if (bytes.size > maxPdfBytes) {
+                        throw IllegalStateException(
+                            "El archivo PDF $originalName supera el límite máximo permitido de 5 MB. Por favor seleccione un archivo más pequeño.",
+                        )
+                    }
                     return@withContext Pair(
                         bytes,
-                        PickedFile(uri = uriString, name = originalName, sizeBytes = bytes.size.toLong(), mimeType = mimeType),
+                        PickedFile(
+                            uri = uriString,
+                            name = originalName,
+                            sizeBytes = bytes.size.toLong(),
+                            mimeType = "application/pdf",
+                        ),
                     )
                 }
 
                 if (!isImage) {
-                    throw IllegalStateException(
-                        "El archivo supera los 2 MB y no es una imagen. Por favor seleccione un archivo más pequeño.",
+                    if (bytes.size > maxPdfBytes) {
+                        throw IllegalStateException(
+                            "El archivo $originalName supera el límite máximo permitido de 5 MB. Por favor seleccione un archivo más pequeño.",
+                        )
+                    }
+                    return@withContext Pair(
+                        bytes,
+                        PickedFile(
+                            uri = uriString,
+                            name = originalName,
+                            sizeBytes = bytes.size.toLong(),
+                            mimeType = mimeType,
+                        ),
                     )
                 }
 
+                // ===== PROCESAMIENTO NATIVO DE IMÁGENES =====
                 ensureActive()
+
+                // 1. Obtener la rotación EXIF de la cámara
+                val rotationDegrees = getRotationFromExif(uriString)
+
+                // 2. Leer dimensiones sin cargar todo el bitmap en memoria (inJustDecodeBounds = true)
                 val options =
                     BitmapFactory.Options().apply {
                         inJustDecodeBounds = true
                     }
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
 
+                // 3. Escalar con sample size para que el lado mayor sea máximo 1280 px
+                val maxDimension = 1280
                 ensureActive()
-                options.inSampleSize = calculateInSampleSize(options, 2048, 2048)
+                options.inSampleSize = calculateInSampleSize(options, maxDimension, maxDimension)
                 options.inJustDecodeBounds = false
 
-                val bitmap =
+                var bitmap =
                     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
                         ?: throw IllegalStateException(
-                            "El archivo supera los 2 MB y no pudo procesarse como imagen. Por favor recapture o seleccione una imagen más pequeña.",
+                            "El archivo no pudo procesarse como imagen. Por favor recapture o seleccione otra imagen.",
                         )
 
                 try {
                     ensureActive()
-                    var quality = 90
-                    var stream = ByteArrayOutputStream()
+                    // 4. Rotar si la foto proviene con orientación EXIF (cámara)
+                    if (rotationDegrees != 0f) {
+                        bitmap = rotateBitmap(bitmap, rotationDegrees)
+                    }
+
+                    // 5. Escalar el bitmap para garantizar que el lado mayor no supere los 1280 px
+                    bitmap = scaleBitmapToMaxDimension(bitmap, maxDimension)
+
+                    // 6. Comprimir a JPEG al 78% de calidad
+                    ensureActive()
+                    val quality = 78
+                    val stream = ByteArrayOutputStream()
                     bitmap.compress(Bitmap.CompressFormat.JPEG, quality, stream)
+                    val compressedBytes = stream.toByteArray()
 
-                    while (stream.size() > maxBytes && quality > 10) {
-                        ensureActive()
-                        stream = ByteArrayOutputStream()
-                        quality -= 10
-                        bitmap.compress(Bitmap.CompressFormat.JPEG, quality, stream)
-                    }
-
-                    if (stream.size() <= maxBytes) {
-                        val compressedBytes = stream.toByteArray()
-                        val nameWithoutExt = originalName.substringBeforeLast('.', originalName)
-                        val newName = "$nameWithoutExt.jpg"
-                        val newPickedFile =
-                            PickedFile(
-                                uri = uriString,
-                                name = newName,
-                                sizeBytes = compressedBytes.size.toLong(),
-                                mimeType = "image/jpeg",
-                            )
-                        return@withContext Pair(compressedBytes, newPickedFile)
-                    } else {
-                        throw IllegalStateException(
-                            "La imagen no pudo reducirse a menos de 2 MB. Por favor recapture o seleccione una imagen más pequeña.",
+                    val nameWithoutExt = originalName.substringBeforeLast('.', originalName)
+                    val newName = "$nameWithoutExt.jpg"
+                    val newPickedFile =
+                        PickedFile(
+                            uri = uriString,
+                            name = newName,
+                            sizeBytes = compressedBytes.size.toLong(),
+                            mimeType = "image/jpeg",
                         )
-                    }
+
+                    return@withContext Pair(compressedBytes, newPickedFile)
                 } finally {
                     bitmap.recycle()
+                    cleanTempCacheFiles()
                 }
             }
+
+        private fun getRotationFromExif(uriString: String): Float =
+            try {
+                val uri = Uri.parse(uriString)
+                context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                    val exifInterface = ExifInterface(inputStream)
+                    when (
+                        exifInterface.getAttributeInt(
+                            ExifInterface.TAG_ORIENTATION,
+                            ExifInterface.ORIENTATION_NORMAL,
+                        )
+                    ) {
+                        ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                        ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                        ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                        else -> 0f
+                    }
+                } ?: 0f
+            } catch (_: Exception) {
+                0f
+            }
+
+        private fun rotateBitmap(
+            bitmap: Bitmap,
+            degrees: Float,
+        ): Bitmap {
+            if (degrees == 0f) return bitmap
+            val matrix = Matrix().apply { postRotate(degrees) }
+            val rotated = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+            if (rotated != bitmap) {
+                bitmap.recycle()
+            }
+            return rotated
+        }
+
+        private fun scaleBitmapToMaxDimension(
+            bitmap: Bitmap,
+            maxDimension: Int = 1280,
+        ): Bitmap {
+            val width = bitmap.width
+            val height = bitmap.height
+            if (width <= maxDimension && height <= maxDimension) return bitmap
+
+            val ratio = width.toFloat() / height.toFloat()
+            val newWidth: Int
+            val newHeight: Int
+            if (width >= height) {
+                newWidth = maxDimension
+                newHeight = (maxDimension / ratio).toInt().coerceAtLeast(1)
+            } else {
+                newHeight = maxDimension
+                newWidth = (maxDimension * ratio).toInt().coerceAtLeast(1)
+            }
+
+            val scaled = Bitmap.createScaledBitmap(bitmap, newWidth, newHeight, true)
+            if (scaled != bitmap) {
+                bitmap.recycle()
+            }
+            return scaled
+        }
+
+        private fun cleanTempCacheFiles() {
+            try {
+                context.cacheDir.listFiles()?.forEach { file ->
+                    if (file.isFile && (file.name.startsWith("temp_") || file.name.endsWith(".tmp"))) {
+                        file.delete()
+                    }
+                }
+            } catch (_: Exception) {
+                // Silenciar errores en la limpieza de archivos temporales
+            }
+        }
 
         private fun calculateInSampleSize(
             options: BitmapFactory.Options,
@@ -271,5 +378,4 @@ class EnviarSolicitudUseCase
             }
     }
 
-// La lanza este caso de uso cuando el usuario toca Reenviar sin haber cambiado nada
 class SinCambiosException : Exception("No hiciste cambios en tu solicitud.")

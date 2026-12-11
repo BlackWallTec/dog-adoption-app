@@ -2,6 +2,7 @@ import SolicitudModel from "./solicitud.model.js";
 //We import the modal
 import * as modeloAceptarRechazar from "./modelosSolicitudes/aceptarRechazar.model.js";
 import { leerContextoNotificacion } from "./modelosSolicitudes/notificacionSolicitud.model.js";
+import { firmarUrlDocumento } from "./modelosSolicitudes/documentos.url.js";
 import { notificarResolucion } from "./notificarResolucion.js";
 
 const PAGE_SIZE = 10;
@@ -212,7 +213,15 @@ export async function getSolicitudAdminDetalle(req, res) {
       return res.status(404).json({ error: "No se encontró la solicitud." });
     }
 
-    return res.json({ data: mapDetalle(solicitud) });
+    const detalle = mapDetalle(solicitud);
+    detalle.documentos = await Promise.all(
+      detalle.documentos.map(async (doc) => ({
+        ...doc,
+        url: await firmarUrlDocumento(doc.url),
+      })),
+    );
+
+    return res.json({ data: detalle });
   } catch (error) {
     console.error("Error al cargar el detalle:", error);
     return res.status(500).json({ error: "No se pudo cargar el detalle de la solicitud." });

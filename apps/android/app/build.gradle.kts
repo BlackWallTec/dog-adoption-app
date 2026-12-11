@@ -134,4 +134,6 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.converter.gson)
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+
+    implementation("androidx.exifinterface:exifinterface:1.4.2")
 }
