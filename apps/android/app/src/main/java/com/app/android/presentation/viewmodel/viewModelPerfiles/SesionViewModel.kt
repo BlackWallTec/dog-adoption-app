@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.app.android.presentation.util.EnlacesLegales
 
 data class SesionUiState(
     val sesion: Sesion? = null,
@@ -190,7 +191,7 @@ class SesionViewModel
                                 _state.update {
                                     it.copy(
                                         eliminando = false,
-                                        error = error.message ?: "No pudimos confirmar la eliminación.",
+                                        error = mensajeDeEliminacion(error),
                                     )
                                 }
                                 if (registroPendiente) registrarDispositivo(sesion)
@@ -200,7 +201,19 @@ class SesionViewModel
                 }
         }
 
+    // Si el servidor rechaza la baja por CFDI (API anterior), la persona no se queda sin salida.
+    private fun mensajeDeEliminacion(error: Throwable): String =
+        if ((error as? ErrorApi)?.codigo == CODIGO_CUENTA_CON_CFDI) {
+            "No pudimos eliminar tu cuenta desde la app porque tiene solicitudes de factura (CFDI). " +
+                "Escríbenos a ${EnlacesLegales.CORREO_PRIVACIDAD} y la eliminamos por ti."
+        } else {
+            error.message ?: "No pudimos confirmar la eliminación."
+        }
+
         fun limpiarAvisoCuenta() {
             _state.update { it.copy(avisoCuenta = null) }
         }
     }
+
+
+private const val CODIGO_CUENTA_CON_CFDI = "ACCOUNT_HAS_CFDI"

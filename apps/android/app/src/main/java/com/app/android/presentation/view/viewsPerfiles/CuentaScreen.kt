@@ -9,6 +9,8 @@ import com.app.android.presentation.designsystem.organisms.QConfirmDialog
 import com.app.android.presentation.designsystem.pages.QCuentaPage
 import com.app.android.presentation.designsystem.pages.QSesionPage
 import com.app.android.presentation.viewmodel.viewModelPerfiles.SesionUiState
+import androidx.compose.ui.platform.LocalUriHandler
+import com.app.android.presentation.util.EnlacesLegales
 
 @Composable
 fun CuentaScreen(
@@ -27,6 +29,7 @@ fun CuentaScreen(
     }
 
     val sesion = state.sesion
+    val uriHandler = LocalUriHandler.current
     var mostrarConfirmacion by remember(sesion?.usuario?.id) { mutableStateOf(false) }
     val puedeEliminar =
         sesion?.usuario?.rol == "Cliente" && !state.cerrando && !state.eliminando
@@ -46,12 +49,13 @@ fun CuentaScreen(
         onDeleteAccount = { mostrarConfirmacion = true },
         onBack = onBack,
         onTabSelected = { onNavSelect(it.ordinal) },
+        onPrivacyClick = { uriHandler.openUri(EnlacesLegales.AVISO_PRIVACIDAD) }
     )
 
     if (mostrarConfirmacion && puedeEliminar) {
         QConfirmDialog(
             title = "¿Eliminar tu cuenta?",
-            description = "Perderás el acceso a tu perfil. Esta acción es permanente.",
+            description = "Se borrarán tus datos, solicitudes y documentos. Si ya tienes una factura (CFDI), " + "conservamos solo ese registro fiscal, sin tus datos de contacto. " + "Esta acción es PERMANENTE.",
             confirmText = "Eliminar",
             dismissText = "Cancelar",
             destructive = true,

@@ -52,6 +52,7 @@ android {
         manifestPlaceholders["appLinkHost"] = appLinkHost
 
         buildConfigField("String", "BASE_URL", "\"${getProperty("BASE_URL")}\"")
+        buildConfigField("String", "CORREO_PRIVACIDAD", "\"${getProperty("CORREO_PRIVACIDAD")}\"")
     }
 
     buildTypes {
