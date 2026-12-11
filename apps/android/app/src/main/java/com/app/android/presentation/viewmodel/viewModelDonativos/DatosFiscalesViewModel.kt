@@ -1,8 +1,8 @@
 package com.app.android.presentation.viewmodel.viewModelDonativos
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.app.android.AppLog
 import com.app.android.domain.entities.entitiesDonativos.ConstanciaArchivo
 import com.app.android.domain.entities.entitiesDonativos.DatosFiscales
 import com.app.android.domain.useCases.useCasesDonativos.ErroresDatosFiscales
@@ -66,7 +66,7 @@ class DatosFiscalesViewModel
                     _uiState.value = DatosFiscalesUiState.Success(datos = datos, yaGuardados = datos.completos)
                 } catch (e: Exception) {
                     _uiState.value = DatosFiscalesUiState.Error("No se pudieron cargar tus datos fiscales.")
-                    Log.e("DONATIVOS", "Error al cargar datos fiscales: ${e.message}", e)
+                    AppLog.e("DONATIVOS", "Error al cargar datos fiscales: ${e.message}", e)
                 }
             }
         }
@@ -127,7 +127,7 @@ class DatosFiscalesViewModel
                     }
                 } catch (e: Exception) {
                     _guardarState.value = GuardarDatosFiscalesUiState.Error("No se pudo guardar. Intenta de nuevo.")
-                    Log.e("DONATIVOS", "Error al guardar datos fiscales: ${e.message}", e)
+                    AppLog.e("DONATIVOS", "Error al guardar datos fiscales: ${e.message}", e)
                 }
             }
         }

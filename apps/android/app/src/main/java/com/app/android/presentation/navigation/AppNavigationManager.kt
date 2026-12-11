@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -30,6 +29,7 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import com.app.android.AppLog
 import com.app.android.domain.entities.entitiesPerfiles.Sesion
 import com.app.android.presentation.designsystem.organisms.LocalCampana
 import com.app.android.presentation.designsystem.organisms.QCampana
@@ -216,13 +216,7 @@ fun AppNavigation() {
         val launcher =
             rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.RequestPermission(),
-            ) { granted ->
-                if (granted) {
-                    Log.d("NotificationPermission", "Permission granted successfully")
-                } else {
-                    Log.d("NotificationPermission", "Permission denied by user")
-                }
-            }
+            ) { }
 
         LaunchedEffect(isClienteLoggedIn) {
             if (isClienteLoggedIn) {

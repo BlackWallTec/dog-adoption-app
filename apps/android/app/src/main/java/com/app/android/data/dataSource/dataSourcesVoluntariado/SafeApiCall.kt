@@ -1,6 +1,6 @@
 package com.app.android.data.dataSource.dataSourcesVoluntariado
 
-import android.util.Log
+import com.app.android.AppLog
 import com.app.android.data.dtos.dtosVoluntariado.ErrorApiDto
 import com.app.android.domain.entities.entitiesVoluntariado.Resultado
 import com.app.android.domain.entities.entitiesVoluntariado.VoluntariadoError
@@ -20,13 +20,13 @@ suspend fun <T> safeApiCall(
     } catch (e: CancellationException) {
         throw e
     } catch (e: HttpException) {
-        Log.e(TAG, "HTTP ${e.code()}", e)
+        AppLog.e(TAG, "HTTP ${e.code()}", e)
         Resultado.Error(e.toVoluntariadoError(gson))
     } catch (e: IOException) {
-        Log.e(TAG, "Error de red", e)
+        AppLog.e(TAG, "Error de red", e)
         Resultado.Error(VoluntariadoError.SinConexion)
     } catch (e: Exception) {
-        Log.e(TAG, "Error inesperado", e)
+        AppLog.e(TAG, "Error inesperado", e)
         Resultado.Error(VoluntariadoError.Desconocido)
     }
 

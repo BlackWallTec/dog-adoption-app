@@ -1,6 +1,6 @@
 package com.app.android.data.dtos.dtosCatalogo
 
-import android.util.Log
+import com.app.android.AppLog
 import com.app.android.domain.entities.entitiesCatalogo.Dog
 import com.app.android.domain.entities.entitiesCatalogo.MultimediaDog
 import com.google.gson.annotations.SerializedName
@@ -73,11 +73,6 @@ fun ApiResponseDetailDogDto.toDomain(): Dog {
     // 1. FASE DTO: Ver qué llegó directamente de la API / Gson
     val mainDog = this.data?.dogList?.firstOrNull()
 
-    Log.d("DOG_DEBUG", "=== FASE 1: DATOS CRUDOS DEL DTO ===")
-    Log.d("DOG_DEBUG", "Nombre del perro: ${mainDog?.nombre}")
-    Log.d("DOG_DEBUG", "DTO esterilizado (crudo): ${mainDog?.esterilizado}")
-    Log.d("DOG_DEBUG", "DTO vacunado (crudo): ${mainDog?.vacunado}")
-
     // Extraemos el comportamiento
     val primerCaracter =
         this.data
@@ -121,13 +116,6 @@ fun ApiResponseDetailDogDto.toDomain(): Dog {
             perroCaracterDescripcion = primerCaracter?.descripcion ?: "",
             multimedia = listaMultimedia,
         )
-
-    // 2. FASE DOMINIO: Ver cómo quedó construido tu objeto final
-    Log.d("DOG_DEBUG", "=== FASE 2: OBJETO DOMINIO GENERADO ===")
-    Log.d("DOG_DEBUG", "Dominio esterilizado: ${dogDomain.esterilizado}")
-    Log.d("DOG_DEBUG", "Dominio vacunado: ${dogDomain.vacunado}")
-    Log.d("DOG_DEBUG", "Dominio cuidado especial: ${dogDomain.cuidadoEspecial}")
-    Log.d("DOG_DEBUG", "======================================")
 
     return dogDomain
 }

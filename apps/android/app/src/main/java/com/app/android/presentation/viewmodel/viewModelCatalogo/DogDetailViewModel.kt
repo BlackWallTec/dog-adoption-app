@@ -1,8 +1,8 @@
 package com.app.android.presentation.viewmodel.viewModelCatalogo
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.app.android.AppLog
 import com.app.android.data.local.preferences.DogPreferences
 import com.app.android.domain.entities.entitiesCatalogo.Dog
 import com.app.android.domain.entities.entitiesCatalogo.FormattedSpecialCare
@@ -47,7 +47,6 @@ class DogDetailViewModel
                 _uiState.value = DogDetailUiState.Loading
                 try {
                     val resultado: Dog? = getDogByIdUseCase(id)
-                    Log.d("TEST_CLEAN", "✅ 2. ¡Éxito! Entity recibida: $resultado")
 
                     if (resultado == null) {
                         _uiState.value = DogDetailUiState.Empty
@@ -69,10 +68,8 @@ class DogDetailViewModel
                     }
 
                     _uiState.value = DogDetailUiState.Error(mensajeError)
-                    Log.e("TEST_CLEAN", "❌ Error HTTP ${e.code()}: ${e.message()}", e)
                 } catch (e: Exception) {
                     _uiState.value = DogDetailUiState.Error("Ocurrió un error al cargar datos")
-                    Log.e("TEST_CLEAN", "❌ Error al conectar con el backend: ${e.message}", e)
                 }
             }
         }

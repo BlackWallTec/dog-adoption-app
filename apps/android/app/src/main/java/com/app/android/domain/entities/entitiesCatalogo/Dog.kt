@@ -1,6 +1,5 @@
 package com.app.android.domain.entities.entitiesCatalogo
-import android.util.Log
-
+import com.app.android.AppLog
 
 data class Dog(
     val id: String,
