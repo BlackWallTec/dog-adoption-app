@@ -33,6 +33,7 @@ fun QConfiguracionPage(
     modifier: Modifier = Modifier,
     onNotificationsClick: () -> Unit = {},
     notificationCount: Int = 0,
+    onPrivacyClick: () -> Unit = {},
 ) {
     QMainTabTemplate(
         title = "Configuración",
@@ -68,6 +69,17 @@ fun QConfiguracionPage(
                 QListItem(title = "Mis programas", onClick = onMyProgramsClick, icon = QIcons.Help)
                 QDivider()
                 QListItem(title = "Mis donativos", onClick = onMyDonationsClick, icon = QIcons.Donate)
+            }
+        }
+
+        QSection(title = "Privacidad") {
+            QCard(modifier = Modifier.fillMaxWidth()) {
+                QListItem(
+                    title = "Aviso de privacidad",
+                    onClick = onPrivacyClick,
+                    subtitle = "Cómo cuidamos tus datos",
+                    icon = QIcons.Lock,
+                )
             }
         }
     }

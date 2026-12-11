@@ -48,8 +48,11 @@ import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTextStyle
 import com.app.android.presentation.designsystem.theme.QTheme
 import com.app.android.presentation.designsystem.theme.QarinoTheme
+import com.app.android.presentation.util.EnlacesLegales
 import java.util.Calendar
 import java.util.Locale
+import com.app.android.BuildConfig
+
 
 /**
  * Crear cuenta: datos personales, dirección (código postal + colonia) y contraseña, con aviso de privacidad.
@@ -182,7 +185,7 @@ fun QRegistroPage(
         )
         QTextLink(
             text = "Aviso de privacidad",
-            onClick = { uriHandler.openUri(AVISO_PRIVACIDAD_URL) },
+            onClick = { uriHandler.openUri(EnlacesLegales.AVISO_PRIVACIDAD) },
             modifier = Modifier.testTag("register_aviso_privacidad"),
         )
         Column {
@@ -419,7 +422,3 @@ private fun QRegistroPageErrorPreview() {
         )
     }
 }
-
-// Aviso integral publicado en el sitio web
-private const val AVISO_PRIVACIDAD_URL =
-    "https://dog-adoption-app-mauve.vercel.app/HTML/htmlPerfiles/aviso-privacidad.html"

@@ -56,6 +56,7 @@ fun QCuentaPage(
     onTabSelected: (QTab) -> Unit = {},
     isDeletingAccount: Boolean = false,
     onDeleteAccount: (() -> Unit)? = null,
+    onPrivacyClick: (() -> Unit)? = null,
 ) {
     QScreenScaffold(
         topBar = {
@@ -147,6 +148,14 @@ fun QCuentaPage(
                 enabled = !isLoggingOut && !isDeletingAccount,
                 isLoading = isDeletingAccount,
                 fillMaxWidth = true,
+            )
+        }
+        
+        if (onPrivacyClick != null) {
+            QTextLink(
+                text = "Aviso de privacidad",
+                onClick = onPrivacyClick,
+                modifier = Modifier.align(Alignment.CenterHorizontally).testTag("account_privacy"),
             )
         }
     }

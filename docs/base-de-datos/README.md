@@ -66,7 +66,8 @@ Las migraciones están en `docs/base-de-datos/migrations/` por convención del r
 | `20261129120000_dispositivo_push.sql`                | ✅ Aplicada y registrada                                                                                                 |
 | `20261129130000_cambios_dashboard.sql`               | ✅ Aplicada y registrada. Recoge los cambios hechos a mano en el Dashboard entre el 19 y el 30 de noviembre (ver abajo). |
 | `20261129140000_correo_movil.sql`                    | ✅ Aplicada y registrada. Antes se llamaba `migracion_correo_movil.sql`.                                                 |
-| `20261130000000_perfiles_baja_con_programas.sql`     | ⏳ **Pendiente: escrita pero NO aplicada en producción**                                                                 |
+| `20261130000000_perfiles_baja_con_programas.sql`     | ✅ Aplicada y registrada                                                                                                 |
+| `20261211120000_perfiles_baja_conserva_fiscal.sql`   | ✅ Aplicada y registrada                                                                                                 |
 
 Se verificó (2026-11-30) que aplicar en orden las migraciones de `20261119200351` a `20261129140000`
 sobre una base vacía da un esquema `public` **idéntico** al de producción.
