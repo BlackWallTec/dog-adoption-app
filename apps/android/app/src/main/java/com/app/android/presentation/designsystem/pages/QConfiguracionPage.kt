@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.app.android.presentation.designsystem.atoms.QCard
+import com.app.android.presentation.designsystem.atoms.QCardPadding
 import com.app.android.presentation.designsystem.atoms.QDivider
 import com.app.android.presentation.designsystem.molecules.QListItem
 import com.app.android.presentation.designsystem.molecules.QSection
@@ -14,7 +15,7 @@ import com.app.android.presentation.designsystem.theme.QIcons
 import com.app.android.presentation.designsystem.theme.QarinoTheme
 
 /**
- * Ajustes (pestaña Ajustes): "Mi cuenta" junta lo de la persona (sus datos y sus datos fiscales) y
+ * Mi Cuenta (antes Ajustes; sigue siendo QTab.Ajustes): "Mi cuenta" junta lo de la persona (sus datos y sus datos fiscales) y
  * "Mi actividad" lo que ha hecho en la app (solicitudes, programas y donativos). Solo tiene los renglones
  * cuya pantalla ya existe.
  *
@@ -36,7 +37,7 @@ fun QConfiguracionPage(
     onPrivacyClick: () -> Unit = {},
 ) {
     QMainTabTemplate(
-        title = "Configuración",
+        title = "Mi Cuenta",
         subtitle = "Administra tu cuenta y tus preferencias.",
         selectedTab = QTab.Ajustes,
         onTabSelected = onTabSelected,
@@ -45,7 +46,7 @@ fun QConfiguracionPage(
         notificationCount = notificationCount,
     ) {
         QSection(title = "Mi cuenta") {
-            QCard(modifier = Modifier.fillMaxWidth()) {
+            QCard(modifier = Modifier.fillMaxWidth(), contentPadding = QCardPadding.List) {
                 QListItem(
                     title = "Mis datos",
                     onClick = onMyAccountClick,
@@ -63,7 +64,7 @@ fun QConfiguracionPage(
         }
 
         QSection(title = "Mi actividad") {
-            QCard(modifier = Modifier.fillMaxWidth()) {
+            QCard(modifier = Modifier.fillMaxWidth(), contentPadding = QCardPadding.List) {
                 QListItem(title = "Mis solicitudes", onClick = onMyRequestsClick, icon = QIcons.Requests)
                 QDivider()
                 QListItem(title = "Mis programas", onClick = onMyProgramsClick, icon = QIcons.Help)
@@ -73,7 +74,7 @@ fun QConfiguracionPage(
         }
 
         QSection(title = "Privacidad") {
-            QCard(modifier = Modifier.fillMaxWidth()) {
+            QCard(modifier = Modifier.fillMaxWidth(), contentPadding = QCardPadding.List) {
                 QListItem(
                     title = "Aviso de privacidad",
                     onClick = onPrivacyClick,
