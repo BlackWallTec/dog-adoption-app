@@ -143,7 +143,7 @@ class ProgramasViewModelTest {
         val vm = viewModel(CatalogoFalso(listOf(programa)))
 
         val tarjeta = tarjetas(vm).single()
-        assertEquals("8/15 lugares ocupados · 7 disponibles", tarjeta.textoCupo)
+        assertEquals("7 lugares disponibles", tarjeta.textoCupo)
         assertEquals("Inscribirme", tarjeta.textoBoton)
         assertTrue(tarjeta.botonHabilitado)
     }
@@ -219,7 +219,7 @@ class ProgramasViewModelTest {
         val tarjeta = tarjetas(vm)[0]
         assertEquals("Cancelar", tarjeta.textoBoton)
         assertTrue(tarjeta.botonHabilitado) // HU37: inscrito y sin iniciar -> puede cancelar
-        assertEquals("6/10 lugares ocupados · 4 disponibles", tarjeta.textoCupo)
+        assertEquals("4 lugares disponibles", tarjeta.textoCupo)
 
         // La confirmación recibe la misma tarjeta ya actualizada.
         assertEquals(tarjeta, vm.programaConfirmado.value)
@@ -235,7 +235,7 @@ class ProgramasViewModelTest {
 
         exitosDurante(vm) { vm.inscribirse(programa.id) }
 
-        assertEquals("10/10 lugares ocupados · 0 disponibles", tarjetas(vm)[0].textoCupo)
+        assertEquals("0 lugares disponibles", tarjetas(vm)[0].textoCupo)
         assertEquals(1f, tarjetas(vm)[0].progresoCupo, 0f)
         assertEquals("Cancelar", tarjetas(vm)[0].textoBoton)
     }
@@ -314,7 +314,7 @@ class ProgramasViewModelTest {
         assertFalse(estados.any { it is ProgramasUiState.Loading })
         // La tarjeta refleja el cupo real que mandó el servidor.
         assertEquals("Sin lugares", tarjetas(vm)[0].textoBoton)
-        assertEquals("10/10 lugares ocupados · 0 disponibles", tarjetas(vm)[0].textoCupo)
+        assertEquals("0 lugares disponibles", tarjetas(vm)[0].textoCupo)
         assertNull(vm.programaConfirmado.value)
     }
 
@@ -342,7 +342,7 @@ class ProgramasViewModelTest {
         assertEquals(listOf("Ya estás inscrito en este programa."), mensajes)
         assertEquals("Cancelar", tarjetas(vm)[0].textoBoton)
         assertTrue(tarjetas(vm)[0].botonHabilitado)
-        assertEquals("5/10 lugares ocupados · 5 disponibles", tarjetas(vm)[0].textoCupo)
+        assertEquals("5 lugares disponibles", tarjetas(vm)[0].textoCupo)
         assertEquals(1, catalogo.llamadas) // YaInscrito no recarga
         assertNull(vm.programaConfirmado.value)
     }
@@ -540,7 +540,7 @@ class ProgramasViewModelTest {
         assertEquals(listOf(programa.id), inscripciones.cancelaciones.toList())
         assertEquals(listOf("Cancelaste tu inscripción en ${programa.nombre}."), mensajes)
         assertEquals("Inscribirme", tarjetas(vm)[0].textoBoton)
-        assertEquals("5/10 lugares ocupados · 5 disponibles", tarjetas(vm)[0].textoCupo)
+        assertEquals("5 lugares disponibles", tarjetas(vm)[0].textoCupo)
     }
 
     @Test
@@ -548,14 +548,14 @@ class ProgramasViewModelTest {
         val vm = viewModel()
 
         exitosDurante(vm) { vm.inscribirse("programa-1") }
-        assertEquals("6/10 lugares ocupados · 4 disponibles", tarjetas(vm)[0].textoCupo)
+        assertEquals("4 lugares disponibles", tarjetas(vm)[0].textoCupo)
         cancelacionesDurante(vm) { vm.cancelarInscripcion("programa-1") }
-        assertEquals("5/10 lugares ocupados · 5 disponibles", tarjetas(vm)[0].textoCupo)
+        assertEquals("5 lugares disponibles", tarjetas(vm)[0].textoCupo)
         val exitos = exitosDurante(vm) { vm.inscribirse("programa-1") }
 
         assertEquals(1, exitos)
         assertEquals("Cancelar", tarjetas(vm)[0].textoBoton)
-        assertEquals("6/10 lugares ocupados · 4 disponibles", tarjetas(vm)[0].textoCupo)
+        assertEquals("4 lugares disponibles", tarjetas(vm)[0].textoCupo)
     }
 
     @Test

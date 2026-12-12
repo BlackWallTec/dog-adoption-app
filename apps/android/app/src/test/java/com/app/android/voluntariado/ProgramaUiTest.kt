@@ -23,7 +23,7 @@ class ProgramaUiTest {
     fun `textoCupo - muestra ocupados, maximo y disponibles`() {
         val ui = programaValido().copy(cupoMaximo = 15, cupoDisponible = 7).toUi(AHORA)
 
-        assertEquals("8/15 lugares ocupados · 7 disponibles", ui.textoCupo)
+        assertEquals("7 lugares disponibles", ui.textoCupo)
     }
 
     @Test
@@ -36,11 +36,11 @@ class ProgramaUiTest {
     @Test
     fun `textoCupo - lleno y vacio`() {
         assertEquals(
-            "10/10 lugares ocupados · 0 disponibles",
+            "0 lugares disponibles",
             programaValido().copy(cupoMaximo = 10, cupoDisponible = 0).toUi(AHORA).textoCupo,
         )
         assertEquals(
-            "0/10 lugares ocupados · 10 disponibles",
+            "10 lugares disponibles",
             programaValido().copy(cupoMaximo = 10, cupoDisponible = 10).toUi(AHORA).textoCupo,
         )
     }
@@ -49,7 +49,7 @@ class ProgramaUiTest {
     fun `textoCupo - con limite pero sin cupoDisponible muestra todo libre`() {
         val ui = programaValido().copy(cupoMaximo = 10, cupoDisponible = null).toUi(AHORA)
 
-        assertEquals("0/10 lugares ocupados · 10 disponibles", ui.textoCupo)
+        assertEquals("10 lugares disponibles", ui.textoCupo)
     }
 
     // ------------------------------------------------------------------------------
@@ -169,8 +169,25 @@ class ProgramaUiTest {
     }
 
     @Test
-    fun `nulos - sin ubicacion usa la del refugio`() {
+    fun `ubicacion - muestra la real del programa y no una fija`() {
         assertEquals("Refugio", programaValido().toUi(AHORA).ubicacion)
-        assertEquals("Refugio Qariño · Querétaro", programaValido().copy(ubicacion = null).toUi(AHORA).ubicacion)
+        assertEquals("Parque Bicentenario", programaValido().copy(ubicacion = "Parque Bicentenario").toUi(AHORA).ubicacion)
+    }
+
+    @Test
+    fun `nulos - sin ubicacion o en blanco dice por confirmar`() {
+        assertEquals("Ubicación por confirmar", programaValido().copy(ubicacion = null).toUi(AHORA).ubicacion)
+        assertEquals("Ubicación por confirmar", programaValido().copy(ubicacion = "  ").toUi(AHORA).ubicacion)
+    }
+
+    @Test
+    fun `yaComenzo - falso antes de empezar`() {
+        assertFalse(programaValido().toUi(AHORA).yaComenzo)
+    }
+
+    @Test
+    fun `yaComenzo - verdadero desde la hora exacta de inicio y despues`() {
+        assertTrue(programaValido().copy(fechaInicio = AHORA).toUi(AHORA).yaComenzo)
+        assertTrue(programaValido().copy(fechaInicio = AHORA.minusSeconds(3600)).toUi(AHORA).yaComenzo)
     }
 }
