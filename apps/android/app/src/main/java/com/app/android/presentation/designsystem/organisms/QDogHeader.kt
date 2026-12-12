@@ -9,15 +9,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.app.android.presentation.designsystem.atoms.QStatus
 import com.app.android.presentation.designsystem.atoms.QStatusChip
-import com.app.android.presentation.designsystem.atoms.QText
 import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTextStyle
 import com.app.android.presentation.designsystem.theme.QarinoTheme
+import com.app.android.presentation.designsystem.molecules.QIconLabel
+import com.app.android.presentation.designsystem.theme.QIcons
+import com.app.android.presentation.designsystem.theme.QTheme
+
 
 /**
  * Encabezado del detalle: nombre (Title) + chip de estado a la derecha. La ubicación va debajo de la fila de
@@ -34,18 +35,21 @@ fun QDogHeader(
     statusText: String,
     status: QStatus,
     modifier: Modifier = Modifier,
+    location: String="",
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(QSpacing.s),
+        horizontalArrangement = Arrangement.Absolute.SpaceBetween,
     ) {
-        QText(
-            text = name,
-            style = QTextStyle.Title,
-            maxLines = 2,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
+        if (location.isNotBlank()) {
+            QIconLabel(
+                icon = QIcons.Location,
+                text = location,
+                iconTint = QTheme.colors.textSecondary,
+                style = QTextStyle.Caption,
+            )
+        }
         QStatusChip(text = statusText, status = status)
     }
 }

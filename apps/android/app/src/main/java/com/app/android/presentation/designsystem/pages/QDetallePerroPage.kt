@@ -20,7 +20,6 @@ import com.app.android.presentation.designsystem.atoms.QTag
 import com.app.android.presentation.designsystem.atoms.QText
 import com.app.android.presentation.designsystem.model.QMediaItem
 import com.app.android.presentation.designsystem.molecules.QCheckItem
-import com.app.android.presentation.designsystem.molecules.QIconLabel
 import com.app.android.presentation.designsystem.molecules.QInfoMessage
 import com.app.android.presentation.designsystem.molecules.QSection
 import com.app.android.presentation.designsystem.organisms.QDogHeader
@@ -112,19 +111,20 @@ fun QDetallePerroPage(
             emptyMessage = "No hay datos disponibles",
         ) {
             QPhotoCarousel(media = media, onVideoClick = onVideoClick)
-            QDogHeader(
-                name = name,
-                statusText = statusText,
-                status = status,
-            )
             QInfoTileRow(items = infoTiles)
-            if (location.isNotBlank()) {
-                QIconLabel(
-                    icon = QIcons.Location,
-                    text = location,
-                    iconTint = QTheme.colors.textSecondary,
-                    style = QTextStyle.Caption,
-                )
+
+            QSection(title = "Disponibilidad") {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(QSpacing.m),
+                    verticalArrangement = Arrangement.spacedBy(QSpacing.s),
+                ) {
+                    QDogHeader(
+                        name = name,
+                        statusText = statusText,
+                        status = status,
+                        location = location,
+                    )
+                }
             }
 
             if (healthItems.isNotEmpty()) {
@@ -137,6 +137,7 @@ fun QDetallePerroPage(
                     }
                 }
             }
+
             if (characteristics.isNotEmpty()) {
                 QSection(title = "Características") {
                     FlowRow(
@@ -147,6 +148,7 @@ fun QDetallePerroPage(
                     }
                 }
             }
+
             if (aboutMe.isNotBlank()) {
                 QSection(title = "Sobre mí") {
                     // 👈 Tarjeta estilizada con el color amarillo pastel de la marca
@@ -162,6 +164,7 @@ fun QDetallePerroPage(
                     }
                 }
             }
+
             val careParagraphs = specialCare?.paragraphs.orEmpty()
             if (careParagraphs.isNotEmpty()) {
                 QSection(title = "Cuidados especiales") {
