@@ -59,8 +59,9 @@ private const val DEFAULT_PICKER_HOUR = 9
 /**
  * Catálogo de programas de voluntariado (pestaña Ayudar): botón "Mis voluntariados", panel para filtrar por
  * día y hora (abre los selectores nativos de fecha y hora) y la lista de QProgramCard. El panel solo se
- * muestra cuando la lista ya cargó. Si los filtros no encuentran nada, ofrece limpiarlos. Cancelar una
- * inscripción pide confirmación en un diálogo antes de llamar a onCancel. `message` muestra un aviso
+ * muestra cuando la lista ya cargó. Si los filtros no encuentran nada, ofrece limpiarlos. Las tarjetas ya no
+ * permiten inscribirse: para eso se entra al detalle (onProgramClick). Cancelar una inscripción (solo si ya
+ * estás inscrito) pide confirmación en un diálogo antes de llamar a onCancel. `message` muestra un aviso
  * (por ejemplo "Inscripción cancelada") arriba de la lista.
  *
  * Dueño: P5 (Páginas).
@@ -79,7 +80,6 @@ fun QProgramasPage(
     onClearFilters: () -> Unit,
     onRetry: () -> Unit,
     onProgramClick: (programId: String) -> Unit,
-    onEnroll: (programId: String) -> Unit,
     onCancel: (programId: String) -> Unit,
     onMyVolunteeringClick: () -> Unit,
     onTabSelected: (QTab) -> Unit,
@@ -124,8 +124,6 @@ fun QProgramasPage(
             QInfoMessage(text = message)
         }
 
-        QButton(text = "Mis programas", onClick = onMyVolunteeringClick, fillMaxWidth = true)
-
         QStateContent(
             isLoading = isLoading,
             errorMessage = errorMessage,
@@ -140,7 +138,6 @@ fun QProgramasPage(
                 ProgramItem(
                     program = program,
                     onClick = { onProgramClick(program.id) },
-                    onEnroll = { onEnroll(program.id) },
                     onCancel = { programToCancel = program },
                 )
             }
@@ -231,13 +228,12 @@ fun QProgramasPage(
     }
 }
 
-// Traduce lo que decidió el ViewModel (accion, textoBoton, botonHabilitado) a los botones de QProgramCard.
-// El texto del botón viene del ViewModel: "Inscribirme", "Sin lugares", "Ya comenzó", "Inscribiendo…", etc.
+// Traduce lo que decidió el ViewModel a QProgramCard. No hay botón de inscribirse (se hace en el detalle);
+// solo "Cancelar inscripción" si ya está inscrito, y el aviso rojo "Ya comenzó" si ya empezó.
 @Composable
 private fun ProgramItem(
     program: ProgramaUi,
     onClick: () -> Unit,
-    onEnroll: () -> Unit,
     onCancel: () -> Unit,
 ) {
     val canCancel = program.accion == AccionPrograma.CANCELAR
@@ -251,11 +247,9 @@ private fun ProgramItem(
         capacityProgress = program.progresoCupo,
         onClick = onClick,
         isFull = program.progresoCupo >= 1f,
+        started = program.yaComenzo,
         enrolled = canCancel,
-        onEnroll = if (canCancel) null else onEnroll,
         onCancel = if (canCancel) onCancel else null,
-        enrollText = program.textoBoton,
-        enrollEnabled = program.botonHabilitado,
         // Cancelar solo cambia de texto mientras se procesa ("Cancelando…"); si no, usa el texto normal.
         cancelText = if (program.botonHabilitado) "Cancelar inscripción" else program.textoBoton,
         cancelEnabled = program.botonHabilitado,
@@ -300,6 +294,7 @@ private fun previewProgram(
     buttonText: String = "Inscribirme",
     enabled: Boolean = true,
     action: AccionPrograma = AccionPrograma.INSCRIBIRSE,
+    started: Boolean = false,
 ) = ProgramaUi(
     id = id,
     tipo = "Voluntariado",
@@ -312,17 +307,18 @@ private fun previewProgram(
     textoBoton = buttonText,
     botonHabilitado = enabled,
     accion = action,
+    yaComenzo = started,
 )
 
 private val previewPrograms =
     listOf(
-        previewProgram("1", "Paseos y socialización de fin de semana", "8/25 lugares ocupados · 17 disponibles", 8f / 25f),
-        previewProgram("2", "Jornada de limpieza", "10/10 lugares ocupados · 0 disponibles", 1f, "Sin lugares", enabled = false),
-        previewProgram("3", "Taller de adiestramiento", "5/15 lugares ocupados · 10 disponibles", 1f / 3f, "Ya comenzó", enabled = false),
+        previewProgram("1", "Paseos y socialización de fin de semana", "17 lugares disponibles", 8f / 25f),
+        previewProgram("2", "Jornada de limpieza", "0 lugares disponibles", 1f, "Sin lugares", enabled = false),
+        previewProgram("3", "Taller de adiestramiento", "10 lugares disponibles", 1f / 3f, "Ya comenzó", enabled = false, started = true),
         previewProgram(
             id = "4",
             title = "Bazar de donativos",
-            capacityText = "3/15 lugares ocupados · 12 disponibles",
+            capacityText = "12 lugares disponibles",
             progress = 0.2f,
             buttonText = "Cancelar",
             action = AccionPrograma.CANCELAR,
@@ -348,7 +344,6 @@ private fun PreviewProgramas(
             onClearFilters = {},
             onRetry = {},
             onProgramClick = {},
-            onEnroll = {},
             onCancel = {},
             onMyVolunteeringClick = {},
             onTabSelected = {},

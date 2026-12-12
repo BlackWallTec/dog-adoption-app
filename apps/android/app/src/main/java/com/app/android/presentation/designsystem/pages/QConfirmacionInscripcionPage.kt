@@ -107,7 +107,7 @@ private fun QConfirmacionInscripcionPagePreview() {
             date = "Dom. 15 nov. 2026",
             time = "09:00 – 14:00 h",
             location = "Refugio Qariño · Querétaro",
-            capacityText = "1/25 lugares ocupados · 24 disponibles",
+            capacityText = "24 lugares disponibles",
             capacityProgress = 1f / 25f,
             onBack = {},
             onProgramClick = {},

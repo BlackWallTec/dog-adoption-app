@@ -62,7 +62,6 @@ fun ProgramasScreen(
         onClearFilters = viewModel::limpiarFiltros,
         onRetry = viewModel::cargarProgramas,
         onProgramClick = { id -> onVerDetalle?.invoke(id) }, // HU36
-        onEnroll = viewModel::inscribirse,
         // La página ya pide confirmación antes de llamar a este callback.
         onCancel = viewModel::cancelarInscripcion,
         onMyVolunteeringClick = onMisVoluntariados,
