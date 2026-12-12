@@ -155,7 +155,7 @@ fun QTuHogarPage(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        QText(text = "Personas en total (contigo incluido)", modifier = Modifier.weight(1f))
+                        QText(text = "Personas en total (contigo incluid@)", modifier = Modifier.weight(1f))
                         QCounter(
                             value = data.peopleInHouse,
                             onDecrease = { onDataChange(data.conPersonas(data.peopleInHouse - 1)) },
