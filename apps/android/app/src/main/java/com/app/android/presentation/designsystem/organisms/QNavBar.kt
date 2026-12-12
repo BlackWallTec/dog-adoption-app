@@ -31,13 +31,15 @@ enum class QTab(
     Ayudar("Ayudar"),
     Donar("Donar"),
     Solicitudes("Solicitudes"),
-    Ajustes("Ajustes"),
+    Ajustes("Mi Cuenta"), // antes "Ajustes"; el nombre del enum se queda igual para no tocar la navegación
 }
 
 /**
  * Nav bar de abajo con las 5 pestañas de QTab en ese orden (Catálogo, Ayudar, Donar, Solicitudes,
- * Ajustes) usando QNavItem. Fondo containerColor (Unspecified = background #F3EEDF), sombra hacia
- * arriba (QElevation.bar), navigationBarsPadding.
+ * Mi Cuenta) usando QNavItem. Fondo containerColor (Unspecified = colors.navBar, el beige de
+ * background con menos brillo), sombra hacia arriba (QElevation.bar). Su fondo llega hasta abajo de la
+ * barra del sistema (navigationBarsPadding va después del fondo), así la barra del sistema se ve del mismo color.
+ * La pestaña seleccionada usa el ícono relleno.
  *
  * Dueño: P3 (Organismos).
  * Usa (obligatorio): QNavItem.
@@ -51,7 +53,7 @@ fun QNavBar(
     containerColor: Color = Color.Unspecified,
 ) {
     val colors = QTheme.colors
-    val background = if (containerColor != Color.Unspecified) containerColor else colors.background
+    val background = if (containerColor != Color.Unspecified) containerColor else colors.navBar
     Row(
         modifier =
             modifier
@@ -67,6 +69,7 @@ fun QNavBar(
             QNavItem(
                 label = tab.label,
                 icon = tab.icon(),
+                selectedIcon = tab.selectedIcon(),
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
                 modifier = Modifier.weight(1f),
@@ -82,7 +85,17 @@ private fun QTab.icon(): ImageVector =
         QTab.Ayudar -> QIcons.Help
         QTab.Donar -> QIcons.Donate
         QTab.Solicitudes -> QIcons.Requests
-        QTab.Ajustes -> QIcons.Settings
+        QTab.Ajustes -> QIcons.Profile
+    }
+
+// Versión rellena que se muestra cuando la pestaña está seleccionada.
+private fun QTab.selectedIcon(): ImageVector =
+    when (this) {
+        QTab.Catalogo -> QIcons.PawFilled
+        QTab.Ayudar -> QIcons.HelpFilled
+        QTab.Donar -> QIcons.DonateFilled
+        QTab.Solicitudes -> QIcons.RequestsFilled
+        QTab.Ajustes -> QIcons.ProfileFilled
     }
 
 @Preview(showBackground = true, backgroundColor = 0xFFF3EEDF, name = "QNavBar - estados")
@@ -94,14 +107,10 @@ private fun QNavBarPreview() {
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF, name = "QNavBar - Solicitudes con fondo blanco")
+@Preview(showBackground = true, backgroundColor = 0xFFFFFFFF, name = "QNavBar - Mi Cuenta seleccionada")
 @Composable
-private fun QNavBarSolicitudesPreview() {
+private fun QNavBarCuentaPreview() {
     QarinoTheme {
-        QNavBar(
-            selected = QTab.Solicitudes,
-            onSelect = {},
-            containerColor = QTheme.colors.backgroundPlain,
-        )
+        QNavBar(selected = QTab.Ajustes, onSelect = {})
     }
 }

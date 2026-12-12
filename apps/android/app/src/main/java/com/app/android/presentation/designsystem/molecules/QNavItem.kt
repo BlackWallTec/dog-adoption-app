@@ -35,7 +35,8 @@ private val PILL_HEIGHT = 30.dp
 
 /**
  * Elemento de la nav bar: ícono 24.dp + etiqueta (Caption). Seleccionado: pastilla action (≈56x30.dp)
- * detrás del ícono, ícono y texto en onActionStrong, texto resaltado. No seleccionado: textSecondary.
+ * detrás del ícono (en su versión rellena, selectedIcon), ícono y texto en onActionStrong, texto
+ * resaltado. No seleccionado: ícono de contorno y textSecondary.
  *
  * Dueño: P2 (Moléculas).
  * Usa (obligatorio): QIcon, QText.
@@ -48,6 +49,7 @@ fun QNavItem(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    selectedIcon: ImageVector = icon,
 ) {
     val colors = QTheme.colors
     val contentColor = if (selected) colors.onActionStrong else colors.textSecondary
@@ -67,7 +69,7 @@ fun QNavItem(
             contentAlignment = Alignment.Center,
         ) {
             // El ícono es decorativo: la etiqueta de abajo ya dice a dónde lleva
-            QIcon(icon = icon, contentDescription = null, tint = contentColor)
+            QIcon(icon = if (selected) selectedIcon else icon, contentDescription = null, tint = contentColor)
         }
         Spacer(modifier = Modifier.height(QSpacing.xs))
         QText(
@@ -90,11 +92,29 @@ private fun QNavItemPreview() {
             modifier = Modifier.padding(QSpacing.l),
             horizontalArrangement = Arrangement.spacedBy(QSpacing.s),
         ) {
-            QNavItem(label = "Catálogo", icon = QIcons.PawOutline, selected = true, onClick = {})
-            QNavItem(label = "Ayudar", icon = QIcons.Help, selected = false, onClick = {})
-            QNavItem(label = "Donar", icon = QIcons.Donate, selected = false, onClick = {})
-            QNavItem(label = "Solicitudes", icon = QIcons.Requests, selected = false, onClick = {})
-            QNavItem(label = "Ajustes", icon = QIcons.Settings, selected = false, onClick = {})
+            QNavItem(
+                label = "Catálogo",
+                icon = QIcons.PawOutline,
+                selectedIcon = QIcons.PawFilled,
+                selected = true,
+                onClick = {},
+            )
+            QNavItem(label = "Ayudar", icon = QIcons.Help, selectedIcon = QIcons.HelpFilled, selected = false, onClick = {})
+            QNavItem(label = "Donar", icon = QIcons.Donate, selectedIcon = QIcons.DonateFilled, selected = false, onClick = {})
+            QNavItem(
+                label = "Solicitudes",
+                icon = QIcons.Requests,
+                selectedIcon = QIcons.RequestsFilled,
+                selected = false,
+                onClick = {},
+            )
+            QNavItem(
+                label = "Mi Cuenta",
+                icon = QIcons.Profile,
+                selectedIcon = QIcons.ProfileFilled,
+                selected = false,
+                onClick = {},
+            )
         }
     }
 }

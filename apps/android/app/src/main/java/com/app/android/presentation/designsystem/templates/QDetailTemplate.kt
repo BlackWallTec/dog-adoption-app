@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.app.android.presentation.designsystem.atoms.QButton
 import com.app.android.presentation.designsystem.atoms.QCard
@@ -13,7 +12,6 @@ import com.app.android.presentation.designsystem.organisms.QNavBar
 import com.app.android.presentation.designsystem.organisms.QTab
 import com.app.android.presentation.designsystem.organisms.QTopBar
 import com.app.android.presentation.designsystem.theme.QTextStyle
-import com.app.android.presentation.designsystem.theme.QTheme
 import com.app.android.presentation.designsystem.theme.QarinoTheme
 
 /**
@@ -40,10 +38,6 @@ fun QDetailTemplate(
     scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    // Plain = toda la pantalla blanca, incluida la nav bar. Default = el color propio de la nav bar.
-    val navBarColor =
-        if (background == QBackground.Plain) QTheme.colors.backgroundPlain else Color.Unspecified
-
     QScreenScaffold(
         modifier = modifier,
         topBar = {
@@ -55,15 +49,14 @@ fun QDetailTemplate(
                 notificationCount = notificationCount,
             )
         },
-        bottomBar = {
+        // Sin nav bar = null, para que el scaffold deje el espacio de la barra del sistema.
+        // La nav bar siempre usa su propio color (más oscuro), también con fondo Plain.
+        bottomBar =
             if (showNavBar) {
-                QNavBar(
-                    selected = selectedTab,
-                    onSelect = onTabSelected,
-                    containerColor = navBarColor,
-                )
-            }
-        },
+                { QNavBar(selected = selectedTab, onSelect = onTabSelected) }
+            } else {
+                null
+            },
         stickyAction = stickyAction,
         background = background,
         scrollable = scrollable,
