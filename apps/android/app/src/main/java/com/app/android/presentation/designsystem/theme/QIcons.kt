@@ -2,11 +2,15 @@
 package com.app.android.presentation.designsystem.theme
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Bed
 import androidx.compose.material.icons.outlined.CalendarToday
@@ -21,6 +25,7 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Female
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Inventory2
@@ -28,10 +33,12 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Male
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Pets
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.PlayCircle
@@ -55,7 +62,8 @@ import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
 /**
- * ÚNICA lista de íconos de la app (todos Outlined salvo la huellita de la top bar).
+ * ÚNICA lista de íconos de la app (todos Outlined salvo la huellita de la top bar y las versiones
+ * Filled de la nav bar, que se ven cuando la pestaña está seleccionada).
  * NUNCA uses Icons.* directo fuera de este archivo: usa QIcons.<nombre>.
  * Si necesitas uno nuevo, agrégalo AQUÍ al final (y avísale al equipo).
  *
@@ -96,6 +104,18 @@ object QIcons {
     val Requests: ImageVector = Icons.AutoMirrored.Outlined.Assignment
     val Settings: ImageVector = Icons.Outlined.Settings
     val Play: ImageVector = Icons.Outlined.PlayCircle
+
+    // Perfil (pestaña Mi Cuenta) y sexo del perro
+    val Profile: ImageVector = Icons.Outlined.Person
+    val Male: ImageVector = Icons.Outlined.Male
+    val Female: ImageVector = Icons.Outlined.Female
+
+    // Versiones rellenas: solo las usa la nav bar para la pestaña seleccionada
+    val PawFilled: ImageVector = Icons.Filled.Pets
+    val HelpFilled: ImageVector = Icons.Filled.VolunteerActivism
+    val DonateFilled: ImageVector = Icons.Filled.Favorite
+    val RequestsFilled: ImageVector = Icons.AutoMirrored.Filled.Assignment
+    val ProfileFilled: ImageVector = Icons.Filled.Person
 
     // Donar en especie (HU43): contacto, mapa y una por categoría
     val Phone: ImageVector = Icons.Outlined.Phone
