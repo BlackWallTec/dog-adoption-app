@@ -8,13 +8,11 @@ import com.app.android.presentation.designsystem.pages.QDonarPage
 fun DonarRoute(
     onDonarDinero: () -> Unit,
     onDonarEspecie: () -> Unit,
-    onMisDonativos: () -> Unit,
     onNavSelect: (Int) -> Unit = {},
 ) {
     QDonarPage(
         onDonateMoneyClick = onDonarDinero,
         onDonateInKindClick = onDonarEspecie,
-        onMyDonationsClick = onMisDonativos,
         onTabSelected = { onNavSelect(it.ordinal) },
     )
 }
