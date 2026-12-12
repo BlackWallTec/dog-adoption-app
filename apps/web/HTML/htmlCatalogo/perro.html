@@ -119,9 +119,8 @@
     <script>
       (function () {
         // Siempre apunta al APK del último release de GitHub (el archivo debe llamarse app-release.apk).
-        var DESCARGA_URL =
-          "https://github.com/BlackWallTec/dog-adoption-app/releases/latest/download/app-release.apk";
-        var PAQUETE = "com.app.android";
+        var DESCARGA_URL = "https://play.google.com/store/apps/details?id=org.qarinoanimal.app";
+        var PAQUETE = "org.qarinoanimal.app";
 
         var id = new URLSearchParams(location.search).get("id") || "";
         // Solo caracteres de un id (UUID); evita inyectar nada en la URL del intent.
