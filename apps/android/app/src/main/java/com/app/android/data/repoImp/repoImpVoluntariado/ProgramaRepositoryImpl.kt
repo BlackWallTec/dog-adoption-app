@@ -9,7 +9,7 @@ import com.app.android.domain.repoInterface.repoIntVoluntariado.ProgramaReposito
 import javax.inject.Inject
 
 // Mapper local DTO -> Entity
-// HU39A solo trae 6 campos; los demás de la entidad compartida quedan sin dato.
+// HU39A no trae la descripción; la ubicación sí viene del backend.
 fun ProgramaDto.toDomain() =
     Programa(
         id = idPrograma,
@@ -18,7 +18,7 @@ fun ProgramaDto.toDomain() =
         descripcion = null,
         fechaInicio = fechaInicio.aInstant(),
         fechaFin = fechaFin.aInstant(),
-        ubicacion = null,
+        ubicacion = ubicacion,
         cupoMaximo = cupoMaximo,
         // Nunca negativo, aunque el backend mande algo raro (el backend ya lo limita con Math.max)
         cupoDisponible = cupoDisponible?.coerceAtLeast(0),
