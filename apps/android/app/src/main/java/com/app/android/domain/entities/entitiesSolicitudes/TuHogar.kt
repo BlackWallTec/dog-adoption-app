@@ -14,6 +14,21 @@ data class TuHogar(
     val aboutPets: String = "", // Pregunta: Cuéntanos sobre tus mascotas
 )
 
+// "¿Todos están de acuerdo?" cuando vive una sola persona (peopleInHouse cuenta a quien solicita): no hay a quién
+// preguntarle, así que se marca Sí por defecto. Solo rellena la respuesta si está vacía (al abrir el paso).
+fun TuHogar.conAcuerdoPorDefecto(): TuHogar =
+    if (peopleInHouse == 1 && allAgree == null) copy(allAgree = true) else this
+
+// Cambia cuántas personas viven en el hogar y ajusta "¿Todos están de acuerdo?":
+//  - queda 1 persona -> Sí (vive solo);
+//  - deja de vivir solo y la respuesta era Sí (la de por defecto) -> se borra para que la conteste de verdad.
+fun TuHogar.conPersonas(personas: Int): TuHogar =
+    when {
+        personas == 1 -> copy(peopleInHouse = personas, allAgree = true)
+        peopleInHouse == 1 && allAgree == true -> copy(peopleInHouse = personas, allAgree = null)
+        else -> copy(peopleInHouse = personas)
+    }
+
 enum class HouseType {
     CASA,
     DEPARTAMENTO,

@@ -16,6 +16,9 @@ import com.app.android.presentation.designsystem.molecules.QErrorMessage
 import com.app.android.presentation.designsystem.molecules.QLabeledTextField
 import com.app.android.presentation.designsystem.molecules.QSection
 import com.app.android.presentation.designsystem.templates.QFormStepTemplate
+import com.app.android.presentation.designsystem.templates.RevealFirstError
+import com.app.android.presentation.designsystem.templates.qFormField
+import com.app.android.presentation.designsystem.templates.rememberQFormFocus
 import com.app.android.presentation.designsystem.templates.QStateContent
 import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTextStyle
@@ -24,6 +27,7 @@ import com.app.android.presentation.util.formatearEdad
 
 private const val TOTAL_STEPS = 6
 private const val OCCUPATION_MAX_LENGTH = 100
+private const val KEY_OCCUPATION = "occupation"
 
 /**
  * Paso 2 de 6: datos generales precargados del perfil (solo lectura) y la ocupación, que es el único campo
@@ -48,6 +52,9 @@ fun QDatosGeneralesPage(
     onContinue: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val focus = rememberQFormFocus()
+    focus.RevealFirstError(firstErrorKey = if (occupationError != null) KEY_OCCUPATION else null, requestFocus = true)
+
     QFormStepTemplate(
         title = "Solicitud de adopción",
         subtitle = "Datos generales",
@@ -55,7 +62,10 @@ fun QDatosGeneralesPage(
         totalSteps = TOTAL_STEPS,
         onBack = onBack,
         primaryActionText = "Continuar a Tu hogar",
-        onPrimaryAction = onContinue,
+        onPrimaryAction = {
+            focus.onContinue()
+            onContinue()
+        },
         modifier = modifier,
         primaryActionEnabled = data != null && !isLoading && loadError == null,
         isLoading = isSaving,
@@ -90,7 +100,7 @@ fun QDatosGeneralesPage(
                     value = data.ocupacion,
                     onValueChange = { if (it.length <= OCCUPATION_MAX_LENGTH) onOccupationChange(it) },
                     placeholder = "Escribe tu ocupación",
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().qFormField(focus, KEY_OCCUPATION),
                     helperText = "Este dato no está guardado en tu perfil.",
                     errorText = occupationError,
                 )

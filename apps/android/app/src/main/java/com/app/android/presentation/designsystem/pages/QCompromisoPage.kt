@@ -18,6 +18,9 @@ import com.app.android.presentation.designsystem.molecules.QLabeledRadioButton
 import com.app.android.presentation.designsystem.molecules.QLabeledTextField
 import com.app.android.presentation.designsystem.molecules.QSection
 import com.app.android.presentation.designsystem.templates.QFormStepTemplate
+import com.app.android.presentation.designsystem.templates.RevealFirstError
+import com.app.android.presentation.designsystem.templates.qFormField
+import com.app.android.presentation.designsystem.templates.rememberQFormFocus
 import com.app.android.presentation.designsystem.templates.QStateContent
 import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTextStyle
@@ -27,6 +30,26 @@ import com.app.android.presentation.viewmodel.viewModelSolicitudes.Acceptances
 private const val TOTAL_STEPS = 6
 private const val ANSWER_MAX_LENGTH = 250
 private const val ANSWER_MIN_LINES = 3
+
+// Claves de campo para el foco al primer error (ver QFormFocus), en el orden de pantalla.
+private const val KEY_PET_NEEDS = "petNeeds"
+private const val KEY_STERILIZATION = "petSterilization"
+private const val KEY_HAS_VET = "hasVet"
+private const val KEY_VET_DETAIL = "vetDetail"
+private const val KEY_TIME_ALONE = "timeAlone"
+private const val KEY_DAILY_ROUTINE = "dailyRoutine"
+private const val KEY_DOG_MANAGEMENT = "dogManagement"
+
+private fun CompromisoErrors.firstErrorKey(): String? =
+    listOf(
+        KEY_PET_NEEDS to petNeeds,
+        KEY_STERILIZATION to petSterilization,
+        KEY_HAS_VET to hasVet,
+        KEY_VET_DETAIL to vetDetail,
+        KEY_TIME_ALONE to timeAlone,
+        KEY_DAILY_ROUTINE to dailyRoutine,
+        KEY_DOG_MANAGEMENT to dogManagement,
+    ).firstOrNull { it.second != null }?.first
 
 /**
  * Paso 4 de 6: preguntas sobre el cuidado de la mascota y los tres compromisos que hay que aceptar.
@@ -54,6 +77,10 @@ fun QCompromisoPage(
     modifier: Modifier = Modifier,
     petName: String = "tu nueva mascota",
 ) {
+    val focus = rememberQFormFocus()
+    val firstErrorKey = errors?.firstErrorKey()
+    focus.RevealFirstError(firstErrorKey = firstErrorKey, requestFocus = firstErrorKey != KEY_HAS_VET)
+
     QFormStepTemplate(
         title = "Solicitud de adopción",
         subtitle = "Compromiso",
@@ -61,7 +88,10 @@ fun QCompromisoPage(
         totalSteps = TOTAL_STEPS,
         onBack = onBack,
         primaryActionText = "Continuar a Documentos",
-        onPrimaryAction = onContinue,
+        onPrimaryAction = {
+            focus.onContinue()
+            onContinue()
+        },
         modifier = modifier,
         primaryActionEnabled = data != null && acceptances.allAccepted,
         isLoading = isSaving,
@@ -85,6 +115,7 @@ fun QCompromisoPage(
                     onValueChange = { onDataChange(data.copy(petNeeds = it)) },
                     placeholder = "Escribe los cuidados que le darías día a día...",
                     error = errors?.petNeeds,
+                    modifier = Modifier.qFormField(focus, KEY_PET_NEEDS),
                 )
                 AnswerField(
                     label = "¿Qué opinas de la esterilización?",
@@ -92,9 +123,13 @@ fun QCompromisoPage(
                     onValueChange = { onDataChange(data.copy(petSterilization = it)) },
                     placeholder = "Cuéntanos qué opinas y por qué...",
                     error = errors?.petSterilization,
+                    modifier = Modifier.qFormField(focus, KEY_STERILIZATION),
                 )
 
-                Column(verticalArrangement = Arrangement.spacedBy(QSpacing.xs)) {
+                Column(
+                    modifier = Modifier.qFormField(focus, KEY_HAS_VET),
+                    verticalArrangement = Arrangement.spacedBy(QSpacing.xs),
+                ) {
                     QText(text = "¿Tienes un veterinario de confianza?", style = QTextStyle.BodyStrong)
                     Row(
                         modifier = Modifier.selectableGroup(),
@@ -120,6 +155,7 @@ fun QCompromisoPage(
                     onValueChange = { onDataChange(data.copy(vetDetail = it)) },
                     placeholder = "Nombre del veterinario o clínica, o cómo lo buscarías...",
                     error = errors?.vetDetail,
+                    modifier = Modifier.qFormField(focus, KEY_VET_DETAIL),
                 )
                 AnswerField(
                     label =
@@ -129,6 +165,7 @@ fun QCompromisoPage(
                     onValueChange = { onDataChange(data.copy(timeAlone = it)) },
                     placeholder = "Indica cuántas horas y quién la cuidaría cuando no estés...",
                     error = errors?.timeAlone,
+                    modifier = Modifier.qFormField(focus, KEY_TIME_ALONE),
                 )
                 AnswerField(
                     label = "Describe un día normal para tu mascota (paseos, comida, juego, dónde duerme)",
@@ -136,6 +173,7 @@ fun QCompromisoPage(
                     onValueChange = { onDataChange(data.copy(dailyRoutine = it)) },
                     placeholder = "Cuéntanos cómo sería su día, de la mañana a la noche...",
                     error = errors?.dailyRoutine,
+                    modifier = Modifier.qFormField(focus, KEY_DAILY_ROUTINE),
                 )
                 AnswerField(
                     label =
@@ -145,6 +183,7 @@ fun QCompromisoPage(
                     onValueChange = { onDataChange(data.copy(dogManagement = it)) },
                     placeholder = "Cuéntanos qué harías, paso a paso...",
                     error = errors?.dogManagement,
+                    modifier = Modifier.qFormField(focus, KEY_DOG_MANAGEMENT),
                 )
 
                 QSection(title = "Mis compromisos") {
@@ -189,13 +228,14 @@ private fun AnswerField(
     onValueChange: (String) -> Unit,
     placeholder: String,
     error: String?,
+    modifier: Modifier = Modifier,
 ) {
     QLabeledTextField(
         label = label,
         value = value,
         onValueChange = { if (it.length <= ANSWER_MAX_LENGTH) onValueChange(it) },
         placeholder = placeholder,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         helperText = "${value.length}/$ANSWER_MAX_LENGTH",
         errorText = error,
         singleLine = false,
