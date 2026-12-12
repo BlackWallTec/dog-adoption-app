@@ -28,6 +28,14 @@ import {
 } from "./datosFiscales.controller.js";
 
 import { getMisDonativos, postSolicitudCfdi } from "./cfdiCliente.controller.js";
+import {
+  actualizarNecesidadEspecie,
+  crearNecesidadEspecie,
+  eliminarNecesidadEspecie,
+  getNecesidadesEspecie,
+  guardarContactoEspecie,
+  obtenerEspecieAdmin,
+} from "./necesidadesEspecie.controller.js";
 
 import verificarToken from "../../../middleware/is-auth.js";
 import { rateLimiter } from "../../../middleware/rate-limiter.js";
@@ -96,6 +104,9 @@ router.post(
   postSolicitudCfdi,
 );
 
+// HU43 - lo que necesita el refugio en especie y cómo coordinar la entrega
+router.get("/cliente/especie", soloCliente, getNecesidadesEspecie);
+
 router.get("/", limitarPublico, (req, res) => {
   res.json({ module: "donativos", items: [] });
 });
@@ -141,3 +152,10 @@ router.post(
 
 router.get("/cliente/cfdi", soloCliente, listarCfdiCliente);
 router.get("/cliente/cfdi/:idSolicitud/:tipoArchivo", soloCliente, descargarCfdiCliente);
+
+// HU52 - el admin publica las necesidades en especie y los datos de entrega
+router.get("/admin/especie", soloAdmin, obtenerEspecieAdmin);
+router.post("/admin/especie/necesidades", soloAdmin, crearNecesidadEspecie);
+router.put("/admin/especie/necesidades/:idNecesidad", soloAdmin, actualizarNecesidadEspecie);
+router.delete("/admin/especie/necesidades/:idNecesidad", soloAdmin, eliminarNecesidadEspecie);
+router.put("/admin/especie/contacto", soloAdmin, guardarContactoEspecie);

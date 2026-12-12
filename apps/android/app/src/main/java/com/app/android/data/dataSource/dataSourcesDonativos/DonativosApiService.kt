@@ -2,6 +2,7 @@ package com.app.android.data.dataSource.dataSourcesDonativos
 
 import com.app.android.data.dtos.dtosDonativos.ApiResponseDatosFiscalesDto
 import com.app.android.data.dtos.dtosDonativos.ApiResponseDonativosSimpleDto
+import com.app.android.data.dtos.dtosDonativos.ApiResponseEspecieDto
 import com.app.android.data.dtos.dtosDonativos.ApiResponseMisDonativosDto
 import com.app.android.data.dtos.dtosDonativos.GuardarDatosFiscalesRequestDto
 import okhttp3.RequestBody
@@ -48,4 +49,8 @@ interface DonativosApiService {
     suspend fun createSolicitudCfdiRemote(
         @Path("idDonativo") idDonativo: String,
     ): ApiResponseDonativosSimpleDto
+
+    // GET /api/donativos/cliente/especie (HU43): necesidades del refugio y contacto para la entrega
+    @GET("api/donativos/cliente/especie")
+    suspend fun fetchNecesidadesEspecieRemote(): ApiResponseEspecieDto
 }

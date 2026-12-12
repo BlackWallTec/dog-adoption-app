@@ -35,10 +35,9 @@ private val datosBancarios =
 // ROUTE: conecta el DonarDineroViewModel con la page QDonarDineroPage (HU46)
 @Composable
 fun DonarDineroRoute(
-    onBack: () -> Unit, // la pestaña Donar ya no tiene flecha, se queda para no mover la nav
+    onBack: () -> Unit, // regresa al inicio de Donar
     onEnviado: (String) -> Unit,
     onNavSelect: (Int) -> Unit = {},
-    onVerMisDonativos: () -> Unit = {},
     viewModel: DonarDineroViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -94,7 +93,7 @@ fun DonarDineroRoute(
             // la page ya revisó que haya monto y comprobante
             comprobante?.let { viewModel.onEnviar(monto, referencia, it) }
         },
-        onMyDonationsClick = onVerMisDonativos,
+        onBack = onBack,
         onTabSelected = { onNavSelect(it.ordinal) },
         isSending = uiState is DonarDineroUiState.Enviando,
         sendError = (uiState as? DonarDineroUiState.Error)?.mensaje,

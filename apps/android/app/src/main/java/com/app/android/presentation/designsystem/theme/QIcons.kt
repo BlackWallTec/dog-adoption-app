@@ -4,12 +4,16 @@ package com.app.android.presentation.designsystem.theme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Assignment
+import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Bed
 import androidx.compose.material.icons.outlined.CalendarToday
+import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Description
@@ -19,12 +23,17 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FileUpload
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.outlined.Pets
+import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Schedule
@@ -87,6 +96,17 @@ object QIcons {
     val Requests: ImageVector = Icons.AutoMirrored.Outlined.Assignment
     val Settings: ImageVector = Icons.Outlined.Settings
     val Play: ImageVector = Icons.Outlined.PlayCircle
+
+    // Donar en especie (HU43): contacto, mapa y una por categoría
+    val Phone: ImageVector = Icons.Outlined.Phone
+    val Chat: ImageVector = Icons.AutoMirrored.Outlined.Chat
+    val Map: ImageVector = Icons.Outlined.Map
+    val Food: ImageVector = Icons.Outlined.Pets
+    val Cleaning: ImageVector = Icons.Outlined.CleaningServices
+    val Medicine: ImageVector = Icons.Outlined.Medication
+    val Bed: ImageVector = Icons.Outlined.Bed
+    val Package: ImageVector = Icons.Outlined.Inventory2
+    val Category: ImageVector = Icons.Outlined.Category
 
     // Huellita solo con contorno para la nav bar, para que combine con los otros íconos Outlined
     // (Material no trae una huella hueca: Icons.Outlined.Pets sale rellena).

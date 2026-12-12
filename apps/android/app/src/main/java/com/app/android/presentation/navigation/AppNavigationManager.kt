@@ -39,6 +39,8 @@ import com.app.android.presentation.view.viewsCatalogo.DogDetailScreenView
 import com.app.android.presentation.view.viewsConfiguracion.ConfiguracionScreen
 import com.app.android.presentation.view.viewsDonativos.DatosFiscalesRoute
 import com.app.android.presentation.view.viewsDonativos.DonarDineroRoute
+import com.app.android.presentation.view.viewsDonativos.DonarEspecieRoute
+import com.app.android.presentation.view.viewsDonativos.DonarRoute
 import com.app.android.presentation.view.viewsDonativos.DonativoEnviadoScreen
 import com.app.android.presentation.view.viewsDonativos.MisDonativosRoute
 import com.app.android.presentation.view.viewsNotificaciones.NotificacionesRoute
@@ -119,7 +121,7 @@ private fun NavController.irAOpcionBarra(opcion: Int) {
         when (opcion) {
             0 -> Screen.Catalogo.ruta to Screen.Catalogo.ruta
             1 -> Screen.GrafoVoluntariado.ruta to Screen.Programas.ruta
-            2 -> Screen.DonarDinero.ruta to Screen.DonarDinero.ruta
+            2 -> Screen.Donar.ruta to Screen.Donar.ruta
             3 -> Screen.MisSolicitudes.ruta to Screen.MisSolicitudes.ruta
             4 -> Screen.Configuracion.ruta to Screen.Configuracion.ruta
             else -> return
@@ -129,6 +131,16 @@ private fun NavController.irAOpcionBarra(opcion: Int) {
     if (currentDestination?.route == pantallaInicial) return
 
     navigate(destino) { launchSingleTop = true }
+}
+
+// Regresa al inicio de Donar; si no está en la pila (llegó tras el login), lo abre en lugar de la actual.
+private fun NavController.volverADonar() {
+    if (popBackStack(Screen.Donar.ruta, inclusive = false)) return
+    val actual = currentDestination?.id
+    navigate(Screen.Donar.ruta) {
+        if (actual != null) popUpTo(actual) { inclusive = true }
+        launchSingleTop = true
+    }
 }
 
 // Ruta con sus argumentos ya sustituidos (p. ej. solicitud_requisitos/123), para volver a ella tras el login.
@@ -619,6 +631,39 @@ fun AppNavigation() {
 
             // ========= Pantallas Donativos ========
 
+            // DONATIVOS - HU43: inicio de la pestaña Donar (dinero, especie o mis donaciones)
+            composable(route = Screen.Donar.ruta) {
+                ConSesion(
+                    estadoSesion,
+                    navController,
+                    sesionViewModel,
+                    { destinoTrasLogin = it },
+                ) { _ ->
+                    DonarRoute(
+                        onDonarDinero = { navController.navigate(Screen.DonarDinero.ruta) { launchSingleTop = true } },
+                        onDonarEspecie = { navController.navigate(Screen.DonarEspecie.ruta) { launchSingleTop = true } },
+                        onMisDonativos = { navController.navigate(Screen.MisDonativos.ruta) { launchSingleTop = true } },
+                        onNavSelect = navController::irAOpcionBarra,
+                    )
+                }
+            }
+
+            // DONATIVOS - HU43: lo que necesita el refugio en especie y cómo entregarlo
+            composable(route = Screen.DonarEspecie.ruta) {
+                // El endpoint es solo para clientes con sesión
+                ConSesion(
+                    estadoSesion,
+                    navController,
+                    sesionViewModel,
+                    { destinoTrasLogin = it },
+                ) { _ ->
+                    DonarEspecieRoute(
+                        onBack = { navController.volverADonar() },
+                        onNavSelect = navController::irAOpcionBarra,
+                    )
+                }
+            }
+
             // DONATIVOS - HU46: registrar donativo económico
             composable(route = Screen.DonarDinero.ruta) {
                 // Estos datos necesitan una sesión válida.
@@ -630,9 +675,8 @@ fun AppNavigation() {
                 ) { _ ->
                     // El backend saca el usuario del token, ya no se manda el id
                     DonarDineroRoute(
-                        onBack = { navController.popBackStack() },
+                        onBack = { navController.volverADonar() },
                         onNavSelect = navController::irAOpcionBarra,
-                        onVerMisDonativos = { navController.navigate(Screen.MisDonativos.ruta) },
                         onEnviado = { monto ->
                             navController.navigate(Screen.DonativoEnviado.crearRuta(monto)) {
                                 // saca el formulario de la pila para que "atrás" no deje mandarlo dos veces
@@ -666,11 +710,8 @@ fun AppNavigation() {
                                 launchSingleTop = true
                             }
                         },
-                        onVolverDonarClick = {
-                            if (!navController.popBackStack(Screen.DonarDinero.ruta, inclusive = false)) {
-                                navController.navigate(Screen.DonarDinero.ruta) { launchSingleTop = true }
-                            }
-                        },
+                        // HU43: "Volver a donar" regresa al inicio de la pestaña Donar
+                        onVolverDonarClick = { navController.volverADonar() },
                         onVerMisDonativosClick = { navController.navigate(Screen.MisDonativos.ruta) },
                         onNavSelect = navController::irAOpcionBarra,
                     )

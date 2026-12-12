@@ -91,6 +91,16 @@ Prefijo: `/api/donativos`
 - 404 "No se encontró el CFDI solicitado." (no existe, no tiene ambos archivos o es de otra cuenta)
 - 500 "No fue posible procesar el CFDI."
 
+### HU43 - Necesidades en especie
+
+**`GET /cliente/especie`** · token + Cliente
+
+- 200 `{ success, data: { necesidades: [ { idNecesidad, nombre, descripcion, categoria } ], contacto: { telefono, whatsapp, direccion } } }`
+- `necesidades` va del artículo más antiguo al más reciente (`fecha_registro`). `descripcion` es `null` si el admin no la escribió.
+- `categoria`: `Alimento`, `Limpieza`, `Medicamento`, `Cobijas`, `Material` u `Otro`.
+- Los datos de `contacto` que el admin no ha publicado van en `null` (los tres en `null` si no hay fila). Los teléfonos llegan ya limpios (solo dígitos y un `+` opcional al inicio).
+- 500 "No fue posible consultar las necesidades del refugio."
+
 ## Administrador (token + Administrador o Root)
 
 **`GET /pendientes/resumen`** (HU44)
@@ -168,3 +178,40 @@ Prefijo: `/api/donativos`
 - Pone `cfdi_uuid`, `rfc_receptor` y `monto_cfdi` en `null`, reinicia `correo_intentos` y borra los archivos anteriores.
 - 200 `{ almacenado, correo: { estado: "Enviado" | "Error" } }`
 - Si falla la carga, los archivos anteriores siguen asociados. Si falla el correo, se conservan los nuevos archivos para reintentar.
+
+**`GET /admin/especie`** (HU52)
+
+- 200 `{ necesidades: [ { idNecesidad, nombre, descripcion, categoria, fechaActualizacion } ], contacto: { telefono, whatsapp, direccion, fechaActualizacion } }`, del artículo más antiguo al más reciente
+- `contacto` con todo en `null` si no hay fila.
+- 500 "No fue posible consultar las necesidades en especie."
+
+**Validación de artículos (`POST` y `PUT` de necesidades)**
+
+- Body JSON: `nombre` obligatorio, 2 a 80 caracteres tras quitar espacios · `descripcion` opcional, máx. 300 tras quitar espacios; vacía se guarda como `null` · `categoria` obligatoria, una de `Alimento`, `Limpieza`, `Medicamento`, `Cobijas`, `Material`, `Otro` (exacta).
+- 400 "El nombre debe tener entre 2 y 80 caracteres." / "La descripción puede tener máximo 300 caracteres." / "Elige una categoría válida: Alimento, Limpieza, Medicamento, Cobijas, Material, Otro."
+
+**`POST /admin/especie/necesidades`** (HU52)
+
+- 201 `{ necesidad: { idNecesidad, nombre, descripcion, categoria, fechaActualizacion } }`
+- 409 "Solo puedes publicar hasta 50 artículos. Elimina alguno para agregar otro." (ya hay 50)
+- 500 "No fue posible agregar el artículo."
+
+**`PUT /admin/especie/necesidades/:idNecesidad`** (HU52)
+
+- Mismo body que `POST`; también actualiza `fecha_actualizacion`.
+- 200 `{ necesidad }`
+- 400 "Identificador de artículo inválido." (antes de validar el body) · 404 "No se encontró el artículo." · 500 "No fue posible actualizar el artículo."
+
+**`DELETE /admin/especie/necesidades/:idNecesidad`** (HU52)
+
+- 200 `{ ok: true }`
+- 400 "Identificador de artículo inválido." · 404 "No se encontró el artículo." · 500 "No fue posible eliminar el artículo."
+
+**`PUT /admin/especie/contacto`** (HU52)
+
+- Body JSON: `telefono`, `whatsapp`, `direccion`, todos opcionales; vacío o sin mandar se guarda como `null` (ese botón no aparece en la app).
+- `telefono` y `whatsapp`: se quitan espacios, guiones, puntos y paréntesis y lo que queda debe cumplir `^\+?\d{10,13}$`; se guarda ya limpio. `direccion`: máx. 300 tras quitar espacios.
+- Guarda siempre la fila `id = 1` (upsert) y actualiza `fecha_actualizacion`.
+- 200 `{ contacto: { telefono, whatsapp, direccion, fechaActualizacion } }`
+- 400 "El teléfono debe tener de 10 a 13 dígitos (puede iniciar con +)." / "El WhatsApp debe tener de 10 a 13 dígitos (puede iniciar con +)." / "La dirección puede tener máximo 300 caracteres."
+- 500 "No fue posible guardar los datos de contacto."

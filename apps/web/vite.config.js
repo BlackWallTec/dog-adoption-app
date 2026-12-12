@@ -95,6 +95,7 @@ export default defineConfig({
         adminPerros: r("HTML/htmlCatalogo/adminPerros.html"),
         adminDonativos: r("HTML/htmlDonativos/adminDonativos.html"),
         adminSolicitudesCsf: r("HTML/htmlDonativos/adminSolicitudesCsf.html"),
+        adminNecesidadesEspecie: r("HTML/htmlDonativos/adminNecesidadesEspecie.html"),
         adminInscritos: r("HTML/htmlVoluntariado/adminInscritos.html"),
         createVolunteering: r("HTML/htmlVoluntariado/createVolunteering.html"),
         adminCalendario: r("HTML/htmlVoluntariado/adminCalendario.html"),

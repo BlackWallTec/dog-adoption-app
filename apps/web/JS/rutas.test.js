@@ -22,6 +22,15 @@ test("las solicitudes CFDI usan una ruta del módulo de donativos", () => {
   expect(idMenuActivo("/admin/donativos/solicitudes-cfdi")).toBe("donativos");
 });
 
+test("las necesidades en especie usan una ruta del módulo de donativos", () => {
+  expect(rutaDe("adminNecesidadesEspecie")).toBe("/admin/donativos/especie");
+  expect(archivoDeRuta("/admin/donativos/especie")).toBe(
+    "/HTML/htmlDonativos/adminNecesidadesEspecie.html",
+  );
+  expect(idMenuActivo("/admin/donativos/especie")).toBe("donativos");
+  expect(tituloDe("/admin/donativos/especie")).toBe("Donativos");
+});
+
 test("reconoce la ruta publica y el archivo al marcar el menu", () => {
   expect(pantallaPorUbicacion("/admin/perros")?.id).toBe("perros");
   expect(pantallaPorUbicacion("/HTML/htmlCatalogo/adminPerros.html")?.id).toBe("perros");
