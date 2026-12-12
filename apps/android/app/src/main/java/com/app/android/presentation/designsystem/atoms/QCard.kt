@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -19,9 +20,15 @@ import com.app.android.presentation.designsystem.theme.QTextStyle
 import com.app.android.presentation.designsystem.theme.QTheme
 import com.app.android.presentation.designsystem.theme.QarinoTheme
 
+/** Paddings internos de QCard. List: tarjetas de filas QListItem (la fila ya trae su propio padding vertical). */
+object QCardPadding {
+    val Default = PaddingValues(QSpacing.l)
+    val List = PaddingValues(horizontal = QSpacing.l, vertical = QSpacing.xs)
+}
+
 /**
  * Contenedor tarjeta: fondo surface (o containerColor), radio QRadius.medium, padding interno
- * QSpacing.l, sin sombra ni borde. Si onClick != null es presionable.
+ * contentPadding (por defecto QSpacing.l), sin sombra ni borde. Si onClick != null es presionable.
  *
  * Dueño: P1 (Átomos).
  * Reemplaza a: Card/Surface sueltos.
@@ -31,6 +38,7 @@ fun QCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     containerColor: Color = Color.Unspecified,
+    contentPadding: PaddingValues = QCardPadding.Default,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val color = if (containerColor != Color.Unspecified) containerColor else QTheme.colors.surface
@@ -42,7 +50,7 @@ fun QCard(
                 .clip(QShapes.card)
                 .background(color)
                 .then(clickModifier)
-                .padding(QSpacing.l),
+                .padding(contentPadding),
         content = content,
     )
 }

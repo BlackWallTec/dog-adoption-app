@@ -33,6 +33,7 @@ fun QIconLabel(
     modifier: Modifier = Modifier,
     iconTint: Color = Color.Unspecified,
     style: QTextStyle = QTextStyle.Body,
+    textColor: Color = Color.Unspecified,
 ) {
     Row(
         modifier = modifier,
@@ -41,7 +42,7 @@ fun QIconLabel(
     ) {
         // El ícono es decorativo: el texto ya dice lo mismo para los lectores de pantalla
         QIcon(icon = icon, contentDescription = null, tint = iconTint, size = QSize.iconSmall)
-        QText(text = text, style = style, modifier = Modifier.weight(1f, fill = false))
+        QText(text = text, style = style, color = textColor, modifier = Modifier.weight(1f, fill = false))
     }
 }
 
