@@ -41,7 +41,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.app.android"
+        applicationId = "org.qarinoanimal.app"
         minSdk = 29
         targetSdk = 37
         versionCode = 40
