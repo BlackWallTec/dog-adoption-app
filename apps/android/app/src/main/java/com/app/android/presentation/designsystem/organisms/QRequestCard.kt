@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,11 +34,16 @@ import com.app.android.presentation.designsystem.theme.QTextStyle
 import com.app.android.presentation.designsystem.theme.QTheme
 import com.app.android.presentation.designsystem.theme.QarinoTheme
 
-private val PHOTO_SIZE = 56.dp
+private val PHOTO_SIZE = 72.dp
+
+// Mismo padding compacto que QPetCard (Catálogo): QSpacing.m en lugar del QSpacing.l por defecto de QCard.
+private val CARD_PADDING = QSpacing.m
 
 /**
- * Tarjeta de solicitud: foto 56.dp + nombre (Title) + folio · fecha (textSecondary) + chip de estado y
- * link Ver detalles / Ocultar detalles. Si expanded muestra details(). Botón Editar si onEdit != null.
+ * Tarjeta de solicitud. Arriba: nombre (Title), fecha (Body) y debajo el folio (Caption, un poco más
+ * pequeño) a la izquierda, y la foto 72.dp a la DERECHA. Abajo: el chip de estado a la izquierda (donde antes
+ * estaba el link) y el link Ver detalles / Ocultar detalles a la derecha. Si expanded muestra details().
+ * Botón Editar (en su propia fila, a la derecha) si onEdit != null.
  * NO lleva indicador de pasos.
  *
  * Dueño: P3 (Organismos).
@@ -59,18 +65,15 @@ fun QRequestCard(
     onEdit: (() -> Unit)? = null,
     details: @Composable ColumnScope.() -> Unit = {},
 ) {
-    QCard(modifier = modifier.fillMaxWidth()) {
+    QCard(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(CARD_PADDING),
+    ) {
         Column(verticalArrangement = Arrangement.spacedBy(QSpacing.m)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                QPhoto(
-                    model = photo,
-                    contentDescription = null,
-                    modifier = Modifier.size(PHOTO_SIZE),
-                )
-                Spacer(modifier = Modifier.width(QSpacing.m))
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(QSpacing.xs),
@@ -81,30 +84,49 @@ fun QRequestCard(
                         maxLines = 1,
                     )
                     QText(
-                        text = "$folio · $date",
+                        text = date,
                         style = QTextStyle.Body,
                         color = QTheme.colors.textSecondary,
                         maxLines = 1,
                     )
-                    QStatusChip(
-                        text = statusText,
-                        status = status,
-                        icon = statusIcon,
-                        modifier = Modifier.align(Alignment.End)
+                    QText(
+                        text = folio,
+                        style = QTextStyle.Caption,
+                        color = QTheme.colors.textSecondary,
+                        maxLines = 1,
                     )
                 }
+                Spacer(modifier = Modifier.width(QSpacing.m))
+                QPhoto(
+                    model = photo,
+                    contentDescription = null,
+                    modifier = Modifier.size(PHOTO_SIZE),
+                )
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
+                // weight(fill = false): el chip toma lo que necesita y, si es muy largo, cede espacio al link.
+                QStatusChip(
+                    text = statusText,
+                    status = status,
+                    icon = statusIcon,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Spacer(modifier = Modifier.width(QSpacing.s))
                 QTextLink(
                     text = if (expanded) "Ocultar detalles" else "Ver detalles",
                     onClick = onToggleDetails,
                     trailingIcon = if (expanded) QIcons.ExpandLess else QIcons.ExpandMore,
                 )
-                if (onEdit != null) {
+            }
+            if (onEdit != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                ) {
                     QButton(
                         text = "Editar",
                         onClick = onEdit,

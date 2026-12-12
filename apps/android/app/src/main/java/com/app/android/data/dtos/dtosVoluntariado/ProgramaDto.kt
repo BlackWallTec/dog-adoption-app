@@ -20,4 +20,6 @@ data class ProgramaDto(
     // Lugares que quedan; lo calcula el backend (cupo_maximo - inscritos Aceptado). null = sin límite
     @SerializedName("cupo_disponible") val cupoDisponible: Int? = null,
     @SerializedName("usuario_inscrito") val usuarioInscrito: Boolean? = null,
+    // Lugar real del programa (columna ubicacion); null = el backend no lo mandó
+    @SerializedName("ubicacion") val ubicacion: String? = null,
 )

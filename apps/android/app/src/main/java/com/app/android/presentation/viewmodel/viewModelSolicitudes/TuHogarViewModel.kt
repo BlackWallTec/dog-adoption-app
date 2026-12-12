@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.app.android.AppLog
 import com.app.android.domain.entities.entitiesSolicitudes.TuHogar
+import com.app.android.domain.entities.entitiesSolicitudes.conAcuerdoPorDefecto
 import com.app.android.domain.useCases.useCasesSolicitudes.GetTuHogarUseCase
 import com.app.android.domain.useCases.useCasesSolicitudes.GuardarTuHogarUseCase
 import com.app.android.domain.useCases.useCasesSolicitudes.TuHogarErrors
@@ -48,7 +49,7 @@ class TuHogarViewModel
         // Lee del borrador, no hay red
         fun onLoadTuHogar() {
             try {
-                _uiState.value = TuHogarUiState.Success(datos = getTuHogarUseCase())
+                _uiState.value = TuHogarUiState.Success(datos = getTuHogarUseCase().conAcuerdoPorDefecto())
             } catch (e: Exception) {
                 _uiState.value = TuHogarUiState.Error("No se pudieron cargar tus respuestas.")
                 AppLog.e("SOLICITUDES", "Error al cargar tu hogar: ${e.message}", e)

@@ -1,6 +1,7 @@
 package com.app.android.presentation.designsystem.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
 /**
@@ -34,6 +35,7 @@ object QShapes {
     val card = RoundedCornerShape(QRadius.medium)
     val large = RoundedCornerShape(QRadius.large)
     val pill = RoundedCornerShape(percent = 50) // botones, chips, tags
+    val squircle: Shape = QSquircleShape // botones flotantes solo con ícono (Compartir)
 }
 
 object QSize {

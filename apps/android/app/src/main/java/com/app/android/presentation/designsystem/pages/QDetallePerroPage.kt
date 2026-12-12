@@ -13,12 +13,14 @@ import com.app.android.domain.entities.entitiesCatalogo.CareParagraph
 import com.app.android.domain.entities.entitiesCatalogo.FormattedSpecialCare
 import com.app.android.presentation.designsystem.atoms.QButton
 import com.app.android.presentation.designsystem.atoms.QCard
+import com.app.android.presentation.designsystem.atoms.QFloatingIconButton
 import com.app.android.presentation.designsystem.atoms.QIcon
 import com.app.android.presentation.designsystem.atoms.QStatus
 import com.app.android.presentation.designsystem.atoms.QTag
 import com.app.android.presentation.designsystem.atoms.QText
 import com.app.android.presentation.designsystem.model.QMediaItem
 import com.app.android.presentation.designsystem.molecules.QCheckItem
+import com.app.android.presentation.designsystem.molecules.QIconLabel
 import com.app.android.presentation.designsystem.molecules.QInfoMessage
 import com.app.android.presentation.designsystem.molecules.QSection
 import com.app.android.presentation.designsystem.organisms.QDogHeader
@@ -35,9 +37,10 @@ import com.app.android.presentation.designsystem.theme.QTheme
 import com.app.android.presentation.designsystem.theme.QarinoTheme
 
 /**
- * Detalle de un perrito: carrusel de fotos/videos, encabezado (nombre, estado, ubicación, Compartir),
- * fila de datos (Edad, Sexo, Tamaño, Raza) y secciones opcionales (salud, características,
- * sobre mí, cuidados especiales). Una sección sin datos no se dibuja. Botón "¡Quiero Adoptar!" fijo abajo.
+ * Detalle de un perrito: carrusel de fotos/videos, encabezado (nombre, estado), fila de datos
+ * (Edad, Sexo, Tamaño, Raza), ubicación debajo de esa fila y secciones opcionales (salud, características,
+ * sobre mí, cuidados especiales). Una sección sin datos no se dibuja. Abajo a la derecha: botón flotante
+ * verde de Compartir (solo ícono) junto a "¡Quiero Adoptar!".
  */
 @Composable
 fun QDetallePerroPage(
@@ -78,7 +81,25 @@ fun QDetallePerroPage(
         background = QBackground.Plain,
         stickyAction =
             if (showContent) {
-                { QButton(text = "¡Quiero Adoptar!", onClick = onAdoptClick, fillMaxWidth = true) }
+                {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(QSpacing.m),
+                    ) {
+                        QButton(
+                            text = "¡Quiero Adoptar!",
+                            onClick = onAdoptClick,
+                            modifier = Modifier.weight(1f),
+                            fillMaxWidth = true,
+                        )
+                        QFloatingIconButton(
+                            icon = QIcons.Share,
+                            contentDescription = "Compartir",
+                            onClick = onShare,
+                        )
+                    }
+                }
             } else {
                 null
             },
@@ -95,10 +116,16 @@ fun QDetallePerroPage(
                 name = name,
                 statusText = statusText,
                 status = status,
-                location = location,
-                onShare = onShare,
             )
             QInfoTileRow(items = infoTiles)
+            if (location.isNotBlank()) {
+                QIconLabel(
+                    icon = QIcons.Location,
+                    text = location,
+                    iconTint = QTheme.colors.textSecondary,
+                    style = QTextStyle.Caption,
+                )
+            }
 
             if (healthItems.isNotEmpty()) {
                 QSection(title = "Salud y cuidados") {

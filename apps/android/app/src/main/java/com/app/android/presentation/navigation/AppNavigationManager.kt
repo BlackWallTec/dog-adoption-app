@@ -642,7 +642,6 @@ fun AppNavigation() {
                     DonarRoute(
                         onDonarDinero = { navController.navigate(Screen.DonarDinero.ruta) { launchSingleTop = true } },
                         onDonarEspecie = { navController.navigate(Screen.DonarEspecie.ruta) { launchSingleTop = true } },
-                        onMisDonativos = { navController.navigate(Screen.MisDonativos.ruta) { launchSingleTop = true } },
                         onNavSelect = navController::irAOpcionBarra,
                     )
                 }

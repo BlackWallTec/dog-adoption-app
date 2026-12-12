@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -35,7 +38,8 @@ enum class QBackground { Default, Plain }
  * Base de TODAS las pantallas: topBar arriba (pegada), contenido con padding horizontal
  * QSpacing.screenHorizontal y vertical QSpacing.l, separación entre hijos QSpacing.l, scroll vertical
  * si scrollable, stickyAction (botón fijo) encima de bottomBar con padding QSpacing.screenHorizontal,
- * bottomBar abajo (pegada). Fondo: Default = colors.background (#F3EEDF), Plain =
+ * bottomBar abajo (pegada). Si hay bottomBar, ella misma pinta su color hasta abajo de la barra del sistema
+ * (QNavBar lo hace); si no hay (null), el scaffold deja ese espacio con el color de fondo de la pantalla. Fondo: Default = colors.background (#F3EEDF), Plain =
  * colors.backgroundPlain (#FFFFFF) en TODA la pantalla incluida la nav bar. Si scrollable=false el
  * contenido debe poder usar LazyColumn/LazyVerticalGrid (no anidar scroll).
  *
@@ -45,7 +49,7 @@ enum class QBackground { Default, Plain }
 fun QScreenScaffold(
     topBar: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    bottomBar: @Composable () -> Unit = {},
+    bottomBar: (@Composable () -> Unit)? = null,
     stickyAction: (@Composable () -> Unit)? = null,
     background: QBackground = QBackground.Default,
     scrollable: Boolean = true,
@@ -78,27 +82,38 @@ fun QScreenScaffold(
             content = content,
         )
 
-        // Botón fijo + nav bar. El espacio de la barra de gestos va aquí para que también lo
-        // respete el botón fijo cuando la pantalla no tiene nav bar (pasos del formulario).
+        // Botón fijo + nav bar. Con nav bar, ella cubre también el espacio de la barra del sistema con su
+        // propio color (así la barra del sistema se ve del color de la nav bar). Sin nav bar (pasos del
+        // formulario), ese espacio se deja aquí, con el color de la pantalla, para que el botón fijo
+        // no quede debajo de la barra de gestos.
         Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .zIndex(1f)
-                    .background(screenColor)
-                    .navigationBarsPadding(),
+                    .zIndex(1f),
         ) {
             if (stickyAction != null) {
                 Box(
                     modifier =
                         Modifier
                             .fillMaxWidth()
+                            .background(screenColor)
                             .padding(horizontal = QSpacing.screenHorizontal, vertical = QSpacing.m),
                 ) {
                     stickyAction()
                 }
             }
-            bottomBar()
+            if (bottomBar != null) {
+                bottomBar()
+            } else {
+                Spacer(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .background(screenColor)
+                            .windowInsetsBottomHeight(WindowInsets.navigationBars),
+                )
+            }
         }
     }
 }
@@ -142,13 +157,7 @@ private fun QScreenScaffoldPlainStickyPreview() {
             topBar = {
                 QTopBar(title = "Señor Salchicha", subtitle = "Conoce a tu posible compañero.", onBack = {})
             },
-            bottomBar = {
-                QNavBar(
-                    selected = QTab.Catalogo,
-                    onSelect = {},
-                    containerColor = QTheme.colors.backgroundPlain,
-                )
-            },
+            bottomBar = { QNavBar(selected = QTab.Catalogo, onSelect = {}) },
             stickyAction = { QButton(text = "¡Quiero Adoptar!", onClick = {}, fillMaxWidth = true) },
             background = QBackground.Plain,
         ) {

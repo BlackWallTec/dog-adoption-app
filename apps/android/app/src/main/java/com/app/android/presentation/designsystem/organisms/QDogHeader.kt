@@ -12,24 +12,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import com.app.android.presentation.designsystem.atoms.QButton
-import com.app.android.presentation.designsystem.atoms.QButtonSize
 import com.app.android.presentation.designsystem.atoms.QStatus
 import com.app.android.presentation.designsystem.atoms.QStatusChip
 import com.app.android.presentation.designsystem.atoms.QText
-import com.app.android.presentation.designsystem.molecules.QIconLabel
-import com.app.android.presentation.designsystem.theme.QIcons
 import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTextStyle
-import com.app.android.presentation.designsystem.theme.QTheme
 import com.app.android.presentation.designsystem.theme.QarinoTheme
 
 /**
- * Encabezado del detalle: nombre (Title) + chip de estado a la derecha; debajo la ubicación (textSecondary)
- * y el botón Compartir a la derecha.
+ * Encabezado del detalle: nombre (Title) + chip de estado a la derecha. La ubicación va debajo de la fila de
+ * datos (QInfoTileRow) y Compartir es un botón flotante verde junto a "¡Quiero Adoptar!"; ambos se
+ * dibujan en QDetallePerroPage.
  *
  * Dueño: P3 (Organismos).
- * Usa (obligatorio): QText, QStatusChip, QIconLabel, QButton.
+ * Usa (obligatorio): QText, QStatusChip.
  * Reemplaza a: TarjetaInfo (encabezado).
  */
 @Composable
@@ -37,47 +33,20 @@ fun QDogHeader(
     name: String,
     statusText: String,
     status: QStatus,
-    location: String,
-    onShare: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    Row(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(QSpacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(QSpacing.s),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(QSpacing.s),
-        ) {
-            QText(
-                text = name,
-                style = QTextStyle.Title,
-                maxLines = 2,
-                modifier = Modifier.weight(1f).semantics { heading() },
-            )
-            QStatusChip(text = statusText, status = status)
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(QSpacing.s),
-        ) {
-            // Caption ya usa textSecondary por defecto: la ubicación queda en ese color.
-            QIconLabel(
-                icon = QIcons.Location,
-                text = location,
-                iconTint = QTheme.colors.textSecondary,
-                style = QTextStyle.Caption,
-                modifier = Modifier.weight(1f),
-            )
-            QButton(
-                text = "Compartir",
-                onClick = onShare,
-                size = QButtonSize.Small,
-                icon = QIcons.Share,
-            )
-        }
+        QText(
+            text = name,
+            style = QTextStyle.Title,
+            maxLines = 2,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        QStatusChip(text = statusText, status = status)
     }
 }
 
@@ -93,15 +62,11 @@ private fun QDogHeaderPreview() {
                 name = "Señor Salchicha",
                 statusText = "Disponible",
                 status = QStatus.Positive,
-                location = "Refugio Principal",
-                onShare = {},
             )
             QDogHeader(
                 name = "Bethoveen con un nombre largo que ocupa dos líneas en pantalla",
                 statusText = "Sin lugares",
                 status = QStatus.Negative,
-                location = "Refugio Qariño · Querétaro, Santiago de Querétaro",
-                onShare = {},
             )
         }
     }

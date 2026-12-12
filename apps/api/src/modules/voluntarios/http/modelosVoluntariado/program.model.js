@@ -18,6 +18,7 @@ class ProgramModel {
         estado_del_programa,
         fecha_inicio,
         fecha_fin,
+        ubicacion,
         cupo_maximo
       `)
       .gte("fecha_fin", ahora)

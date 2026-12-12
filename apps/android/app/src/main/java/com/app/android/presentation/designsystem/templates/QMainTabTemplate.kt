@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.app.android.presentation.designsystem.atoms.QButton
 import com.app.android.presentation.designsystem.atoms.QCard
@@ -13,7 +12,6 @@ import com.app.android.presentation.designsystem.organisms.QNavBar
 import com.app.android.presentation.designsystem.organisms.QTab
 import com.app.android.presentation.designsystem.organisms.QTopBar
 import com.app.android.presentation.designsystem.theme.QTextStyle
-import com.app.android.presentation.designsystem.theme.QTheme
 import com.app.android.presentation.designsystem.theme.QarinoTheme
 
 /**
@@ -37,10 +35,6 @@ fun QMainTabTemplate(
     scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    // Plain = toda la pantalla blanca, incluida la nav bar. Default = el color propio de la nav bar.
-    val navBarColor =
-        if (background == QBackground.Plain) QTheme.colors.backgroundPlain else Color.Unspecified
-
     QScreenScaffold(
         modifier = modifier,
         topBar = {
@@ -52,10 +46,11 @@ fun QMainTabTemplate(
             )
         },
         bottomBar = {
+            // La nav bar siempre usa su propio color (más oscuro), también con fondo Plain,
+            // para que la barra del sistema de abajo tenga el mismo color en todas las pestañas.
             QNavBar(
                 selected = selectedTab,
                 onSelect = onTabSelected,
-                containerColor = navBarColor,
             )
         },
         stickyAction = stickyAction,

@@ -77,6 +77,7 @@ fun QMisVoluntariadosPage(
                     capacityProgress = program.progresoCupo,
                     onClick = { onProgramClick(program.id) },
                     isFull = program.progresoCupo >= 1f,
+                    started = program.yaComenzo,
                     enrolled = true,
                     onCancel = if (canCancel) ({ programToCancel = program }) else null,
                     // Mientras se cancela, el ViewModel pone "Cancelando…" y apaga el botón.
@@ -111,7 +112,7 @@ private val previewMyPrograms =
             fecha = "Dom. 15 nov. 2026",
             horario = "09:00 – 14:00 h",
             ubicacion = "Refugio Qariño · Querétaro",
-            textoCupo = "12/25 lugares ocupados · 13 disponibles",
+            textoCupo = "13 lugares disponibles",
             progresoCupo = 12f / 25f,
             textoBoton = "Cancelar",
             botonHabilitado = true,

@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.app.android.domain.entities.entitiesSolicitudes.HouseType
 import com.app.android.domain.entities.entitiesSolicitudes.TuHogar
+import com.app.android.domain.entities.entitiesSolicitudes.conPersonas
 import com.app.android.domain.useCases.useCasesSolicitudes.TuHogarErrors
 import com.app.android.presentation.designsystem.atoms.QText
 import com.app.android.presentation.designsystem.molecules.QCounter
@@ -20,6 +21,9 @@ import com.app.android.presentation.designsystem.molecules.QErrorMessage
 import com.app.android.presentation.designsystem.molecules.QLabeledRadioButton
 import com.app.android.presentation.designsystem.molecules.QLabeledTextField
 import com.app.android.presentation.designsystem.templates.QFormStepTemplate
+import com.app.android.presentation.designsystem.templates.RevealFirstError
+import com.app.android.presentation.designsystem.templates.qFormField
+import com.app.android.presentation.designsystem.templates.rememberQFormFocus
 import com.app.android.presentation.designsystem.templates.QStateContent
 import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTextStyle
@@ -32,9 +36,40 @@ private const val LONG_ANSWER_MAX_LENGTH = 250
 private const val ANSWER_MIN_LINES = 3
 private const val MIN_PEOPLE = 1
 
+// Claves de campo para el foco al primer error (ver QFormFocus). Van en el orden en que aparecen en pantalla.
+private const val KEY_HAD_PET = "hadPet"
+private const val KEY_OTHER_PETS = "otherPets"
+private const val KEY_WHY_ADOPT = "whyAdopt"
+private const val KEY_WHERE_LIVE = "whereLive"
+private const val KEY_PEOPLE = "peopleInHouse"
+private const val KEY_ALL_AGREE = "allAgree"
+private const val KEY_HOUSE_TYPE = "houseType"
+private const val KEY_HAS_GARDEN = "hasGarden"
+private const val KEY_PET_ACCEPT = "petAccept"
+private const val KEY_ABOUT_PETS = "aboutPets"
+
+// Los campos de texto reciben el foco (teclado); las preguntas de opciones solo se muestran en pantalla.
+private val TEXT_FIELD_KEYS = setOf(KEY_WHY_ADOPT, KEY_WHERE_LIVE, KEY_HAS_GARDEN, KEY_ABOUT_PETS)
+
+private fun TuHogarErrors.firstErrorKey(): String? =
+    listOf(
+        KEY_HAD_PET to hadPet,
+        KEY_OTHER_PETS to otherPets,
+        KEY_WHY_ADOPT to whyAdopt,
+        KEY_WHERE_LIVE to whereLive,
+        KEY_PEOPLE to peopleInHouse,
+        KEY_ALL_AGREE to allAgree,
+        KEY_HOUSE_TYPE to houseType,
+        KEY_HAS_GARDEN to hasGarden,
+        KEY_PET_ACCEPT to petAccept,
+        KEY_ABOUT_PETS to aboutPets,
+    ).firstOrNull { it.second != null }?.first
+
 /**
  * Paso 3 de 6: preguntas sobre el hogar (mascotas, por qué adopta, dónde vivirá, personas en casa, tipo de
- * vivienda, patio, casero). Las preguntas Sí/No empiezan sin respuesta. Cada campo muestra su error debajo.
+ * vivienda, patio, casero). Las preguntas Sí/No empiezan sin respuesta, salvo "¿Todos están de acuerdo?", que
+ * queda en Sí si vive una sola persona. Cada campo muestra su error debajo y, al pulsar Continuar, la pantalla
+ * baja hasta el primer campo que falta (y le da el foco si es de texto).
  * Dueño: P5 (Páginas)
  */
 @Composable
@@ -52,6 +87,10 @@ fun QTuHogarPage(
     modifier: Modifier = Modifier,
     petName: String = "tu nueva mascota",
 ) {
+    val focus = rememberQFormFocus()
+    val firstErrorKey = errors?.firstErrorKey()
+    focus.RevealFirstError(firstErrorKey = firstErrorKey, requestFocus = firstErrorKey in TEXT_FIELD_KEYS)
+
     QFormStepTemplate(
         title = "Solicitud de adopción",
         subtitle = "Tu hogar",
@@ -59,7 +98,10 @@ fun QTuHogarPage(
         totalSteps = TOTAL_STEPS,
         onBack = onBack,
         primaryActionText = "Continuar a Compromiso",
-        onPrimaryAction = onContinue,
+        onPrimaryAction = {
+            focus.onContinue()
+            onContinue()
+        },
         modifier = modifier,
         primaryActionEnabled = data != null && !isLoading && loadError == null,
         isLoading = isSaving,
@@ -78,12 +120,14 @@ fun QTuHogarPage(
                     answer = data.hadPet,
                     onAnswer = { onDataChange(data.copy(hadPet = it)) },
                     error = errors?.hadPet,
+                    modifier = Modifier.qFormField(focus, KEY_HAD_PET),
                 )
                 YesNoQuestion(
                     question = "¿Tienes otros animales en casa?",
                     answer = data.otherPets,
                     onAnswer = { onDataChange(data.copy(otherPets = it)) },
                     error = errors?.otherPets,
+                    modifier = Modifier.qFormField(focus, KEY_OTHER_PETS),
                 )
                 AnswerField(
                     label = "¿Por qué deseas adoptar?",
@@ -91,6 +135,7 @@ fun QTuHogarPage(
                     onValueChange = { onDataChange(data.copy(whyAdopt = it)) },
                     maxLength = ANSWER_MAX_LENGTH,
                     error = errors?.whyAdopt,
+                    modifier = Modifier.qFormField(focus, KEY_WHY_ADOPT),
                 )
                 AnswerField(
                     label = "¿Dónde vivirá y dormirá el perrito?",
@@ -98,19 +143,23 @@ fun QTuHogarPage(
                     onValueChange = { onDataChange(data.copy(whereLive = it)) },
                     maxLength = ANSWER_MAX_LENGTH,
                     error = errors?.whereLive,
+                    modifier = Modifier.qFormField(focus, KEY_WHERE_LIVE),
                 )
 
-                Column(verticalArrangement = Arrangement.spacedBy(QSpacing.s)) {
-                    QText(text = "¿Cuántas personas viven contigo?", style = QTextStyle.BodyStrong)
+                Column(
+                    modifier = Modifier.qFormField(focus, KEY_PEOPLE),
+                    verticalArrangement = Arrangement.spacedBy(QSpacing.s),
+                ) {
+                    QText(text = "¿Cuántas personas viven en tu hogar, contándote a ti?", style = QTextStyle.BodyStrong)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        QText(text = "Personas que viven contigo", modifier = Modifier.weight(1f))
+                        QText(text = "Personas en total (contigo incluid@)", modifier = Modifier.weight(1f))
                         QCounter(
                             value = data.peopleInHouse,
-                            onDecrease = { onDataChange(data.copy(peopleInHouse = data.peopleInHouse - 1)) },
-                            onIncrease = { onDataChange(data.copy(peopleInHouse = data.peopleInHouse + 1)) },
+                            onDecrease = { onDataChange(data.conPersonas(data.peopleInHouse - 1)) },
+                            onIncrease = { onDataChange(data.conPersonas(data.peopleInHouse + 1)) },
                             min = MIN_PEOPLE,
                         )
                     }
@@ -122,6 +171,7 @@ fun QTuHogarPage(
                     answer = data.allAgree,
                     onAnswer = { onDataChange(data.copy(allAgree = it)) },
                     error = errors?.allAgree,
+                    modifier = Modifier.qFormField(focus, KEY_ALL_AGREE),
                 )
 
                 OptionsQuestion(
@@ -130,6 +180,7 @@ fun QTuHogarPage(
                     selectedIndex = data.houseType.ordinal,
                     onSelect = { onDataChange(data.copy(houseType = HouseType.entries[it])) },
                     error = errors?.houseType,
+                    modifier = Modifier.qFormField(focus, KEY_HOUSE_TYPE),
                 )
 
                 AnswerField(
@@ -138,12 +189,14 @@ fun QTuHogarPage(
                     onValueChange = { onDataChange(data.copy(hasGarden = it)) },
                     maxLength = SHORT_ANSWER_MAX_LENGTH,
                     error = errors?.hasGarden,
+                    modifier = Modifier.qFormField(focus, KEY_HAS_GARDEN),
                 )
                 YesNoQuestion(
                     question = "Si rentas, ¿tu casero acepta mascotas?",
                     answer = data.petAccept,
                     onAnswer = { onDataChange(data.copy(petAccept = it)) },
                     error = errors?.petAccept,
+                    modifier = Modifier.qFormField(focus, KEY_PET_ACCEPT),
                 )
                 AnswerField(
                     label = "Cuéntanos sobre tus mascotas",
@@ -151,6 +204,7 @@ fun QTuHogarPage(
                     onValueChange = { onDataChange(data.copy(aboutPets = it)) },
                     maxLength = LONG_ANSWER_MAX_LENGTH,
                     error = errors?.aboutPets,
+                    modifier = Modifier.qFormField(focus, KEY_ABOUT_PETS),
                 )
 
                 if (saveError != null) {
@@ -168,6 +222,7 @@ private fun YesNoQuestion(
     answer: Boolean?,
     onAnswer: (Boolean) -> Unit,
     error: String?,
+    modifier: Modifier = Modifier,
 ) {
     OptionsQuestion(
         question = question,
@@ -180,6 +235,7 @@ private fun YesNoQuestion(
             },
         onSelect = { onAnswer(it == 0) },
         error = error,
+        modifier = modifier,
     )
 }
 
@@ -192,8 +248,9 @@ private fun OptionsQuestion(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     error: String?,
+    modifier: Modifier = Modifier,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(QSpacing.xs)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(QSpacing.xs)) {
         QText(text = question, style = QTextStyle.BodyStrong)
         FlowRow(
             modifier = Modifier.selectableGroup(),
@@ -219,13 +276,14 @@ private fun AnswerField(
     onValueChange: (String) -> Unit,
     maxLength: Int,
     error: String?,
+    modifier: Modifier = Modifier,
 ) {
     QLabeledTextField(
         label = label,
         value = value,
         onValueChange = { if (it.length <= maxLength) onValueChange(it) },
         placeholder = "Escribe tu respuesta...",
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         helperText = "${value.length}/$maxLength",
         errorText = error,
         singleLine = false,

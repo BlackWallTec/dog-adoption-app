@@ -45,13 +45,19 @@ data class QColors(
     val disabledContent: Color,
     val error: Color,
     val shadow: Color,
+    // Nav bar de abajo: el color de `background` con menos brillo (mismo tono y saturación)
+    val navBar: Color,
+    // Sexo del perro (ícono de la tarjeta del catálogo)
+    val male: Color,
+    val female: Color,
 )
 
 val QarinoColors =
     QColors(
         background = Color(0xFFF3EEDF),
-        backgroundPlain = Color(0xFFFFFFFF),
-        surface = Color(0xFFFFFFFF),
+        // Blanco cálido (en lugar de #FFFFFF) para que las tarjetas no se vean tan blancas junto al beige
+        backgroundPlain = Color(0xFFFFFDF8),
+        surface = Color(0xFFFFFDF8),
         surfaceMuted = Color(0xFFF3EEDF),
         brand = Color(0xFFFCF0C8),
         brandStrong = Color(0xFFF6D675),
@@ -75,4 +81,8 @@ val QarinoColors =
         disabledContent = Color(0xFF9A948A),
         error = Color(0xFFBA1A1A),
         shadow = Color(0xFFB8AC90),
+        // HSV de background (45°, 8 %, 95 %) con el brillo bajado a ~87 %
+        navBar = Color(0xFFE0DBCD),
+        male = Color(0xFF3D8BDB),
+        female = Color(0xFFE5679C),
     )

@@ -22,6 +22,15 @@ fun formatearCupo(
     return "$ocupados/$maximo lugares ocupados · $textoDisponibles"
 }
 
+// "17 lugares disponibles" / "1 lugar disponible" / "0 lugares disponibles". Solo lo que queda, sin ocupados/máximo.
+fun formatearDisponibles(
+    ocupados: Int,
+    maximo: Int,
+): String {
+    val disponibles = (maximo - ocupados).coerceAtLeast(0)
+    return if (disponibles == 1) "1 lugar disponible" else "$disponibles lugares disponibles"
+}
+
 fun formatearInscritos(inscritos: Int): String = if (inscritos == 1) "1 inscrito" else "$inscritos inscritos"
 
 // "$1,500.00 MXN", siempre en es-MX sin importar el idioma del teléfono.
