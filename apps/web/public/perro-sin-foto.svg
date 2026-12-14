@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Perro sin foto">
+  <rect width="512" height="512" fill="#FFEDAD"/>
+  <g fill="#E2B53B">
+    <ellipse cx="170" cy="214" rx="31" ry="42" transform="rotate(-22 170 214)"/>
+    <ellipse cx="225" cy="168" rx="31" ry="44" transform="rotate(-7 225 168)"/>
+    <ellipse cx="287" cy="168" rx="31" ry="44" transform="rotate(7 287 168)"/>
+    <ellipse cx="342" cy="214" rx="31" ry="42" transform="rotate(22 342 214)"/>
+    <path d="M256 250c-48 0-98 50-98 98 0 30 22 46 50 46 20 0 32-10 48-10s28 10 48 10c28 0 50-16 50-46 0-48-50-98-98-98z"/>
+  </g>
+</svg>

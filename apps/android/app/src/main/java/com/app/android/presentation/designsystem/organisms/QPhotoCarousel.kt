@@ -1,6 +1,7 @@
 // Archivo generado para el rediseño Qariño Animal. Ver CONTRATO.md.
 package com.app.android.presentation.designsystem.organisms
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
@@ -60,7 +62,15 @@ fun QPhotoCarousel(
                     .aspectRatio(PHOTO_RATIO)
                     .clip(QShapes.card)
                     .background(colors.surfaceMuted),
-        )
+        ) {
+            // Perro sin fotos: imagen genérica.
+            Image(
+                painter = painterResource(com.app.android.R.drawable.perro_sin_foto),
+                contentDescription = "Sin foto",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+            )
+        }
         return
     }
 
@@ -95,6 +105,7 @@ fun QPhotoCarousel(
                         QPhoto(
                             model = item.thumbnailUrl ?: com.app.android.R.drawable.logo,
                             placeholder = painterResource(com.app.android.R.drawable.logo),
+                            sinFoto = painterResource(com.app.android.R.drawable.logo),
                             contentDescription = null,
                             modifier = Modifier.fillMaxSize(),
                         )

@@ -13,6 +13,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -22,6 +23,7 @@ import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.app.android.AppLog
+import com.app.android.R
 import com.app.android.presentation.designsystem.theme.QRadius
 import com.app.android.presentation.designsystem.theme.QSpacing
 import com.app.android.presentation.designsystem.theme.QTheme
@@ -42,8 +44,10 @@ fun QPhoto(
     contentDescription: String?,
     modifier: Modifier = Modifier,
     cornerRadius: Dp = QRadius.medium,
-    // Se muestra mientras carga, si falla o si no hay URL. Null = solo el fondo surfaceMuted.
+    // Se muestra mientras carga. Null = solo el fondo surfaceMuted.
     placeholder: Painter? = null,
+    // Se muestra si no hay URL o si la imagen falla: por defecto la huellita de "perro sin foto".
+    sinFoto: Painter? = painterResource(R.drawable.perro_sin_foto),
 ) {
     val photoModifier =
         modifier
@@ -70,8 +74,8 @@ fun QPhoto(
             contentDescription = contentDescription,
             modifier = photoModifier,
             placeholder = placeholder,
-            error = placeholder,
-            fallback = placeholder,
+            error = sinFoto,
+            fallback = sinFoto,
             contentScale = ContentScale.Crop,
             onError = { state ->
                 AppLog.e("QPhoto", "url=$model", state.result.throwable)

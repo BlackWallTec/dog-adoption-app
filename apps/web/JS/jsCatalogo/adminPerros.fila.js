@@ -1,4 +1,5 @@
-export const FOTO_RESPALDO = "/public/favicon.svg";
+// Imagen genérica para perros sin foto (archivo en web/public/). En Vite, public/ se sirve desde "/".
+export const FOTO_RESPALDO = "/perro-sin-foto.svg";
 export const NO_ESPECIFICADO = "No especificado";
 
 export function urlFoto(perro) {

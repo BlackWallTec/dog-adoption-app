@@ -1,6 +1,9 @@
 // Página pública de un perro: https://<dominio>/perro?id=<id>
 // Consulta el endpoint público GET /api/catalogo/cliente/perros/:id (mismo dominio, sin sesión).
 
+// Imagen genérica para perros sin foto (web/public/perro-sin-foto.svg).
+const FOTO_SIN_FOTO = "/perro-sin-foto.svg";
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function idDeUrl(search) {
@@ -71,12 +74,15 @@ async function iniciar() {
       li.textContent = dato;
       lista.append(li);
     }
-    if (perro.foto) {
-      const img = document.getElementById("foto");
-      img.src = perro.foto;
-      img.alt = `Foto de ${perro.nombre}`;
-      img.hidden = false;
-    }
+    // Sin foto (o si la foto falla) se muestra la imagen genérica.
+    const img = document.getElementById("foto");
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = FOTO_SIN_FOTO;
+    };
+    img.src = perro.foto || FOTO_SIN_FOTO;
+    img.alt = perro.foto ? `Foto de ${perro.nombre}` : `${perro.nombre} todavía no tiene foto`;
+    img.hidden = false;
     document.getElementById("abrirApp").href = `qarino://perro/${id}`;
     estado.hidden = true;
     document.getElementById("perro").hidden = false;
