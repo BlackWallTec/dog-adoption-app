@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder para perros sin foto (misma huellita que web/public/perro-sin-foto.svg). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="512dp"
+    android:height="512dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <path
+        android:fillColor="#FFEDAD"
+        android:pathData="M0,0h512v512h-512z" />
+    <group android:rotation="-22" android:pivotX="170" android:pivotY="214">
+        <path
+            android:fillColor="#E2B53B"
+            android:pathData="M139,214a31,42 0,1 0,62 0a31,42 0,1 0,-62 0z" />
+    </group>
+    <group android:rotation="-7" android:pivotX="225" android:pivotY="168">
+        <path
+            android:fillColor="#E2B53B"
+            android:pathData="M194,168a31,44 0,1 0,62 0a31,44 0,1 0,-62 0z" />
+    </group>
+    <group android:rotation="7" android:pivotX="287" android:pivotY="168">
+        <path
+            android:fillColor="#E2B53B"
+            android:pathData="M256,168a31,44 0,1 0,62 0a31,44 0,1 0,-62 0z" />
+    </group>
+    <group android:rotation="22" android:pivotX="342" android:pivotY="214">
+        <path
+            android:fillColor="#E2B53B"
+            android:pathData="M311,214a31,42 0,1 0,62 0a31,42 0,1 0,-62 0z" />
+    </group>
+    <path
+        android:fillColor="#E2B53B"
+        android:pathData="M256,250c-48,0 -98,50 -98,98c0,30 22,46 50,46c20,0 32,-10 48,-10s28,10 48,10c28,0 50,-16 50,-46c0,-48 -50,-98 -98,-98z" />
+</vector>

@@ -114,3 +114,21 @@
   top: 0;
   background: var(--md-sys-color-surface-container-low);
 }
+
+/* Aviso: las fotos se suben manualmente después del lote */
+.lote-aviso-fotos {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-surface);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.lote-aviso-fotos .material-symbols-rounded {
+  color: var(--md-sys-color-on-surface-variant);
+}

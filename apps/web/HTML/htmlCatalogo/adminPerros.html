@@ -205,11 +205,19 @@
       <header class="dialog-header">
         <h2 id="lote-titulo">Carga por lote</h2>
         <p class="dialog-hint">
-          Descarga el template, borra las filas de ejemplo y escribe un perro por fila. Las fotos se
-          agregan después editando cada perro. Si una fila tiene errores, no se guarda ningún perro.
+          Descarga el template, borra las filas de ejemplo y escribe un perro por fila. Si una fila
+          tiene errores, no se guarda ningún perro.
         </p>
       </header>
       <div class="dialog-body">
+        <p class="lote-aviso-fotos">
+          <span class="material-symbols-rounded" aria-hidden="true">photo_camera</span>
+          <span>
+            <strong>Las fotos no se suben por lote.</strong> Los perros se registran con una imagen
+            genérica; después agrega sus fotos manualmente con <strong>Editar</strong> en cada
+            perro.
+          </span>
+        </p>
         <div class="lote-pasos">
           <button type="button" id="lote-template" class="btn-secundario">
             <span class="material-symbols-rounded" aria-hidden="true">download</span>

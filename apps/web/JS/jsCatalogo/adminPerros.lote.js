@@ -96,7 +96,7 @@ export function initCargaLote({ onExito } = {}) {
 
     ui.errores.hidden = true;
     ui.previa.replaceChildren(
-      crear("p", `${lista.length} perros listos para registrar.`, "lote-resumen"),
+      crear("p", `${lista.length} perros listos para registrar (sin foto).`, "lote-resumen"),
       tabla,
     );
     ui.previa.hidden = false;
@@ -176,7 +176,10 @@ export function initCargaLote({ onExito } = {}) {
       const respuesta = await cargarLotePerros(filas);
       filas = [];
       ui.previa.hidden = true;
-      mostrarAviso(respuesta.message || "Perros registrados.", "info");
+      mostrarAviso(
+        `${respuesta.message || "Perros registrados."} Recuerda agregar sus fotos con Editar en cada perro.`,
+        "info",
+      );
       ui.btnConfirmar.hidden = true;
       ui.btnCancelar.textContent = "Cerrar";
       onExito?.(respuesta);
