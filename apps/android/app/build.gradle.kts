@@ -24,6 +24,12 @@ val defaultProps =
         if (f.exists()) f.inputStream().use { load(it) }
     }
 
+val keystoreProps =
+    Properties().apply {
+        val f = rootProject.file("keystore.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+
 // Primero local.properties; si no existe la clave, local.defaults.properties
 fun getProperty(key: String): String = localProps.getProperty(key) ?: defaultProps.getProperty(key, "")
 
@@ -55,12 +61,25 @@ android {
         buildConfigField("String", "CORREO_PRIVACIDAD", "\"${getProperty("CORREO_PRIVACIDAD")}\"")
     }
 
+    signingConfigs {
+        create("release") {
+            if (keystoreProps.isNotEmpty()) {
+                storeFile = file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("release")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
+            proguardFiles("proguard-rules.pro")
         }
     }
     compileOptions {
