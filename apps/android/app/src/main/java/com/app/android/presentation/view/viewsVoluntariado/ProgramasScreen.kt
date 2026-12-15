@@ -25,7 +25,6 @@ fun ProgramasScreen(
     onBackClick: () -> Unit = {},
     onNavSelect: (Int) -> Unit = {},
     onInscripcionExitosa: () -> Unit = {},
-    onMisVoluntariados: () -> Unit = {},
     onVerDetalle: ((String) -> Unit)? = null, // HU36: id del programa
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -64,7 +63,6 @@ fun ProgramasScreen(
         onProgramClick = { id -> onVerDetalle?.invoke(id) }, // HU36
         // La página ya pide confirmación antes de llamar a este callback.
         onCancel = viewModel::cancelarInscripcion,
-        onMyVolunteeringClick = onMisVoluntariados,
         onTabSelected = { tab -> onNavSelect(tab.ordinal) },
         message = mensaje,
     )

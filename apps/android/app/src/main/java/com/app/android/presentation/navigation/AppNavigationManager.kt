@@ -29,7 +29,6 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
-import com.app.android.AppLog
 import com.app.android.domain.entities.entitiesPerfiles.Sesion
 import com.app.android.presentation.designsystem.organisms.LocalCampana
 import com.app.android.presentation.designsystem.organisms.QCampana
@@ -241,11 +240,13 @@ fun AppNavigation() {
         }
     }
     // Campana de la top bar para todas las pantallas (QTopBar la lee de LocalCampana).
+    // Sin sesion iniciada se oculta: los avisos son de la cuenta y tocarla solo llevaria al login.
     CompositionLocalProvider(
         LocalCampana provides
             QCampana(
                 noLeidas = noLeidas,
                 alTocar = { navController.navigate(Screen.Notificaciones.ruta) { launchSingleTop = true } },
+                visible = estadoSesion.sesion != null,
             ),
     ) {
         // 2. El NavHost donde defines la pantalla de inicio (startDestination)
@@ -780,11 +781,6 @@ fun AppNavigation() {
                             onNavSelect = navController::irAOpcionBarra,
                             onInscripcionExitosa = {
                                 navController.navigate(Screen.ConfirmacionInscripcion.ruta) {
-                                    launchSingleTop = true
-                                }
-                            },
-                            onMisVoluntariados = {
-                                navController.navigate(Screen.MisVoluntariados.ruta) {
                                     launchSingleTop = true
                                 }
                             },

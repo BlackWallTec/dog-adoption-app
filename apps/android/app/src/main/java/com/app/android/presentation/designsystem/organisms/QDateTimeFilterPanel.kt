@@ -12,6 +12,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.app.android.presentation.designsystem.atoms.QButton
 import com.app.android.presentation.designsystem.atoms.QText
 import com.app.android.presentation.designsystem.molecules.QErrorMessage
+import com.app.android.presentation.designsystem.molecules.QFilterChipGroup
 import com.app.android.presentation.designsystem.molecules.QLabeledSelectField
 import com.app.android.presentation.designsystem.molecules.QSectionHeader
 import com.app.android.presentation.designsystem.theme.QSpacing
@@ -19,15 +20,19 @@ import com.app.android.presentation.designsystem.theme.QTextStyle
 import com.app.android.presentation.designsystem.theme.QarinoTheme
 
 /**
- * Bloque "Filtrar Programa": encabezado de sección, selectores de día (Desde/Hasta) y hora (Desde/Hasta)
+ * Bloque "Filtrar Programa": encabezado de seccion, selectores de fecha (inicio/limite) y hora (inicio/fin)
  * en filas de 2 columnas iguales, botones Limpiar y Aplicar filtros del mismo ancho y mensaje de error
  * opcional. Los selectores solo avisan con su onClick; quien lo usa abre los pickers.
+ *
+ * Si se pasan dateOptions, la fecha se elige con badges (por ejemplo Hoy, Mañana, 7 dias, 14 dias, Otra…).
+ * Ningun badge seleccionado = sin filtro de fecha. Los selectores de fecha siempre se ven, pero solo se
+ * pueden usar cuando dateRangeEnabled es true (por ejemplo, al elegir "Otra…").
  *
  * Cada selector puede mostrar su propio error (fromDateError, toDateError, fromTimeError, toTimeError).
  * errorText queda como error general, debajo de los botones.
  *
  * Dueño: P3 (Organismos).
- * Usa (obligatorio): QSectionHeader, QText, QLabeledSelectField, QButton, QErrorMessage.
+ * Usa (obligatorio): QSectionHeader, QText, QFilterChipGroup, QLabeledSelectField, QButton, QErrorMessage.
  * Reemplaza a: FiltrosProgramasPanel, FilterActionBar.
  */
 @Composable
@@ -50,6 +55,10 @@ fun QDateTimeFilterPanel(
     toDateError: String? = null,
     fromTimeError: String? = null,
     toTimeError: String? = null,
+    dateOptions: List<String> = emptyList(),
+    selectedDateOption: Int? = null,
+    onDateOptionClick: (Int) -> Unit = {},
+    dateRangeEnabled: Boolean = true,
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -60,34 +69,45 @@ fun QDateTimeFilterPanel(
             subtitle = description,
         )
         Column(verticalArrangement = Arrangement.spacedBy(QSpacing.s)) {
-            QText(text = "Día:", style = QTextStyle.BodyStrong)
+            if (dateOptions.isNotEmpty()) {
+                QText(text = "Fecha (opcional):", style = QTextStyle.BodyStrong)
+                QFilterChipGroup(
+                    options = dateOptions,
+                    selectedIndices = setOfNotNull(selectedDateOption),
+                    onToggle = onDateOptionClick,
+                )
+            } else {
+                QText(text = "Día:", style = QTextStyle.BodyStrong)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(QSpacing.s)) {
                 QLabeledSelectField(
-                    label = "Desde",
+                    label = "Fecha de inicio",
                     value = fromDate,
                     onClick = onFromDateClick,
                     modifier = Modifier.weight(1f),
                     errorText = fromDateError,
+                    enabled = dateRangeEnabled,
                 )
                 QLabeledSelectField(
-                    label = "Hasta",
+                    label = "Fecha límite",
                     value = toDate,
                     onClick = onToDateClick,
                     modifier = Modifier.weight(1f),
                     errorText = toDateError,
+                    enabled = dateRangeEnabled,
                 )
             }
             QText(text = "Hora:", style = QTextStyle.BodyStrong)
             Row(horizontalArrangement = Arrangement.spacedBy(QSpacing.s)) {
                 QLabeledSelectField(
-                    label = "Desde",
+                    label = "Hora de inicio",
                     value = fromTime,
                     onClick = onFromTimeClick,
                     modifier = Modifier.weight(1f),
                     errorText = fromTimeError,
                 )
                 QLabeledSelectField(
-                    label = "Hasta",
+                    label = "Hora de fin",
                     value = toTime,
                     onClick = onToTimeClick,
                     modifier = Modifier.weight(1f),
@@ -134,6 +154,21 @@ private fun QDateTimeFilterPanelPreview() {
                 onToTimeClick = {},
                 onClear = {},
                 onApply = {},
+            )
+            QDateTimeFilterPanel(
+                fromDate = null,
+                toDate = null,
+                fromTime = null,
+                toTime = null,
+                onFromDateClick = {},
+                onToDateClick = {},
+                onFromTimeClick = {},
+                onToTimeClick = {},
+                onClear = {},
+                onApply = {},
+                dateOptions = listOf("Hoy", "Mañana", "7 días", "14 días", "Otra…"),
+                selectedDateOption = 2,
+                dateRangeEnabled = false,
             )
             QDateTimeFilterPanel(
                 fromDate = "Dom. 15 nov. 2026",
