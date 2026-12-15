@@ -100,7 +100,6 @@ private val galleryPages: List<Pair<String, @Composable () -> Unit>> =
                 onRetry = {},
                 onProgramClick = {},
                 onCancel = {},
-                onMyVolunteeringClick = {},
                 onTabSelected = {},
             )
         },

@@ -18,7 +18,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import com.app.android.domain.entities.entitiesVoluntariado.ErroresFiltrosProgramas
 import com.app.android.domain.entities.entitiesVoluntariado.FiltrosProgramas
-import com.app.android.presentation.designsystem.atoms.QButton
 import com.app.android.presentation.designsystem.atoms.QFloatingButton
 import com.app.android.presentation.designsystem.molecules.QInfoMessage
 import com.app.android.presentation.designsystem.organisms.QConfirmDialog
@@ -53,12 +52,42 @@ import com.app.android.presentation.designsystem.theme.QTheme
 
 private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 private val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
-private val SHELTER_ZONE: ZoneId = ZoneId.of("America/Mexico_City")
+private val ZONA_REFUGIO: ZoneId = ZoneId.of("America/Mexico_City")
 private const val DEFAULT_PICKER_HOUR = 9
 
+// Opciones rapidas de filtro de fecha.
+private enum class DatePreset(
+    val label: String,
+) {
+    Today("Hoy"),
+    Tomorrow("Mañana"),
+    Next7Days("7 días"),
+    Next14Days("14 días"),
+    Custom("Otra…"),
+}
+
+// Rango (desde, hasta) de cada opcion; "Otra…" no tiene rango fijo, lo eligen los usuarios.
+private fun DatePreset.range(today: LocalDate): Pair<LocalDate, LocalDate>? =
+    when (this) {
+        DatePreset.Today -> today to today
+        DatePreset.Tomorrow -> today.plusDays(1) to today.plusDays(1)
+        DatePreset.Next7Days -> today to today.plusDays(6)
+        DatePreset.Next14Days -> today to today.plusDays(13)
+        DatePreset.Custom -> null
+    }
+
+// Que opcion corresponde a las fechas ya elegidas (null = sin filtro de fecha).
+private fun FiltrosProgramas.datePreset(today: LocalDate): DatePreset? {
+    if (fechaDesde == null && fechaHasta == null) return null
+    return DatePreset.entries.firstOrNull { preset ->
+        preset.range(today) == (fechaDesde to fechaHasta)
+    } ?: DatePreset.Custom
+}
+
 /**
- * Catálogo de programas de voluntariado (pestaña Ayudar): botón "Mis voluntariados", panel para filtrar por
- * día y hora (abre los selectores nativos de fecha y hora) y la lista de QProgramCard. El panel solo se
+ * Catálogo de programas de voluntariado (pestaña Ayudar): muestra una lista de programas. panel para filtrar por
+ * fecha y hora (chips de fecha rapida Hoy, Mañana, 7 dias, 14 dias y Otra…; con Otra… se habilitan los
+ * selectores nativos de fecha, y la hora siempre usa su selector) y la lista de QProgramCard. El panel solo se
  * muestra cuando la lista ya cargó. Si los filtros no encuentran nada, ofrece limpiarlos. Las tarjetas ya no
  * permiten inscribirse: para eso se entra al detalle (onProgramClick). Cancelar una inscripción (solo si ya
  * estás inscrito) pide confirmación en un diálogo antes de llamar a onCancel. `message` muestra un aviso
@@ -81,7 +110,6 @@ fun QProgramasPage(
     onRetry: () -> Unit,
     onProgramClick: (programId: String) -> Unit,
     onCancel: (programId: String) -> Unit,
-    onMyVolunteeringClick: () -> Unit,
     onTabSelected: (QTab) -> Unit,
     modifier: Modifier = Modifier,
     onNotificationsClick: () -> Unit = {},
@@ -93,6 +121,10 @@ fun QProgramasPage(
     val noMatches = filters.sinCoincidencias
     val errors = filters.errores
     var filtersVisible by rememberSaveable { mutableStateOf(false) }
+    // true cuando el usuario eligio "Otra…": habilita los selectores aunque aun no haya fechas.
+    var customDateSelected by rememberSaveable { mutableStateOf(false) }
+    val today = LocalDate.now(ZONA_REFUGIO)
+    val selectedPreset = if (customDateSelected) DatePreset.Custom else selected.datePreset(today)
     // Programa que espera confirmación para cancelar (null = diálogo cerrado).
     var programToCancel by remember { mutableStateOf<ProgramaUi?>(null) }
 
@@ -151,6 +183,7 @@ fun QProgramasPage(
                 icon = QIcons.Filter,
                 onClick = {
                     onFiltersChange(filters.aplicados)
+                    customDateSelected = filters.aplicados.datePreset(today) == DatePreset.Custom
                     filtersVisible = true
                 },
                 modifier = Modifier
@@ -164,6 +197,7 @@ fun QProgramasPage(
         ModalBottomSheet(
             onDismissRequest = {
                 onFiltersChange(filters.aplicados)
+                customDateSelected = filters.aplicados.datePreset(today) == DatePreset.Custom
                 filtersVisible = false
             },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -195,7 +229,37 @@ fun QProgramasPage(
                         onFiltersChange(selected.copy(horaHasta = it))
                     }
                 },
-                onClear = onClearFilters,
+                onClear = {
+                    customDateSelected = false
+                    onClearFilters()
+                },
+                dateOptions = DatePreset.entries.map { it.label },
+                selectedDateOption = selectedPreset?.ordinal,
+                onDateOptionClick = { index ->
+                    val preset = DatePreset.entries[index]
+                    when {
+                        // Tocar la opcion ya elegida la quita: sin filtro de fecha.
+                        preset == selectedPreset -> {
+                            customDateSelected = false
+                            onFiltersChange(selected.copy(fechaDesde = null, fechaHasta = null))
+                        }
+
+                        // "Otra…" habilita los selectores de fecha y conserva las fechas que ya hubiera.
+                        preset == DatePreset.Custom -> {
+                            customDateSelected = true
+                        }
+
+                        else -> {
+                            customDateSelected = false
+                            preset.range(today)?.let { (from, to) ->
+                                onFiltersChange(selected.copy(fechaDesde = from, fechaHasta = to))
+                            }
+                        }
+                    }
+                },
+                // Los selectores de fecha siempre se ven (con el rango del badge elegido), pero solo se editan con "Otra…".
+                dateRangeEnabled = selectedPreset == DatePreset.Custom,
+                description = "Las fechas y el horario son opcionales.",
                 onApply = {
                     if (onApplyFilters()) {
                         filtersVisible=false
@@ -261,7 +325,7 @@ private fun pickDate(
     current: LocalDate?,
     onPicked: (LocalDate) -> Unit,
 ) {
-    val initial = current ?: LocalDate.now(SHELTER_ZONE)
+    val initial = current ?: LocalDate.now(ZONA_REFUGIO)
     DatePickerDialog(
         context,
         { _, year, month, day -> onPicked(LocalDate.of(year, month + 1, day)) },
@@ -345,7 +409,6 @@ private fun PreviewProgramas(
             onRetry = {},
             onProgramClick = {},
             onCancel = {},
-            onMyVolunteeringClick = {},
             onTabSelected = {},
             message = message,
         )

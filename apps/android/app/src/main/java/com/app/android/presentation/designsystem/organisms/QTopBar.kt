@@ -57,6 +57,8 @@ fun QTopBar(
     val campana = LocalCampana.current
     val alTocarCampana = campana?.alTocar ?: onNotificationsClick
     val noLeidas = campana?.noLeidas ?: notificationCount
+    // Sin sesion no hay avisos: AppNavigation la oculta con QCampana.visible.
+    val mostrarCampana = campana?.visible ?: true
     Column(
         modifier =
             modifier
@@ -91,12 +93,14 @@ fun QTopBar(
                 maxLines = 1,
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
-            QIconButton(
-                icon = QIcons.Notifications,
-                contentDescription = "Notificaciones",
-                onClick = alTocarCampana,
-                badgeCount = noLeidas,
-            )
+            if (mostrarCampana) {
+                QIconButton(
+                    icon = QIcons.Notifications,
+                    contentDescription = "Notificaciones",
+                    onClick = alTocarCampana,
+                    badgeCount = noLeidas,
+                )
+            }
         }
         if (subtitle != null) {
             QText(
