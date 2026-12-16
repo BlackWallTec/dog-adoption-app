@@ -15,3 +15,6 @@
 local.properties
 Icon[\r]
 .DS_Store
+keystore.properties
+*.jks
+*.keystore
