@@ -1,0 +1,134 @@
+/* Tema de Bootstrap para las páginas de Perfiles (login, registro y aviso de privacidad).
+   Conecta las variables de Bootstrap 5.3 con los mismos tokens --qa-* del panel,
+   para que estas páginas usen el mismo azul, fuentes, radios y fondo. */
+@import "./foundations/tokens.css";
+
+:root,
+[data-bs-theme="light"] {
+  /* Cuerpo y texto */
+  --bs-body-bg: var(--qa-color-bg);
+  --bs-body-color: var(--qa-color-text);
+  --bs-body-font-family: var(--qa-font-body);
+  --bs-heading-color: var(--qa-color-text);
+  --bs-secondary-color: var(--qa-color-text-muted);
+  --bs-emphasis-color: var(--qa-color-text);
+  --bs-border-color: var(--qa-color-border);
+  --bs-tertiary-bg: var(--qa-color-surface-muted);
+
+  /* Enlaces */
+  --bs-link-color: var(--qa-color-accent);
+  --bs-link-hover-color: var(--qa-tone-info-fg);
+
+  /* Radios */
+  --bs-border-radius: var(--qa-radius-md);
+  --bs-border-radius-sm: var(--qa-radius-sm);
+  --bs-border-radius-lg: var(--qa-radius-lg);
+  --bs-border-radius-xl: var(--qa-radius-xl);
+  --bs-border-radius-pill: var(--qa-radius-pill);
+
+  /* Colores de marca. Bootstrap también pide la versión en números RGB para
+     utilidades como text-primary o text-secondary; son los mismos valores
+     de los primitivos en foundations/tokens.css. */
+  --bs-primary: var(--qa-color-accent);
+  --bs-primary-rgb: 47, 111, 181;
+  --bs-secondary: var(--qa-color-text-muted);
+  --bs-secondary-rgb: 105, 100, 86;
+  --bs-danger: var(--qa-tone-danger-fg);
+  --bs-danger-rgb: 186, 26, 26;
+  --bs-success: var(--qa-tone-success-fg);
+  --bs-success-rgb: 38, 115, 77;
+  --bs-body-color-rgb: 58, 58, 58;
+  --bs-body-bg-rgb: 248, 242, 230;
+
+  /* Alertas: los mismos tonos que los badges del panel */
+  --bs-danger-text-emphasis: var(--qa-tone-danger-fg);
+  --bs-danger-bg-subtle: var(--qa-tone-danger-bg);
+  --bs-danger-border-subtle: var(--qa-tone-danger-bg);
+  --bs-warning-text-emphasis: var(--qa-tone-warning-fg);
+  --bs-warning-bg-subtle: var(--qa-tone-warning-bg);
+  --bs-warning-border-subtle: var(--qa-tone-warning-bg);
+  --bs-success-text-emphasis: var(--qa-tone-success-fg);
+  --bs-success-bg-subtle: var(--qa-tone-success-bg);
+  --bs-success-border-subtle: var(--qa-tone-success-bg);
+  --bs-info-text-emphasis: var(--qa-tone-info-fg);
+  --bs-info-bg-subtle: var(--qa-tone-info-bg);
+  --bs-info-border-subtle: var(--qa-tone-info-bg);
+  --bs-primary-text-emphasis: var(--qa-tone-info-fg);
+  --bs-primary-bg-subtle: var(--qa-color-accent-soft);
+  --bs-primary-border-subtle: var(--qa-color-accent-soft);
+
+  /* Formularios */
+  --bs-form-invalid-color: var(--qa-tone-danger-fg);
+  --bs-form-invalid-border-color: var(--qa-tone-danger-fg);
+  --bs-form-valid-color: var(--qa-tone-success-fg);
+  --bs-form-valid-border-color: var(--qa-tone-success-fg);
+}
+
+/* Títulos con la fuente de display, igual que en el panel */
+h1,
+h2,
+h3,
+.h1,
+.h2,
+.h3 {
+  font-family: var(--qa-font-display);
+}
+
+/* Botones: Bootstrap compila sus colores dentro de cada clase, así que se reasignan aquí */
+.btn {
+  --bs-btn-font-family: var(--qa-font-body);
+  --bs-btn-font-weight: 600;
+  --bs-btn-border-radius: var(--qa-radius-pill);
+  --bs-btn-focus-box-shadow: var(--qa-focus-ring);
+}
+
+.btn-primary {
+  --bs-btn-color: var(--qa-color-on-accent);
+  --bs-btn-bg: var(--qa-color-accent);
+  --bs-btn-border-color: var(--qa-color-accent);
+  --bs-btn-hover-color: var(--qa-color-on-accent);
+  --bs-btn-hover-bg: var(--qa-tone-info-fg);
+  --bs-btn-hover-border-color: var(--qa-tone-info-fg);
+  --bs-btn-active-color: var(--qa-color-on-accent);
+  --bs-btn-active-bg: var(--qa-tone-info-fg);
+  --bs-btn-active-border-color: var(--qa-tone-info-fg);
+  --bs-btn-disabled-color: var(--qa-color-on-accent);
+  --bs-btn-disabled-bg: var(--qa-color-accent);
+  --bs-btn-disabled-border-color: var(--qa-color-accent);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--qa-color-accent);
+  --bs-btn-border-color: var(--qa-color-accent);
+  --bs-btn-hover-color: var(--qa-color-on-accent);
+  --bs-btn-hover-bg: var(--qa-color-accent);
+  --bs-btn-hover-border-color: var(--qa-color-accent);
+  --bs-btn-active-color: var(--qa-color-on-accent);
+  --bs-btn-active-bg: var(--qa-tone-info-fg);
+  --bs-btn-active-border-color: var(--qa-tone-info-fg);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--qa-color-text);
+  --bs-btn-bg: var(--qa-color-surface);
+  --bs-btn-border-color: var(--qa-color-border);
+  --bs-btn-hover-color: var(--qa-color-text);
+  --bs-btn-hover-bg: var(--qa-color-surface-muted);
+  --bs-btn-hover-border-color: var(--qa-color-border);
+  --bs-btn-active-color: var(--qa-color-text);
+  --bs-btn-active-bg: var(--qa-color-surface-muted);
+  --bs-btn-active-border-color: var(--qa-color-border);
+}
+
+/* Foco de campos y casillas: el mismo anillo azul del panel */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--qa-color-accent);
+  box-shadow: var(--qa-focus-ring);
+}
+
+.form-check-input:checked {
+  background-color: var(--qa-color-accent);
+  border-color: var(--qa-color-accent);
+}

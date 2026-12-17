@@ -8,12 +8,12 @@
 .auth-header {
   height: 64px;
   padding-inline: 20px;
-  background: #fff;
-  border-bottom: 1px solid #eceef0;
+  background: var(--qa-color-surface);
+  border-bottom: 1px solid var(--qa-color-border);
 }
 
 .auth-header-title {
-  font-family: var(--qa-font-heading);
+  font-family: var(--qa-font-display);
   font-size: 1.125rem;
   font-weight: 900;
 }
@@ -22,7 +22,7 @@
   position: absolute;
   z-index: 10;
   padding: 12px;
-  background: #fff;
+  background: var(--qa-color-surface);
 }
 
 .auth-main {
@@ -47,7 +47,7 @@
 .brand-message > p:first-of-type {
   max-width: 350px;
   margin-bottom: 20px;
-  color: var(--qa-muted);
+  color: var(--qa-color-text-muted);
   font-size: 0.9rem;
   line-height: 1.55;
 }
@@ -59,7 +59,7 @@
 
 .team-note svg {
   flex-shrink: 0;
-  stroke: var(--qa-primary);
+  stroke: var(--qa-color-accent);
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -67,8 +67,8 @@
 
 .auth-footer {
   padding: 18px 20px 26px;
-  background: #fff;
-  border-top: 1px solid #eceef0;
+  background: var(--qa-color-surface);
+  border-top: 1px solid var(--qa-color-border);
   font-size: 0.85rem;
 }
 
@@ -85,7 +85,7 @@
 .auth-footer-links a {
   display: inline-block;
   padding-block: 6px;
-  color: var(--qa-primary);
+  color: var(--qa-color-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -96,9 +96,9 @@
 }
 
 .auth-card {
-  --bs-card-bg: #fff;
-  border-color: var(--qa-border);
-  border-radius: 22px;
+  --bs-card-bg: var(--qa-color-surface);
+  border-color: var(--qa-color-border);
+  border-radius: var(--qa-radius-xl);
 }
 
 .auth-card .card-body {
@@ -107,7 +107,7 @@
 
 .auth-eyebrow {
   margin-bottom: 7px;
-  color: #2468b3;
+  color: var(--qa-tone-info-fg);
   font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -122,7 +122,7 @@
 
 .auth-description {
   margin-bottom: 27px;
-  color: var(--qa-muted);
+  color: var(--qa-color-text-muted);
   font-size: 0.85rem;
   line-height: 1.5;
 }
@@ -137,12 +137,12 @@
   scroll-margin-block: 100px;
   min-height: 45px;
   padding: 10px 13px;
-  border-radius: 11px;
+  border-radius: var(--qa-radius-md);
   font-size: 0.85rem;
 }
 
 .auth-card .form-control::placeholder {
-  color: #6d6d6d;
+  color: var(--qa-color-text-muted);
   opacity: 1;
 }
 
@@ -176,7 +176,7 @@
 }
 
 .privacy-notice summary {
-  color: var(--qa-primary);
+  color: var(--qa-color-accent);
   cursor: pointer;
 }
 
@@ -197,16 +197,16 @@
   width: 42px;
   height: 43px;
   padding: 0;
-  color: #737b84;
+  color: var(--qa-color-text-muted);
   background: transparent;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--qa-radius-md);
 }
 
 .password-toggle:hover,
 .password-toggle[aria-pressed="true"] {
-  color: var(--qa-primary);
-  background: #f0f5fb;
+  color: var(--qa-color-accent);
+  background: var(--qa-color-accent-soft);
 }
 
 .password-toggle svg {
@@ -231,7 +231,7 @@
 
 .auth-card .alert {
   margin-block: 18px 8px;
-  border-radius: 11px;
+  border-radius: var(--qa-radius-md);
 }
 
 @media (max-width: 991.98px) {
