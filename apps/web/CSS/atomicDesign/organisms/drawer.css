@@ -2,12 +2,12 @@
 .dialog-base {
   border: none;
   padding: 0;
-  color: var(--md-sys-color-on-surface);
+  color: var(--qa-color-text);
 }
 
 .drawer::backdrop,
 .dialog-base::backdrop {
-  background-color: rgba(0, 0, 0, 0.4);
+  background-color: color-mix(in srgb, var(--qa-color-text) 40%, transparent);
 }
 
 .dialog-base {
@@ -21,8 +21,8 @@
   width: min(420px, 100%);
   height: 100%;
   max-height: none;
-  background-color: #ffffff;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  background-color: var(--qa-color-surface);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--qa-color-text) 15%, transparent);
 }
 
 .drawer[open] {
@@ -33,9 +33,9 @@
 .drawer-aviso {
   margin: 16px 24px 0;
   padding: 10px 14px;
-  border-radius: 12px;
-  background-color: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-secondary);
+  border-radius: var(--qa-radius-md);
+  background-color: var(--qa-color-accent-soft);
+  color: var(--qa-color-accent);
   font-size: 13px;
   font-weight: 500;
 }
@@ -52,7 +52,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px 0;
-  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  border-bottom: 1px solid var(--qa-color-border);
 }
 
 .drawer-item-info {
@@ -67,15 +67,15 @@
   align-self: flex-start;
   margin-top: 4px;
   padding: 2px 10px;
-  border-radius: 16px;
-  background-color: var(--md-sys-color-primary-container);
+  border-radius: var(--qa-radius-lg);
+  background-color: var(--qa-color-brand-soft);
   font-size: 11.5px;
   font-weight: 500;
 }
 
 .btn-text-danger,
 .btn-text-danger:hover {
-  color: var(--md-sys-color-error);
+  color: var(--qa-tone-danger-fg);
   white-space: nowrap;
 }
 
@@ -97,13 +97,13 @@
 
 .confirm-check input {
   margin-top: 3px;
-  accent-color: var(--md-sys-color-error);
+  accent-color: var(--qa-tone-danger-fg);
 }
 
 .confirm-error {
   padding: 10px 14px;
-  border-radius: 12px;
-  background-color: var(--md-sys-color-error-container);
-  color: var(--md-sys-color-error);
+  border-radius: var(--qa-radius-md);
+  background-color: var(--qa-tone-danger-bg);
+  color: var(--qa-tone-danger-fg);
   font-size: 13px;
 }

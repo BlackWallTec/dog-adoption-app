@@ -1,7 +1,6 @@
 /* Fundamentos: tokens de diseño y utilidades */
 @import "./foundations/tokens.css";
 @import "./foundations/utilities.css";
-
 /* Átomos */
 @import "./atomicDesign/atoms/variables.css";
 @import "./atomicDesign/atoms/buttons.css";
@@ -10,7 +9,6 @@
 @import "./atomicDesign/atoms/qa-badge.css";
 @import "./atomicDesign/atoms/qa-card.css";
 @import "./atomicDesign/atoms/qa-chip.css";
-
 /* Organismos compartidos */
 @import "./atomicDesign/organisms/sidebar.css";
 @import "./atomicDesign/organisms/topbar.css";
@@ -29,9 +27,9 @@ body {
 }
 
 body {
-  font-family: var(--font-body);
-  background-color: var(--md-sys-color-surface-container-low);
-  color: var(--md-sys-color-on-surface);
+  font-family: var(--qa-font-body);
+  background-color: var(--qa-color-bg);
+  color: var(--qa-color-text);
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
@@ -76,7 +74,7 @@ admin-topbar {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(0, 0, 0, 0.4);
+  background-color: color-mix(in srgb, var(--qa-color-text) 40%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -94,14 +92,14 @@ admin-topbar {
 }
 
 .modal-card {
-  background-color: #ffffff;
-  border-radius: 20px;
+  background-color: var(--qa-color-surface);
+  border-radius: var(--qa-radius-xl);
   width: 100%;
   max-width: 680px;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--qa-color-text) 15%, transparent);
   overflow: hidden;
 }
 
@@ -110,14 +108,14 @@ admin-topbar {
   align-items: center;
   justify-content: space-between;
   padding: 20px 24px;
-  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  border-bottom: 1px solid var(--qa-color-border);
 }
 
 .modal-title {
-  font-family: var(--font-headline);
+  font-family: var(--qa-font-display);
   font-size: 20px;
   font-weight: 800;
-  color: var(--md-sys-color-on-surface);
+  color: var(--qa-color-text);
 }
 
 .modal-body {
@@ -130,12 +128,12 @@ admin-topbar {
 
 .modal-footer {
   padding: 16px 24px;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border-top: 1px solid var(--qa-color-border);
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
-  background-color: #ffffff;
+  background-color: var(--qa-color-surface);
 }
 
 /* Form Sections */
@@ -147,10 +145,10 @@ admin-topbar {
 }
 
 .form-legend {
-  font-family: var(--font-headline);
+  font-family: var(--qa-font-display);
   font-size: 15px;
   font-weight: 700;
-  color: var(--md-sys-color-secondary);
+  color: var(--qa-color-accent);
   padding: 0;
   margin-bottom: 4px;
 }
@@ -175,34 +173,34 @@ admin-topbar {
 }
 
 .form-label {
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
   font-size: 12px;
   font-weight: 700;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
 }
 
 /* Wrappers para Inputs usando las variables globales */
 .field-wrapper {
   display: flex;
   align-items: center;
-  background-color: #ffffff;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 12px;
+  background-color: var(--qa-color-surface);
+  border: 1px solid var(--qa-color-border);
+  border-radius: var(--qa-radius-md);
   padding: 8px 12px;
   transition: border-color 0.2s ease;
 }
 
 .field-wrapper:focus-within {
-  border-color: var(--md-sys-color-secondary);
+  border-color: var(--qa-color-accent);
 }
 
 /* Dropzone para Subida de Archivos */
 .dropzone {
-  border: 2px dashed var(--md-sys-color-outline-variant);
-  border-radius: 12px;
+  border: 2px dashed var(--qa-color-border);
+  border-radius: var(--qa-radius-md);
   padding: 24px;
   text-align: center;
-  background-color: var(--md-sys-color-surface-container-low);
+  background-color: var(--qa-color-bg);
   cursor: pointer;
   transition:
     border-color 0.2s ease,
@@ -211,20 +209,20 @@ admin-topbar {
 
 .dropzone:hover,
 .dropzone.drag-over {
-  border-color: var(--md-sys-color-secondary);
-  background-color: var(--md-sys-color-secondary-container);
+  border-color: var(--qa-color-accent);
+  background-color: var(--qa-color-accent-soft);
 }
 
 .dropzone-icon {
   font-size: 32px;
-  color: var(--md-sys-color-secondary);
+  color: var(--qa-color-accent);
   margin-bottom: 8px;
 }
 
 .dropzone-text {
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
   font-size: 13px;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
 }
 
 /* Lista de Archivos y Barra de Progreso */
@@ -240,8 +238,8 @@ admin-topbar {
   flex-direction: column;
   gap: 6px;
   padding: 10px 14px;
-  border-radius: 8px;
-  background-color: var(--md-sys-color-surface-container);
+  border-radius: var(--qa-radius-sm);
+  background-color: var(--qa-color-surface-muted);
 }
 
 .upload-info {
@@ -250,20 +248,20 @@ admin-topbar {
   justify-content: space-between;
   font-size: 12.5px;
   font-weight: 500;
-  color: var(--md-sys-color-on-surface);
+  color: var(--qa-color-text);
 }
 
 .progress-bar {
   width: 100%;
   height: 6px;
-  background-color: var(--md-sys-color-outline-variant);
+  background-color: var(--qa-color-border);
   border-radius: 4px;
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  background-color: var(--md-sys-color-secondary);
+  background-color: var(--qa-color-accent);
   transition: width 0.3s ease;
 }
 
@@ -278,11 +276,11 @@ admin-topbar {
   display: inline-flex;
   align-items: center;
   padding: 6px 14px;
-  border-radius: 16px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  background-color: #ffffff;
-  color: var(--md-sys-color-on-surface-variant);
-  font-family: var(--font-body);
+  border-radius: var(--qa-radius-lg);
+  border: 1px solid var(--qa-color-border);
+  background-color: var(--qa-color-surface);
+  color: var(--qa-color-text-muted);
+  font-family: var(--qa-font-body);
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
@@ -291,13 +289,13 @@ admin-topbar {
 }
 
 .badge-item:hover {
-  border-color: var(--md-sys-color-secondary);
+  border-color: var(--qa-color-accent);
 }
 
 .badge-item.active {
-  background-color: var(--md-sys-color-secondary-container);
-  border-color: var(--md-sys-color-secondary);
-  color: var(--md-sys-color-secondary);
+  background-color: var(--qa-color-accent-soft);
+  border-color: var(--qa-color-accent);
+  color: var(--qa-color-accent);
   font-weight: 700;
 }
 
@@ -305,16 +303,16 @@ admin-topbar {
 .btn-text {
   background: none;
   border: none;
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
   font-size: 14px;
   font-weight: 500;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
   cursor: pointer;
   padding: 10px 18px;
 }
 
 .btn-text:hover {
-  color: var(--md-sys-color-on-surface);
+  color: var(--qa-color-text);
 }
 
 /* ==================== MODAL DE FEEDBACK (ÉXITO / ERROR) ==================== */
@@ -345,33 +343,33 @@ admin-topbar {
 }
 
 .status-title {
-  font-family: var(--font-headline);
+  font-family: var(--qa-font-display);
   font-size: 22px;
   font-weight: 800;
-  color: var(--md-sys-color-on-surface);
+  color: var(--qa-color-text);
 }
 
 .status-message {
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
   font-size: 14px;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
   line-height: 1.5;
 }
 
 /* Estado: Éxito */
 .modal-success .status-icon-wrapper {
-  background-color: #e6f4ea;
-  color: #1e4620;
+  background-color: var(--qa-tone-success-bg);
+  color: var(--qa-tone-success-fg);
 }
 
 /* Estado: Error */
 .modal-error .status-icon-wrapper {
-  background-color: #fce8e6;
-  color: var(--md-sys-color-error);
+  background-color: var(--qa-tone-danger-bg);
+  color: var(--qa-tone-danger-fg);
 }
 
 .modal-error .status-title {
-  color: var(--md-sys-color-error);
+  color: var(--qa-tone-danger-fg);
 }
 
 /* Alineación central para el footer */
@@ -395,8 +393,8 @@ admin-topbar {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background-color: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-secondary);
+  background-color: var(--qa-color-accent-soft);
+  color: var(--qa-color-accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -414,26 +412,26 @@ admin-topbar {
 }
 
 .confirm-text {
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
   font-size: 14px;
   line-height: 1.5;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
 }
 
 .confirm-text strong {
-  color: var(--md-sys-color-on-surface);
+  color: var(--qa-color-text);
   font-weight: 700;
 }
 
 /* Variante para acciones destructivas o críticas (ej. Eliminar perro/registro) */
 .modal-confirm.confirm-danger .confirm-icon-wrapper {
-  background-color: #fce8e6;
-  color: var(--md-sys-color-error);
+  background-color: var(--qa-tone-danger-bg);
+  color: var(--qa-tone-danger-fg);
 }
 
 .modal-confirm.confirm-danger .btn-confirm-action {
-  background-color: var(--md-sys-color-error);
-  color: #ffffff;
+  background-color: var(--qa-tone-danger-fg);
+  color: var(--qa-color-surface);
 }
 
 .modal-confirm.confirm-danger .btn-confirm-action:hover {
@@ -445,7 +443,7 @@ admin-topbar {
 .empty-cell {
   padding: 32px;
   text-align: center;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
 }
 
 .estado-error {
@@ -455,5 +453,5 @@ admin-topbar {
   gap: 12px;
   padding: 40px;
   text-align: center;
-  color: var(--md-sys-color-error);
+  color: var(--qa-tone-danger-fg);
 }

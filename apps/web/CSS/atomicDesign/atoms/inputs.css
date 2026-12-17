@@ -3,9 +3,9 @@
   background: transparent;
   outline: none;
   font-size: 13.5px;
-  color: var(--md-sys-color-on-surface);
+  color: var(--qa-color-text);
   width: 100%;
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
 }
 
 .textarea-base {
@@ -13,9 +13,9 @@
   background: transparent;
   outline: none;
   font-size: 13.5px;
-  color: var(--md-sys-color-on-surface);
+  color: var(--qa-color-text);
   width: 100%;
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
   resize: vertical;
   min-height: 80px;
 }
