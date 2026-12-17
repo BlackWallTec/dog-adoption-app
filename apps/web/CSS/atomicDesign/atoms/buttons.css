@@ -6,23 +6,3 @@
   display: flex;
   align-items: center;
 }
-
-.btn-primary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background-color: var(--qa-color-accent);
-  color: var(--qa-color-on-accent);
-  border: none;
-  border-radius: var(--qa-radius-pill);
-  padding: 12px 24px;
-  font-family: var(--qa-font-body);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: opacity 0.2s ease;
-}
-
-.btn-primary:hover {
-  opacity: 0.9;
-}

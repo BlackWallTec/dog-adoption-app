@@ -299,22 +299,6 @@ admin-topbar {
   font-weight: 700;
 }
 
-/* Botón secundario/cancelar estándar */
-.btn-text {
-  background: none;
-  border: none;
-  font-family: var(--qa-font-body);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--qa-color-text-muted);
-  cursor: pointer;
-  padding: 10px 18px;
-}
-
-.btn-text:hover {
-  color: var(--qa-color-text);
-}
-
 /* ==================== MODAL DE FEEDBACK (ÉXITO / ERROR) ==================== */
 .modal-card.modal-status {
   max-width: 440px;

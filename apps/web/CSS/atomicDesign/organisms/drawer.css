@@ -73,16 +73,14 @@
   font-weight: 500;
 }
 
-.btn-text-danger,
-.btn-text-danger:hover {
+/* "Eliminar cuenta" de cada fila: botón de texto, pero en rojo */
+.qa-button.drawer-eliminar,
+.qa-button.drawer-eliminar:hover:not(:disabled) {
   color: var(--qa-tone-danger-fg);
-  white-space: nowrap;
 }
 
-.btn-text:disabled,
-.btn-primary:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.qa-button.drawer-eliminar:hover:not(:disabled) {
+  background: var(--qa-tone-danger-bg);
 }
 
 .confirm-check {
