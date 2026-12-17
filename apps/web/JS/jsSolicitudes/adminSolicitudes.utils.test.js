@@ -18,6 +18,6 @@ test("formats date-only values without shifting to the previous Mexico City day"
 
 test("maps statuses to labels and badge families", () => {
   expect(estadoLabel("en_revision")).toBe("En revisión");
-  expect(estadoBadgeClass("aprobada")).toBe("badge-aprobada");
-  expect(estadoBadgeClass("rechazada")).toBe("badge-rechazada");
+  expect(estadoBadgeClass("aprobada")).toBe("qa-badge--success");
+  expect(estadoBadgeClass("rechazada")).toBe("qa-badge--danger");
 });

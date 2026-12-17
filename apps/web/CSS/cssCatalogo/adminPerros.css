@@ -17,24 +17,24 @@
 }
 
 .section-title {
-  font-family: var(--font-headline);
+  font-family: var(--qa-font-display);
   font-size: 28px;
   font-weight: 800;
-  color: var(--md-sys-color-on-surface);
+  color: var(--qa-color-text);
   margin-bottom: 4px;
 }
 
 .section-subtitle {
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
   font-size: 14px;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
 }
 
 /* ==================== TABLA DE PERROS ==================== */
 .table-card {
-  background-color: #ffffff;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 16px;
+  background-color: var(--qa-color-surface);
+  border: 1px solid var(--qa-color-border);
+  border-radius: var(--qa-radius-lg);
   overflow: hidden;
 }
 
@@ -45,48 +45,48 @@
 }
 
 .dogs-table thead {
-  background-color: var(--md-sys-color-surface-container);
+  background-color: var(--qa-color-surface-muted);
 }
 
 .dogs-table th {
   padding: 14px 20px;
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
   font-size: 12px;
   font-weight: 700;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
   letter-spacing: 0.3px;
 }
 
 .dogs-table tbody tr {
-  border-bottom: 1px solid var(--md-sys-color-surface-container-low);
+  border-bottom: 1px solid var(--qa-color-bg);
   transition: background-color 0.15s ease;
 }
 
 .dogs-table tbody tr:hover {
-  background-color: var(--md-sys-color-surface);
+  background-color: var(--qa-color-surface);
 }
 
 .dogs-table tbody tr.fila-desactivada {
-  background-color: #eceff1;
-  color: #78909c;
+  background-color: var(--qa-color-surface-muted);
+  color: var(--qa-color-text-muted);
 }
 
 .dogs-table tbody tr.fila-desactivada .dog-name,
 .dogs-table tbody tr.fila-desactivada .dog-meta,
 .dogs-table tbody tr.fila-desactivada td {
-  color: #78909c;
+  color: var(--qa-color-text-muted);
 }
 
 .dogs-table tbody tr.fila-desactivada:hover {
-  background-color: #e0e4e8;
+  background-color: var(--qa-color-border);
 }
 
 .dogs-table td {
   padding: 14px 20px;
   vertical-align: middle;
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
   font-size: 14px;
-  color: var(--md-sys-color-on-surface);
+  color: var(--qa-color-text);
 }
 
 .dog-photo {
@@ -95,7 +95,7 @@
   border-radius: 50%;
   object-fit: cover;
   display: block;
-  background-color: var(--md-sys-color-surface-container);
+  background-color: var(--qa-color-surface-muted);
 }
 
 .dog-name-cell {
@@ -104,38 +104,38 @@
 }
 
 .dog-name {
-  font-family: var(--font-headline);
+  font-family: var(--qa-font-display);
   font-size: 15px;
   font-weight: 800;
-  color: var(--md-sys-color-on-surface);
+  color: var(--qa-color-text);
   margin-bottom: 2px;
 }
 
 .dog-meta {
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
   font-size: 12px;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
 }
 
-/* Badges de estado con roles tonales */
-.badge-estado {
+/* Badge de estado en la tabla y el resumen: mismo tamaño compacto que antes */
+.dogs-table .qa-badge,
+#resEstado {
   display: inline-block;
   padding: 5px 14px;
-  border-radius: 16px;
   font-size: 12px;
   font-weight: 500;
 }
 
-.badge-disponible,
-.badge-adoptado,
-.badge-adoptada {
-  background-color: #e6f4ea;
-  color: #1e4620;
+/* Botones de cabecera con icono (Carga por lote, Registrar perro) */
+.section-actions .qa-button {
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  font-size: 14px;
 }
 
-.badge-tratamiento {
-  background-color: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
+.section-actions .qa-button .material-symbols-rounded {
+  font-size: 20px;
 }
 
 /* Acciones en fila */
@@ -151,7 +151,7 @@
   gap: 4px;
   background: none;
   border: none;
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -162,16 +162,16 @@
 }
 
 .action-edit {
-  color: var(--md-sys-color-secondary);
+  color: var(--qa-color-accent);
 }
 
 .action-delete {
-  color: var(--md-sys-color-error);
+  color: var(--qa-tone-danger-fg);
 }
 
 /* HU26: botón de póster, mismo color que Editar; atenuado mientras se genera */
 .action-poster {
-  color: var(--md-sys-color-secondary);
+  color: var(--qa-color-accent);
 }
 
 .action-poster:disabled {
@@ -189,7 +189,7 @@
 
 .pagination-text {
   font-size: 12.5px;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
 }
 
 .pagination-controls {
@@ -201,7 +201,7 @@
 .page-arrow {
   background: none;
   border: none;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -219,8 +219,8 @@
 }
 
 .page-number.active {
-  background-color: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
+  background-color: var(--qa-color-accent-soft);
+  color: var(--qa-tone-info-fg);
   font-weight: 700;
 }
 
@@ -247,11 +247,11 @@
 .gallery-main {
   width: 100%;
   aspect-ratio: 4/3;
-  border-radius: 16px;
+  border-radius: var(--qa-radius-lg);
   overflow: hidden;
-  background-color: var(--md-sys-color-surface-container);
+  background-color: var(--qa-color-surface-muted);
   position: relative;
-  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+  box-shadow: inset 0 0 0 1px var(--qa-color-border);
 }
 
 .gallery-main img {
@@ -265,11 +265,11 @@
   position: absolute;
   top: 12px;
   right: 12px;
-  background-color: rgba(0, 0, 0, 0.6);
-  color: #fff;
+  background-color: color-mix(in srgb, var(--qa-color-text) 60%, transparent);
+  color: var(--qa-color-surface);
   padding: 4px 12px;
-  border-radius: 16px;
-  font-family: var(--font-body);
+  border-radius: var(--qa-radius-lg);
+  font-family: var(--qa-font-body);
   font-size: 12px;
   display: flex;
   align-items: center;
@@ -287,7 +287,7 @@
 .gallery-thumbs img {
   width: 64px;
   height: 64px;
-  border-radius: 10px;
+  border-radius: var(--qa-radius-md);
   object-fit: cover;
   cursor: pointer;
   opacity: 0.5;
@@ -298,7 +298,7 @@
 .gallery-thumbs img:hover,
 .gallery-thumbs img.active {
   opacity: 1;
-  border-color: var(--md-sys-color-secondary);
+  border-color: var(--qa-color-accent);
 }
 
 /* --- Detalles Textuales (Derecha) --- */
@@ -315,34 +315,34 @@
 }
 
 .summary-name {
-  font-family: var(--font-headline);
+  font-family: var(--qa-font-display);
   font-size: 28px;
   font-weight: 800;
-  color: var(--md-sys-color-on-surface);
+  color: var(--qa-color-text);
   margin-bottom: 4px;
 }
 
 .summary-meta {
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
   font-size: 14px;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
 }
 
 .summary-description {
   font-size: 13.5px;
   line-height: 1.6;
-  color: var(--md-sys-color-on-surface);
-  background-color: var(--md-sys-color-surface-container-low);
+  color: var(--qa-color-text);
+  background-color: var(--qa-color-bg);
   padding: 16px;
-  border-radius: 12px;
-  border-left: 4px solid var(--md-sys-color-primary);
+  border-radius: var(--qa-radius-md);
+  border-left: 4px solid var(--qa-color-brand);
 }
 
 .summary-subtitle {
-  font-family: var(--font-headline);
+  font-family: var(--qa-font-display);
   font-size: 13px;
   font-weight: 800;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
   margin-bottom: 12px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -361,11 +361,11 @@
   gap: 8px;
   font-size: 13.5px;
   font-weight: 500;
-  color: var(--md-sys-color-on-surface);
+  color: var(--qa-color-text);
 }
 
 .icon-check {
-  color: #1e4620; /* Verde de tu paleta MD3 */
+  color: var(--qa-tone-success-fg); /* Verde de tu paleta MD3 */
   font-size: 20px;
 }
 
@@ -375,9 +375,9 @@
 }
 
 .btn-submit-glow {
-  background-color: var(--md-sys-color-secondary);
-  color: var(--md-sys-color-on-secondary);
-  box-shadow: 0 4px 14px rgba(47, 111, 181, 0.35);
+  background-color: var(--qa-color-accent);
+  color: var(--qa-color-on-accent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--qa-color-accent) 35%, transparent);
   padding: 12px 32px;
   font-size: 15px;
   font-weight: 700;
@@ -389,14 +389,14 @@
 
 .btn-submit-glow:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(47, 111, 181, 0.5);
-  background-color: #265d99;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--qa-color-accent) 50%, transparent);
+  background-color: var(--qa-tone-info-fg);
 }
 
 /* ======== Bulking CSS ============== */
 /* Resaltado de fila al seleccionar el checkbox */
 .dogs-table tbody tr.selected-row {
-  background-color: var(--md-sys-color-secondary-container, #d8e8ff) !important;
+  background-color: var(--qa-color-accent-soft) !important;
 }
 
 /* ==================== BARRA FLOTANTE ACCIONES EN LOTE ==================== */
@@ -405,14 +405,14 @@
   bottom: 24px;
   right: 24px;
   z-index: 99;
-  background-color: #ffffff;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 16px;
+  background-color: var(--qa-color-surface);
+  border: 1px solid var(--qa-color-border);
+  border-radius: var(--qa-radius-lg);
   padding: 12px 20px;
   display: flex;
   align-items: center;
   gap: 20px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--qa-color-text) 15%, transparent);
   transform: translateY(100px);
   opacity: 0;
   visibility: hidden;
@@ -432,14 +432,14 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
   font-size: 13.5px;
   font-weight: 700;
-  color: var(--md-sys-color-on-surface);
+  color: var(--qa-color-text);
 }
 
 .bulk-info .material-symbols-rounded {
-  color: var(--md-sys-color-secondary);
+  color: var(--qa-color-accent);
   font-size: 20px;
 }
 
@@ -454,9 +454,9 @@
   align-items: center;
   gap: 6px;
   border: none;
-  border-radius: 20px;
+  border-radius: var(--qa-radius-xl);
   padding: 8px 16px;
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
@@ -476,21 +476,21 @@
 
 /* Botón A: Desactivar (Rojo) */
 .btn-bulk-danger {
-  background-color: var(--md-sys-color-error);
-  color: #ffffff;
+  background-color: var(--qa-tone-danger-fg);
+  color: var(--qa-color-surface);
 }
 
 /* Botón B: Activar (Verde) */
 .btn-bulk-success {
-  background-color: #1e4620;
-  color: #ffffff;
+  background-color: var(--qa-tone-success-fg);
+  color: var(--qa-color-surface);
 }
 
 /* Botón Cierre 'X' */
 .icon-btn-bulk {
   background: none;
   border: none;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -499,7 +499,7 @@
 }
 
 .icon-btn-bulk:hover {
-  background-color: var(--md-sys-color-surface-container);
+  background-color: var(--qa-color-surface-muted);
 }
 
 /* ==================== TEXTAREA CON PROMPTS Y CONTADOR ==================== */
@@ -515,11 +515,11 @@
   align-items: center;
   gap: 4px;
   padding: 5px 12px;
-  border-radius: 16px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  background-color: var(--md-sys-color-surface-container);
-  color: var(--md-sys-color-secondary);
-  font-family: var(--font-body);
+  border-radius: var(--qa-radius-lg);
+  border: 1px solid var(--qa-color-border);
+  background-color: var(--qa-color-surface-muted);
+  color: var(--qa-color-accent);
+  font-family: var(--qa-font-body);
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
@@ -529,8 +529,8 @@
 }
 
 .prompt-chip:hover {
-  background-color: var(--md-sys-color-secondary-container);
-  border-color: var(--md-sys-color-secondary);
+  background-color: var(--qa-color-accent-soft);
+  border-color: var(--qa-color-accent);
 }
 
 .textarea-footer {
@@ -541,27 +541,27 @@
 }
 
 .char-counter {
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
   font-size: 11.5px;
   font-weight: 500;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
 }
 
 .char-counter.limit-reached {
-  color: var(--md-sys-color-error);
+  color: var(--qa-tone-danger-fg);
   font-weight: 700;
 }
 
 /* ==================== BLOQUE DE TEXTO EN RESUMEN ==================== */
 .summary-care-box {
-  background-color: var(--md-sys-color-surface-container-low);
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 12px;
+  background-color: var(--qa-color-bg);
+  border: 1px solid var(--qa-color-border);
+  border-radius: var(--qa-radius-md);
   padding: 14px 16px;
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
   font-size: 13.5px;
   line-height: 1.6;
-  color: var(--md-sys-color-on-surface);
+  color: var(--qa-color-text);
   white-space: pre-line;
   word-break: break-word;
 }

@@ -1,0 +1,109 @@
+/* Botón compartido del panel. Uso: class="qa-button qa-button--primary".
+   Variantes: primary (azul), brand (amarillo), secondary (azul suave), outline, danger y text. */
+.qa-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--qa-space-2);
+  min-height: 40px;
+  padding: 0 var(--qa-space-4);
+  border-radius: var(--qa-radius-pill);
+  border: 1px solid transparent;
+  font-family: var(--qa-font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.qa-button .material-symbols-rounded {
+  font-size: 20px;
+}
+
+.qa-button:active {
+  transform: scale(0.97);
+}
+
+.qa-button:focus-visible {
+  outline: none;
+  box-shadow: var(--qa-focus-ring);
+}
+
+.qa-button:disabled,
+.qa-button[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.qa-button--primary {
+  background: var(--qa-color-accent);
+  color: var(--qa-color-on-accent);
+}
+
+.qa-button--primary:hover:not(:disabled) {
+  background: var(--qa-tone-info-fg);
+}
+
+.qa-button--brand {
+  background: var(--qa-color-brand);
+  color: var(--qa-color-on-brand);
+}
+
+.qa-button--brand:hover:not(:disabled) {
+  background: var(--qa-color-brand-soft);
+}
+
+.qa-button--secondary {
+  background: var(--qa-color-accent-soft);
+  color: var(--qa-color-accent);
+  border-color: var(--qa-color-border);
+}
+
+.qa-button--secondary:hover:not(:disabled) {
+  background: var(--qa-color-accent);
+  border-color: var(--qa-color-accent);
+  color: var(--qa-color-on-accent);
+}
+
+.qa-button--outline {
+  background: var(--qa-color-surface);
+  color: var(--qa-color-text);
+  border-color: var(--qa-color-border);
+}
+
+.qa-button--outline:hover:not(:disabled) {
+  background: var(--qa-color-surface-muted);
+}
+
+.qa-button--danger {
+  background: var(--qa-tone-danger-fg);
+  color: var(--qa-color-on-accent);
+}
+
+.qa-button--danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--qa-tone-danger-fg) 85%, black);
+}
+
+.qa-button--text {
+  background: transparent;
+  color: var(--qa-color-text-muted);
+}
+
+.qa-button--text:hover:not(:disabled) {
+  background: var(--qa-color-surface-muted);
+  color: var(--qa-color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qa-button {
+    transition: none;
+  }
+}

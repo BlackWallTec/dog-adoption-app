@@ -44,12 +44,12 @@
               <p id="programa-tipo" class="section-subtitle"></p>
             </div>
             <div class="header-acciones">
-              <span id="programa-estado" class="badge-estado" hidden></span>
-              <a id="btn-editar" class="btn-secundario" hidden>
+              <span id="programa-estado" class="qa-badge" hidden></span>
+              <a id="btn-editar" class="qa-button qa-button--outline" hidden>
                 <span class="material-symbols-rounded">edit</span>
                 Editar programa
               </a>
-              <button type="button" id="btn-cancelar" class="btn-peligro" hidden>
+              <button type="button" id="btn-cancelar" class="qa-button qa-button--danger" hidden>
                 <span class="material-symbols-rounded">event_busy</span>
                 Cancelar programa
               </button>
@@ -63,7 +63,7 @@
           <p id="aviso-exito" class="aviso-exito" role="status" hidden></p>
 
           <!-- Resumen del programa -->
-          <section id="resumen-programa" class="resumen-card" hidden>
+          <section id="resumen-programa" class="qa-card resumen-card" hidden>
             <div class="resumen-dato">
               <span class="material-symbols-rounded">calendar_month</span>
               <div>
@@ -110,7 +110,9 @@
           <div id="estado-error" class="estado-error" hidden>
             <span class="material-symbols-rounded">error</span>
             <p id="mensaje-error"></p>
-            <button type="button" id="btn-reintentar" class="btn-primary">Reintentar</button>
+            <button type="button" id="btn-reintentar" class="qa-button qa-button--primary">
+              Reintentar
+            </button>
           </div>
           <!-- Dialogo para cancelar el programa HU38 -->
           <dialog id="dialogo-cancelar" class="dialogo" aria-labelledby="dialogo-titulo">
@@ -134,8 +136,14 @@
                 <span id="contador-motivo" class="dialogo-contador">0/200</span>
               </div>
               <div class="dialogo-botones">
-                <button type="button" id="btn-volver-dialogo" class="btn-secundario">Volver</button>
-                <button type="button" id="btn-confirmar-cancelar" class="btn-peligro">
+                <button type="button" id="btn-volver-dialogo" class="qa-button qa-button--outline">
+                  Volver
+                </button>
+                <button
+                  type="button"
+                  id="btn-confirmar-cancelar"
+                  class="qa-button qa-button--danger"
+                >
                   Cancelar programa
                 </button>
               </div>

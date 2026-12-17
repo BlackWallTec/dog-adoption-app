@@ -52,7 +52,7 @@ export function textoPaginacion(total) {
 }
 
 export function marcadoErrorListado() {
-  return `<div class="estado-error"><span class="material-symbols-rounded">error</span><p>No se pudo cargar el listado de perros.</p><button type="button" id="btn-reintentar-perros" class="btn-primary">Reintentar</button></div>`;
+  return `<div class="estado-error"><span class="material-symbols-rounded">error</span><p>No se pudo cargar el listado de perros.</p><button type="button" id="btn-reintentar-perros" class="qa-button qa-button--primary">Reintentar</button></div>`;
 }
 
 export function listadoDeRespuesta(data) {

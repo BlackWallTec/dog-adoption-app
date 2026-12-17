@@ -72,7 +72,7 @@ function renderizarTabla(donativos) {
 
     const celdaEstado = document.createElement("td");
     const etiqueta = document.createElement("span");
-    etiqueta.className = "badge-estado badge-pendiente";
+    etiqueta.className = "qa-badge qa-badge--warning";
     etiqueta.textContent = valores[4];
     celdaEstado.append(etiqueta);
     fila.append(celdaEstado);

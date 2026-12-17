@@ -39,21 +39,27 @@
                 Programas y convenios por semana. Las semanas sin cobertura aparecen resaltadas.
               </p>
             </div>
-            <a id="btn-crear-jornada" class="btn-accion" href="/admin/voluntariado/nueva">
+            <a
+              id="btn-crear-jornada"
+              class="qa-button qa-button--secondary"
+              href="/admin/voluntariado/nueva"
+            >
               <span class="material-symbols-rounded">add</span>
               Crear jornada
             </a>
           </div>
 
-          <!-- Leyenda: mismos badges que Inscritos; el estado no depende solo del color -->
+          <!-- Leyenda: los mismos tonos que las barras; el estado no depende solo del color -->
           <ul class="leyenda" aria-label="Estados de los programas">
-            <li><span class="badge-estado badge-disponible">Disponible</span></li>
-            <li><span class="badge-estado badge-lleno">Cupo lleno</span></li>
-            <li><span class="badge-estado badge-finalizado">Finalizado</span></li>
+            <li><span class="qa-badge qa-badge--success">Disponible</span></li>
+            <li><span class="qa-badge qa-badge--info">Cupo lleno</span></li>
+            <li><span class="qa-badge">Finalizado</span></li>
             <li>
-              <span class="badge-estado badge-cancelado"><s>Cancelado</s></span>
+              <span class="qa-badge"><s>Cancelado</s></span>
             </li>
-            <li><span class="badge-estado badge-sin-cobertura">Sin cobertura</span></li>
+            <li>
+              <span class="qa-badge qa-badge--danger badge-sin-cobertura">Sin cobertura</span>
+            </li>
           </ul>
 
           <!-- Aviso al elegir un día pasado (CA-09) -->
@@ -70,11 +76,13 @@
           <div id="estado-error" class="estado-error" hidden>
             <span class="material-symbols-rounded">error</span>
             <p id="mensaje-error"></p>
-            <button type="button" id="btn-reintentar" class="btn-primary">Reintentar</button>
+            <button type="button" id="btn-reintentar" class="qa-button qa-button--primary">
+              Reintentar
+            </button>
           </div>
 
           <!-- FullCalendar se dibuja aquí -->
-          <section class="calendario-card">
+          <section class="qa-card calendario-card">
             <div id="calendario" aria-busy="true"></div>
           </section>
 

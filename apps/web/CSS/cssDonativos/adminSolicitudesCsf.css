@@ -10,24 +10,8 @@
 
 .cfdi-table td[colspan] {
   padding: 32px 24px;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
   text-align: center;
-}
-
-.cfdi-review,
-.cfdi-state {
-  display: inline-block;
-  border-radius: 16px;
-  padding: 5px 10px;
-  background: #fef3c7;
-  color: #92400e;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.cfdi-review-ok {
-  background: #e6f4ea;
-  color: #1e4620;
 }
 
 .cfdi-dialog {
@@ -35,14 +19,14 @@
   max-height: min(90vh, 900px);
   margin: auto;
   padding: 0;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 18px;
-  color: var(--md-sys-color-on-surface);
-  box-shadow: 0 16px 48px rgb(22 46 72 / 22%);
+  border: 1px solid var(--qa-color-border);
+  border-radius: var(--qa-radius-xl);
+  color: var(--qa-color-text);
+  box-shadow: var(--qa-elevation-3);
 }
 
 .cfdi-dialog::backdrop {
-  background: rgb(20 30 40 / 48%);
+  background: color-mix(in srgb, var(--qa-color-text) 48%, transparent);
 }
 
 .cfdi-dialog-header,
@@ -51,18 +35,18 @@
   align-items: center;
   justify-content: space-between;
   padding: 18px 24px;
-  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  border-bottom: 1px solid var(--qa-color-border);
 }
 
 .cfdi-dialog-header h2,
 .cfdi-dialog-body h3 {
-  font-family: var(--font-headline);
+  font-family: var(--qa-font-display);
   font-weight: 800;
 }
 
 .cfdi-dialog-header p {
   margin-top: 4px;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
   font-size: 13px;
 }
 
@@ -74,12 +58,12 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
   cursor: pointer;
 }
 
 .cfdi-close:hover {
-  background: var(--md-sys-color-surface-container);
+  background: var(--qa-color-surface-muted);
 }
 
 .cfdi-dialog-body {
@@ -108,17 +92,17 @@
 .cfdi-file-field input {
   max-width: 100%;
   padding: 10px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 10px;
-  font: 14px var(--font-body);
+  border: 1px solid var(--qa-color-border);
+  border-radius: var(--qa-radius-md);
+  font: 14px var(--qa-font-body);
 }
 
 #cfdi-carga-mensaje[data-error="true"] {
-  color: #a12622;
+  color: var(--qa-tone-danger-fg);
 }
 
 #cfdi-carga-mensaje[data-error="false"] {
-  color: #1e4620;
+  color: var(--qa-tone-success-fg);
 }
 
 .cfdi-fields {
@@ -129,7 +113,7 @@
 }
 
 .cfdi-fields dt {
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
   font-weight: 700;
 }
 
@@ -139,15 +123,15 @@
 
 .cfdi-warning {
   padding: 12px 14px;
-  border-radius: 10px;
-  background: #fff4e5;
-  color: #7a3e00;
+  border-radius: var(--qa-radius-md);
+  background: var(--qa-tone-warning-bg);
+  color: var(--qa-tone-warning-fg);
   line-height: 1.5;
 }
 
 .cfdi-dialog-footer {
   justify-content: flex-end;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border-top: 1px solid var(--qa-color-border);
   border-bottom: 0;
 }
 

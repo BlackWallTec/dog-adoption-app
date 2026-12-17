@@ -50,8 +50,8 @@ function crearDialogos() {
           </div>
         </div>
         <footer class="modal-footer">
-          <button type="button" class="btn-text" data-cerrar>Cancelar</button>
-          <button type="button" class="btn-primary btn-confirm-action" id="adm-baja-ok" disabled>
+          <button type="button" class="qa-button qa-button--text" data-cerrar>Cancelar</button>
+          <button type="button" class="qa-button qa-button--danger" id="adm-baja-ok" disabled>
             Eliminar cuenta
           </button>
         </footer>
@@ -89,7 +89,7 @@ function fila({ id_usuario, nombre, apellidos, correo, programas }) {
         <span class="user-role">${esc(correo)}</span>
         ${conProgramas ? `<span class="drawer-tag">Tiene ${programas} programa${programas === 1 ? "" : "s"}; quedarán sin responsable</span>` : ""}
       </div>
-      <button type="button" class="btn-text btn-text-danger" data-eliminar>
+      <button type="button" class="qa-button qa-button--text drawer-eliminar" data-eliminar>
         Eliminar cuenta
       </button>
     </li>`;
@@ -112,7 +112,7 @@ async function cargar() {
     if (error instanceof UNAUTHENTICATED) return alLogin();
     $("adm-lista").innerHTML = `
       <li class="estado-error">${esc(error.message)}
-        <button type="button" class="btn-primary" data-reintentar>Reintentar</button>
+        <button type="button" class="qa-button qa-button--primary" data-reintentar>Reintentar</button>
       </li>`;
   }
 }

@@ -63,14 +63,16 @@ function renderizarSolicitudes(solicitudes) {
 
     const celdaEstado = document.createElement("td");
     const estado = document.createElement("span");
-    estado.className = "cfdi-state";
+    estado.className = "qa-badge qa-badge--warning";
     estado.textContent = solicitud.estado || "Sin estado";
     celdaEstado.append(estado);
     fila.append(celdaEstado);
 
     const celdaRevision = document.createElement("td");
     const revision = document.createElement("span");
-    revision.className = solicitud.requiere_revision ? "cfdi-review" : "cfdi-review cfdi-review-ok";
+    revision.className = solicitud.requiere_revision
+      ? "qa-badge qa-badge--warning"
+      : "qa-badge qa-badge--success";
     revision.textContent = solicitud.requiere_revision ? "Requiere revisión" : "Sin alertas";
     celdaRevision.append(revision);
     fila.append(celdaRevision);

@@ -104,9 +104,9 @@ let catalogoPerros = [];
 // Función para obtener la clase de badge según el estado
 function obtenerClaseBadge(estado) {
   const normalizado = (estado || "").toLowerCase().trim();
-  if (normalizado === "disponible") return "badge-disponible";
-  if (normalizado === "adoptado" || normalizado === "adoptada") return "badge-adoptado";
-  if (normalizado === "en tratamiento") return "badge-tratamiento";
+  if (normalizado === "disponible") return "qa-badge--success";
+  if (normalizado === "adoptado" || normalizado === "adoptada") return "qa-badge--success";
+  if (normalizado === "en tratamiento") return "qa-badge--info";
   return "";
 }
 
@@ -175,7 +175,7 @@ function renderizarTabla(perros) {
         <td>${edadTexto}</td>
         <td>${tamano}</td>
         <td>
-          <span class="badge-estado ${badgeClase}">${estado}</span>
+          <span class="qa-badge ${badgeClase}">${estado}</span>
         </td>
         <td>
           <div class="actions-cell">

@@ -37,19 +37,26 @@ const MENSAJES_ERROR = {
 };
 const MENSAJE_ERROR_GENERAL = "No pudimos cargar el calendario. Intenta de nuevo.";
 
-// Colores (variables de adminCalendario.css) y etiqueta de cada estado
+// Colores (variables de adminCalendario.css), etiqueta y badge de cada estado
 const ESTILO_ESTADO = {
   Disponible: { color: "var(--cal-disponible)", texto: "var(--cal-disponible-texto)" },
-  Lleno: { color: "var(--cal-lleno)", texto: "var(--cal-lleno-texto)", etiqueta: "Cupo lleno" },
+  Lleno: {
+    color: "var(--cal-lleno)",
+    texto: "var(--cal-lleno-texto)",
+    etiqueta: "Cupo lleno",
+    badge: "qa-badge qa-badge--info",
+  },
   Finalizado: {
     color: "var(--cal-finalizado)",
     texto: "var(--cal-finalizado-texto)",
     etiqueta: "Finalizado",
+    badge: "qa-badge",
   },
   Cancelado: {
     color: "var(--cal-cancelado)",
     texto: "var(--cal-cancelado-texto)",
     etiqueta: "Cancelado",
+    badge: "qa-badge",
   },
 };
 
@@ -123,9 +130,9 @@ function contenidoPrograma(arg) {
   contenedor.append(crear("span", "evento-nombre", arg.event.title));
   contenedor.append(crear("span", "evento-detalle", detalle));
 
-  const etiqueta = ESTILO_ESTADO[estado]?.etiqueta;
-  if (etiqueta) {
-    contenedor.append(crear("span", `badge-estado badge-${estado.toLowerCase()}`, etiqueta));
+  const estilo = ESTILO_ESTADO[estado];
+  if (estilo?.etiqueta) {
+    contenedor.append(crear("span", estilo.badge, estilo.etiqueta));
   }
 
   return { domNodes: [contenedor] };

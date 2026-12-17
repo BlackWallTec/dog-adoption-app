@@ -14,13 +14,13 @@
 
 .especie-seccion-titulo {
   margin-bottom: 4px;
-  font: 800 20px var(--font-headline);
-  color: var(--md-sys-color-on-surface);
+  font: 800 20px var(--qa-font-display);
+  color: var(--qa-color-text);
 }
 
 .especie-table td:nth-child(3) {
   max-width: 320px;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
   overflow-wrap: anywhere;
 }
 
@@ -31,27 +31,22 @@
 .especie-table tbody td[colspan="5"] {
   text-align: center;
   padding: 32px 24px;
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.badge-categoria {
-  background-color: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-secondary);
+  color: var(--qa-color-text-muted);
 }
 
 .donativo-accion.necesidad-eliminar {
   margin-left: 16px;
-  color: var(--md-sys-color-error);
+  color: var(--qa-tone-danger-fg);
 }
 
 /* Formulario de contacto */
 .especie-contacto {
   margin-top: 16px;
   padding: 24px;
-  background-color: #ffffff;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 16px;
-  font-family: var(--font-body);
+  background-color: var(--qa-color-surface);
+  border: 1px solid var(--qa-color-border);
+  border-radius: var(--qa-radius-lg);
+  font-family: var(--qa-font-body);
 }
 
 .especie-campos {
@@ -67,7 +62,7 @@
   gap: 6px;
   font-size: 14px;
   font-weight: 700;
-  color: var(--md-sys-color-on-surface);
+  color: var(--qa-color-text);
 }
 
 .especie-campo input,
@@ -76,11 +71,11 @@
 .donativo-dialogo select {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 10px;
-  background-color: #ffffff;
-  color: var(--md-sys-color-on-surface);
-  font: 400 14px var(--font-body);
+  border: 1px solid var(--qa-color-border);
+  border-radius: var(--qa-radius-md);
+  background-color: var(--qa-color-surface);
+  color: var(--qa-color-text);
+  font: 400 14px var(--qa-font-body);
 }
 
 .especie-campo textarea {
@@ -92,13 +87,13 @@
 .donativo-dialogo input:focus-visible,
 .donativo-dialogo select:focus-visible,
 .donativo-dialogo textarea:focus-visible {
-  outline: 2px solid var(--md-sys-color-secondary);
+  outline: 2px solid var(--qa-color-accent);
   outline-offset: 1px;
 }
 
 .especie-error {
   margin-top: 12px;
-  color: #a12622;
+  color: var(--qa-tone-danger-fg);
   font-size: 14px;
 }
 

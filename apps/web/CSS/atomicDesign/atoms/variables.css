@@ -1,16 +1,24 @@
+/* Alias de los nombres viejos (Material) hacia los tokens globales de foundations/tokens.css.
+   Se quitan cuando ningún módulo los use. En código nuevo usa los --qa-* directamente. */
 :root {
-  --md-sys-color-primary: #fdd254;
-  --md-sys-color-primary-container: #ffedad;
-  --md-sys-color-secondary: #2f6fb5;
-  --md-sys-color-secondary-container: #d8e8ff;
-  --md-sys-color-surface-container-low: #f8f2e6;
-  --md-sys-color-surface-container: #f1ebdd;
-  --md-sys-color-on-surface: #3a3a3a;
-  --md-sys-color-on-surface-variant: #696456;
-  --md-sys-color-outline-variant: #d2cabb;
-  --md-sys-color-error: #ba1a1a;
-  --md-sys-color-error-container: #fce8e6;
+  --md-sys-color-primary: var(--qa-color-brand);
+  --md-sys-color-primary-container: var(--qa-color-brand-soft);
+  --md-sys-color-on-primary: var(--qa-color-on-brand);
+  --md-sys-color-on-primary-container: var(--qa-color-on-brand);
+  --md-sys-color-secondary: var(--qa-color-accent);
+  --md-sys-color-secondary-container: var(--qa-color-accent-soft);
+  --md-sys-color-on-secondary: var(--qa-color-on-accent);
+  --md-sys-color-on-secondary-container: var(--qa-tone-info-fg);
+  --md-sys-color-surface: var(--qa-color-surface);
+  --md-sys-color-surface-container-low: var(--qa-color-bg);
+  --md-sys-color-surface-container: var(--qa-color-surface-muted);
+  --md-sys-color-on-surface: var(--qa-color-text);
+  --md-sys-color-on-surface-variant: var(--qa-color-text-muted);
+  --md-sys-color-outline: var(--qa-color-text-muted);
+  --md-sys-color-outline-variant: var(--qa-color-border);
+  --md-sys-color-error: var(--qa-tone-danger-fg);
+  --md-sys-color-error-container: var(--qa-tone-danger-bg);
 
-  --font-headline: "Nunito", sans-serif;
-  --font-body: "Roboto", sans-serif;
+  --font-headline: var(--qa-font-display);
+  --font-body: var(--qa-font-body);
 }

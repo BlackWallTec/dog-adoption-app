@@ -57,7 +57,7 @@
             </p>
           </div>
           <!-- Reutilizamos tu badge de estado -->
-          <span class="badge-estado badge-disponible" id="resEstado">Disponible</span>
+          <span class="qa-badge qa-badge--success" id="resEstado">Disponible</span>
         </div>
 
         <!-- Descripción -->
@@ -107,7 +107,7 @@
       <button
         type="button"
         id="back-2-register"
-        class="btn-text"
+        class="qa-button qa-button--text"
         style="display: flex; align-items: center; gap: 6px"
         onclick="volverAlFormulario()"
       >
@@ -116,7 +116,11 @@
       </button>
 
       <!-- BOTÓN FETCH -->
-      <button type="button" class="btn-primary btn-submit-glow" id="btnConfirmarBD">
+      <button
+        type="button"
+        class="qa-button qa-button--primary btn-submit-glow"
+        id="btnConfirmarBD"
+      >
         <span class="material-icons-round">cloud_upload</span>
         Confirmar y Registrar
       </button>

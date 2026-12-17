@@ -47,7 +47,7 @@
             <div class="section-actions">
               <button
                 type="button"
-                class="button-lote btn-accion"
+                class="button-lote qa-button qa-button--secondary"
                 aria-label="Cargar perros por lote"
               >
                 <span class="material-symbols-rounded" aria-hidden="true">upload_file</span>
@@ -55,7 +55,7 @@
               </button>
               <button
                 type="button"
-                class="button-registrar btn-accion"
+                class="button-registrar qa-button qa-button--secondary"
                 aria-label="Registrar un perro"
               >
                 <span class="material-symbols-rounded" aria-hidden="true">add</span>
@@ -151,7 +151,9 @@
 
         <!-- Pie del Modal: Botón Inferior Central -->
         <footer class="modal-footer footer-center">
-          <button type="button" class="btn-primary" id="btnFeedbackAction">Continuar</button>
+          <button type="button" class="qa-button qa-button--primary" id="btnFeedbackAction">
+            Continuar
+          </button>
         </footer>
       </div>
     </div>
@@ -194,8 +196,15 @@
       <div id="editar-perro-cuerpo" class="dialog-body"></div>
       <p id="editar-perro-aviso" class="form-notice" role="alert" hidden></p>
       <footer class="dialog-footer">
-        <button type="button" id="editar-perro-cancelar" class="btn-secundario">Cancelar</button>
-        <button type="button" id="editar-perro-guardar" class="btn-primary" disabled>
+        <button type="button" id="editar-perro-cancelar" class="qa-button qa-button--outline">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          id="editar-perro-guardar"
+          class="qa-button qa-button--primary"
+          disabled
+        >
           Guardar cambios
         </button>
       </footer>
@@ -219,7 +228,7 @@
           </span>
         </p>
         <div class="lote-pasos">
-          <button type="button" id="lote-template" class="btn-secundario">
+          <button type="button" id="lote-template" class="qa-button qa-button--outline">
             <span class="material-symbols-rounded" aria-hidden="true">download</span>
             Descargar template
           </button>
@@ -238,8 +247,10 @@
       </div>
       <p id="lote-aviso" class="form-notice" role="status" hidden></p>
       <footer class="dialog-footer">
-        <button type="button" id="lote-cancelar" class="btn-secundario">Cancelar</button>
-        <button type="button" id="lote-confirmar" class="btn-primary" disabled>
+        <button type="button" id="lote-cancelar" class="qa-button qa-button--outline">
+          Cancelar
+        </button>
+        <button type="button" id="lote-confirmar" class="qa-button qa-button--primary" disabled>
           Registrar perros
         </button>
       </footer>

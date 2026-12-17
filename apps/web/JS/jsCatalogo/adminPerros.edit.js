@@ -91,7 +91,7 @@ function estadoCargando() {
 function estadoError(texto) {
   cuerpo.innerHTML = `
     <p class="dialog-status error">${texto}</p>
-    <button type="button" class="btn-secundario" id="editar-perro-reintentar">Reintentar</button>`;
+    <button type="button" class="qa-button qa-button--outline" id="editar-perro-reintentar">Reintentar</button>`;
   document.getElementById("editar-perro-reintentar").onclick = () => cargar();
   btnGuardar.disabled = true;
 }

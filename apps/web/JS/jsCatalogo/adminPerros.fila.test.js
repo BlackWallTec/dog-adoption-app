@@ -84,7 +84,7 @@ test("el contador describe la ultima consulta y el error ofrece reintentar", () 
 
   const error = marcadoErrorListado();
   expect(error).toContain('class="estado-error"');
-  expect(error).toContain('class="btn-primary"');
+  expect(error).toContain('class="qa-button qa-button--primary"');
   expect(error).toContain("Reintentar");
   expect(error).not.toContain("foto_url");
 });
