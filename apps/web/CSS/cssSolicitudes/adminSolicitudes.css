@@ -6,6 +6,20 @@
   margin-bottom: 18px;
 }
 
+.solicitudes-content .section-title {
+  font-family: var(--qa-font-display);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--qa-color-text);
+  margin-bottom: 4px;
+}
+
+.solicitudes-content .section-subtitle {
+  font-family: var(--qa-font-body);
+  font-size: 14px;
+  color: var(--qa-color-text-muted);
+}
+
 .status-chips {
   display: flex;
   gap: 9px;
