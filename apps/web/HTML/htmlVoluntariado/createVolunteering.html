@@ -32,7 +32,7 @@
                     Organiza una nueva jornada para que personas voluntarias puedan participar
                   </p>
                 </div>
-                <span class="publish-badge"> Se publica al guardar</span>
+                <span class="qa-badge qa-badge--info publish-badge"> Se publica al guardar</span>
               </div>
             </header>
 
@@ -69,6 +69,7 @@
                       </select>
                       <button
                         type="button"
+                        class="qa-button qa-button--text"
                         class="btn btn-ghost"
                         id="nuevoTipoBtn"
                         aria-expanded="false"
@@ -106,7 +107,11 @@
                     </div>
 
                     <p class="type-hint">El tipo de registrara antes de publicar el programa.</p>
-                    <button type="button" id="guardarTipoBtn" class="btn btn-primary">
+                    <button
+                      type="button"
+                      id="guardarTipoBtn"
+                      class="qa-button qa-button--secondary"
+                    >
                       Guardar Tipo
                     </button>
                   </div>
@@ -195,22 +200,22 @@
                 <ul id="empalmesLista"></ul>
                 <p id="empalmesAyuda" class="overlap-ayuda"></p>
 
-                <button type="button" class="btn btn-outline" id="ajustarHorarioBtn">
+                <button type="button" class="qa-button qa-button--outline" id="ajustarHorarioBtn">
                   Cambiar horario
                 </button>
 
-                <button type="button" class="btn btn-primary" id="confirmarEmpalmeBtn">
+                <button type="button" class="qa-button qa-button--primary" id="confirmarEmpalmeBtn">
                   Crear de todos modos
                 </button>
               </div>
 
               <!-- Botones -->
               <div class="form-actions">
-                <a href="/admin/voluntariado" class="btn btn-outline" id="cancelarBtn">
+                <a href="/admin/voluntariado" class="qa-button qa-button--outline" id="cancelarBtn">
                   Cancelar
                 </a>
 
-                <button type="submit" class="btn btn-primary" id="publicarBtn">
+                <button type="submit" class="qa-button qa-button--primary" id="publicarBtn">
                   Publicar programa
                 </button>
               </div>
