@@ -27,7 +27,7 @@ De cada perro se muestra:
 Mientras la consulta no responde, la tabla muestra el texto de carga y no conserva filas
 anteriores. Si la respuesta falla, no es JSON o no trae un arreglo, no se pintan perros,
 el contador queda en 0 y el aviso usa la clase compartida `estado-error` con el botón
-`btn-primary` **Reintentar**.
+`qa-button--primary` **Reintentar**.
 
 ## Fuera de esta historia
 

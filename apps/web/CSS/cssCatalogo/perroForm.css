@@ -156,15 +156,14 @@
   padding: 16px 28px 24px;
 }
 
-.btn-primary:disabled {
+.qa-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
 /* Botón "Guardar cambios" del diálogo.
-   El .btn-primary global usa --md-sys-color-on-secondary, que no está definido, y el texto
-   caía al gris heredado sobre el azul: aquí se fija blanco y en negritas. */
-.dialog-footer .btn-primary {
+   Se fija el texto blanco y en negritas sobre el azul. */
+.dialog-footer .qa-button--primary {
   color: var(--qa-color-surface);
   font-size: 15px;
   font-weight: 700;
@@ -178,38 +177,26 @@
 }
 
 /* Con cambios sin guardar: un azul más fuerte, con brillo y un leve levantado */
-.dialog-footer .btn-primary.con-cambios {
+.dialog-footer .qa-button--primary.con-cambios {
   background-color: var(--qa-tone-info-fg);
   box-shadow: 0 6px 16px color-mix(in srgb, var(--qa-tone-info-fg) 45%, transparent);
   transform: translateY(-1px);
 }
 
-.dialog-footer .btn-primary.con-cambios:hover:not(:disabled) {
+.dialog-footer .qa-button--primary.con-cambios:hover:not(:disabled) {
   background-color: color-mix(in srgb, var(--qa-tone-info-fg) 80%, black);
   opacity: 1;
 }
 
-.dialog-footer .btn-primary:focus-visible {
+.dialog-footer .qa-button--primary:focus-visible {
   outline: 3px solid var(--qa-color-accent-soft);
   outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dialog-footer .btn-primary {
+  .dialog-footer .qa-button--primary {
     transition: none;
   }
-}
-
-.btn-secundario {
-  background: none;
-  border: 1.5px solid var(--qa-color-accent);
-  color: var(--qa-color-accent);
-  border-radius: var(--qa-radius-pill);
-  padding: 10px 22px;
-  font-family: var(--qa-font-body);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
 }
 
 /* Galería de fotos y videos de la ficha */

@@ -117,25 +117,25 @@
   color: var(--qa-color-text-muted);
 }
 
-/* Badges de estado con roles tonales */
-.badge-estado {
+/* Badge de estado en la tabla y el resumen: mismo tamaño compacto que antes */
+.dogs-table .qa-badge,
+#resEstado {
   display: inline-block;
   padding: 5px 14px;
-  border-radius: var(--qa-radius-lg);
   font-size: 12px;
   font-weight: 500;
 }
 
-.badge-disponible,
-.badge-adoptado,
-.badge-adoptada {
-  background-color: var(--qa-tone-success-bg);
-  color: var(--qa-tone-success-fg);
+/* Botones de cabecera con icono (Carga por lote, Registrar perro) */
+.section-actions .qa-button {
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  font-size: 14px;
 }
 
-.badge-tratamiento {
-  background-color: var(--qa-color-accent-soft);
-  color: var(--qa-tone-info-fg);
+.section-actions .qa-button .material-symbols-rounded {
+  font-size: 20px;
 }
 
 /* Acciones en fila */
