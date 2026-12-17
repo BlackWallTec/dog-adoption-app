@@ -248,11 +248,6 @@
   color: var(--qa-color-text-muted);
 }
 
-/* El botón "Ver detalle" ahora es <button>: que se vea como antes */
-button.detail-button {
-  cursor: pointer;
-}
-
 /* Pantallas angostas: todo en una columna */
 @media (max-width: 720px) {
   .detalle-adoptante,

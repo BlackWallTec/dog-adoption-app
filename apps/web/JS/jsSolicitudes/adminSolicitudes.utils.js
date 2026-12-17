@@ -49,9 +49,9 @@ export function estadoLabel(estado) {
 }
 
 export function estadoBadgeClass(estado) {
-  if (estado === "aprobada") return "badge-aprobada";
-  if (estado === "rechazada") return "badge-rechazada";
-  return "badge-pendiente";
+  if (estado === "aprobada") return "qa-badge--success";
+  if (estado === "rechazada") return "qa-badge--danger";
+  return "qa-badge--info";
 }
 
 export function hasActiveFilters({ perro, estado, fecha }) {

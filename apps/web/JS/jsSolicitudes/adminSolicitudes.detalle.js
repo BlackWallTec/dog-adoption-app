@@ -194,7 +194,7 @@ function mostrarMensaje(texto, accion) {
 function pintarDetalle(id, detalle) {
   el.titulo.textContent = `Solicitud ${detalle.folio}`;
   el.subtitulo.textContent = `Recibida el ${formatSolicitudDate(detalle.fecha)}`;
-  el.estado.className = `badge-estado ${estadoBadgeClass(detalle.estado)}`;
+  el.estado.className = `qa-badge ${estadoBadgeClass(detalle.estado)}`;
   el.estado.textContent = estadoLabel(detalle.estado);
 
   const expediente = crear("div", "detalle-expediente");
@@ -246,7 +246,7 @@ async function cargar(id) {
   const peticion = ++peticionActual;
   el.titulo.textContent = "Solicitud";
   el.subtitulo.textContent = "";
-  el.estado.className = "badge-estado";
+  el.estado.className = "qa-badge";
   el.estado.textContent = "";
   mostrarMensaje("Cargando detalle...");
 

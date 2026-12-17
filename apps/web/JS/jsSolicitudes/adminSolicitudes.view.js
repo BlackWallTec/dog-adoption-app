@@ -138,13 +138,13 @@ function renderRows(rows) {
     dateCell.textContent = formatSolicitudDate(row.fecha);
     const statusCell = document.createElement("td");
     const badge = document.createElement("span");
-    badge.className = `badge-estado ${estadoBadgeClass(row.estado)}`;
+    badge.className = `qa-badge ${estadoBadgeClass(row.estado)}`;
     badge.textContent = estadoLabel(row.estado);
     statusCell.append(badge);
     const actionCell = document.createElement("td");
     const detail = document.createElement("button");
     detail.type = "button";
-    detail.className = "detail-button";
+    detail.className = "qa-button qa-button--outline detail-button";
     detail.dataset.id = row.id;
     detail.textContent = "Ver detalle";
     detail.addEventListener("click", () => abrirDetalle(row.id)); // HU05: abre el pop-up del detalle
