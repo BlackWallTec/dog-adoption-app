@@ -1,14 +1,14 @@
 /*Hu19 Editar */
 .dialog-perro {
   border: none;
-  border-radius: 16px;
+  border-radius: var(--qa-radius-lg);
   padding: 0;
   width: min(720px, 92vw);
   max-height: 90vh;
   margin: auto;
-  background: #ffffff;
-  color: var(--md-sys-color-on-surface);
-  font-family: var(--font-body);
+  background: var(--qa-color-surface);
+  color: var(--qa-color-text);
+  font-family: var(--qa-font-body);
   overflow: hidden;
 }
 
@@ -18,7 +18,7 @@
 }
 
 .dialog-perro::backdrop {
-  background: rgba(58, 58, 58, 0.45);
+  background: color-mix(in srgb, var(--qa-color-text) 45%, transparent);
 }
 
 .dialog-header {
@@ -26,14 +26,14 @@
 }
 
 .dialog-header h2 {
-  font-family: var(--font-headline);
+  font-family: var(--qa-font-display);
   font-size: 22px;
   font-weight: 800;
 }
 
 .dialog-hint {
   font-size: 13px;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
   margin-top: 4px;
 }
 
@@ -45,11 +45,11 @@
 .dialog-status {
   padding: 28px 0;
   text-align: center;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
 }
 
 .dialog-status.error {
-  color: var(--md-sys-color-error);
+  color: var(--qa-tone-danger-fg);
 }
 
 .form-grid {
@@ -71,18 +71,18 @@
 .field-label {
   font-size: 12px;
   font-weight: 700;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
 }
 
 .field input,
 .field select,
 .field textarea {
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
   font-size: 14px;
-  color: var(--md-sys-color-on-surface);
-  background: #ffffff;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 10px;
+  color: var(--qa-color-text);
+  background: var(--qa-color-surface);
+  border: 1px solid var(--qa-color-border);
+  border-radius: var(--qa-radius-md);
   padding: 10px 12px;
   outline: none;
 }
@@ -94,19 +94,19 @@
 .field input:focus,
 .field select:focus,
 .field textarea:focus {
-  border-color: var(--md-sys-color-secondary);
-  box-shadow: 0 0 0 2px var(--md-sys-color-secondary-container);
+  border-color: var(--qa-color-accent);
+  box-shadow: 0 0 0 2px var(--qa-color-accent-soft);
 }
 
 .field.has-error input,
 .field.has-error select,
 .field.has-error textarea {
-  border-color: var(--md-sys-color-error);
+  border-color: var(--qa-tone-danger-fg);
 }
 
 .field-hint {
   font-size: 12px;
-  color: var(--md-sys-color-secondary);
+  color: var(--qa-color-accent);
 }
 
 .field-hint:empty {
@@ -116,7 +116,7 @@
 .field-error {
   min-height: 15px;
   font-size: 12px;
-  color: var(--md-sys-color-error);
+  color: var(--qa-tone-danger-fg);
 }
 
 .field-checks {
@@ -135,18 +135,18 @@
 .form-notice {
   margin: 0 28px 8px;
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: var(--qa-radius-md);
   font-size: 13px;
 }
 
 .form-notice.error {
-  background: #fdecea;
-  color: var(--md-sys-color-error);
+  background: var(--qa-tone-danger-bg);
+  color: var(--qa-tone-danger-fg);
 }
 
 .form-notice.info {
-  background: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-secondary);
+  background: var(--qa-color-accent-soft);
+  color: var(--qa-color-accent);
 }
 
 .dialog-footer {
@@ -165,11 +165,11 @@
    El .btn-primary global usa --md-sys-color-on-secondary, que no está definido, y el texto
    caía al gris heredado sobre el azul: aquí se fija blanco y en negritas. */
 .dialog-footer .btn-primary {
-  color: #ffffff;
+  color: var(--qa-color-surface);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.3px;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  text-shadow: 0 1px 1px color-mix(in srgb, var(--qa-color-text) 25%, transparent);
   transition:
     background-color 0.2s ease,
     box-shadow 0.2s ease,
@@ -179,18 +179,18 @@
 
 /* Con cambios sin guardar: un azul más fuerte, con brillo y un leve levantado */
 .dialog-footer .btn-primary.con-cambios {
-  background-color: #0b4a9e;
-  box-shadow: 0 6px 16px rgba(11, 74, 158, 0.45);
+  background-color: var(--qa-tone-info-fg);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--qa-tone-info-fg) 45%, transparent);
   transform: translateY(-1px);
 }
 
 .dialog-footer .btn-primary.con-cambios:hover:not(:disabled) {
-  background-color: #083a80;
+  background-color: color-mix(in srgb, var(--qa-tone-info-fg) 80%, black);
   opacity: 1;
 }
 
 .dialog-footer .btn-primary:focus-visible {
-  outline: 3px solid var(--md-sys-color-secondary-container);
+  outline: 3px solid var(--qa-color-accent-soft);
   outline-offset: 2px;
 }
 
@@ -202,11 +202,11 @@
 
 .btn-secundario {
   background: none;
-  border: 1.5px solid var(--md-sys-color-secondary);
-  color: var(--md-sys-color-secondary);
-  border-radius: 24px;
+  border: 1.5px solid var(--qa-color-accent);
+  color: var(--qa-color-accent);
+  border-radius: var(--qa-radius-pill);
   padding: 10px 22px;
-  font-family: var(--font-body);
+  font-family: var(--qa-font-body);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -219,9 +219,9 @@
   gap: 10px;
   width: 100%;
   padding: 14px;
-  border: 1.5px dashed var(--md-sys-color-outline-variant);
-  border-radius: 18px;
-  background: #fbfaf7;
+  border: 1.5px dashed var(--qa-color-border);
+  border-radius: var(--qa-radius-xl);
+  background: var(--qa-color-bg);
   transition:
     border-color 0.2s ease,
     background-color 0.2s ease;
@@ -229,14 +229,14 @@
 
 /* Al arrastrar archivos encima de la galería */
 .galeria.arrastrando {
-  border-color: var(--md-sys-color-secondary);
-  background: var(--md-sys-color-secondary-container);
+  border-color: var(--qa-color-accent);
+  background: var(--qa-color-accent-soft);
 }
 
 .galeria-resumen {
   font-size: 13px;
   font-weight: 700;
-  color: var(--md-sys-color-on-surface);
+  color: var(--qa-color-text);
 }
 
 .galeria-lista {
@@ -249,10 +249,10 @@
   position: relative;
   aspect-ratio: 1;
   margin: 0;
-  border-radius: 14px;
+  border-radius: var(--qa-radius-md);
   overflow: hidden;
-  background: #efece6;
-  box-shadow: 0 1px 3px rgba(58, 58, 58, 0.18);
+  background: var(--qa-color-surface-muted);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--qa-color-text) 18%, transparent);
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease;
@@ -260,7 +260,7 @@
 
 .galeria-item:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 16px rgba(58, 58, 58, 0.22);
+  box-shadow: 0 8px 16px color-mix(in srgb, var(--qa-color-text) 22%, transparent);
 }
 
 .galeria-item.entra {
@@ -305,9 +305,9 @@
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--md-sys-color-error);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  background: color-mix(in srgb, var(--qa-color-surface) 94%, transparent);
+  color: var(--qa-tone-danger-fg);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--qa-color-text) 30%, transparent);
   cursor: pointer;
   transition:
     transform 0.15s ease,
@@ -316,7 +316,7 @@
 
 .galeria-accion:hover {
   transform: scale(1.1);
-  background: #ffffff;
+  background: var(--qa-color-surface);
 }
 
 .galeria-accion .material-symbols-rounded {
@@ -324,7 +324,7 @@
 }
 
 .galeria-item.quitada .galeria-accion {
-  color: var(--md-sys-color-secondary);
+  color: var(--qa-color-accent);
 }
 
 /* Velo de "Se quitará" sobre la foto marcada */
@@ -337,8 +337,8 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  background: rgba(58, 58, 58, 0.58);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--qa-color-text) 58%, transparent);
+  color: var(--qa-color-surface);
   font-size: 12px;
   font-weight: 700;
   pointer-events: none;
@@ -358,7 +358,7 @@
   align-items: center;
   gap: 3px;
   padding: 3px 9px;
-  border-radius: 999px;
+  border-radius: var(--qa-radius-pill);
   font-size: 11px;
   font-weight: 700;
   line-height: 1.3;
@@ -366,15 +366,15 @@
 
 .galeria-insignia {
   bottom: 6px;
-  background: var(--md-sys-color-secondary);
-  color: #ffffff;
+  background: var(--qa-color-accent);
+  color: var(--qa-color-surface);
 }
 
 .galeria-tipo {
   top: 6px;
   padding: 3px 8px 3px 5px;
-  background: rgba(58, 58, 58, 0.72);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--qa-color-text) 72%, transparent);
+  color: var(--qa-color-surface);
 }
 
 .galeria-tipo .material-symbols-rounded {
@@ -390,11 +390,11 @@
   gap: 4px;
   aspect-ratio: 1;
   padding: 0;
-  border: 2px dashed var(--md-sys-color-secondary);
-  border-radius: 14px;
+  border: 2px dashed var(--qa-color-accent);
+  border-radius: var(--qa-radius-md);
   background: transparent;
-  color: var(--md-sys-color-secondary);
-  font-family: var(--font-body);
+  color: var(--qa-color-accent);
+  font-family: var(--qa-font-body);
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
@@ -408,7 +408,7 @@
 }
 
 .galeria-agregar:hover:not(:disabled) {
-  background: var(--md-sys-color-secondary-container);
+  background: var(--qa-color-accent-soft);
   transform: translateY(-2px);
 }
 
@@ -419,19 +419,19 @@
 
 .galeria-accion:focus-visible,
 .galeria-agregar:focus-visible {
-  outline: 2px solid var(--md-sys-color-secondary);
+  outline: 2px solid var(--qa-color-accent);
   outline-offset: 2px;
 }
 
 .galeria-ayuda {
   font-size: 12px;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
 }
 
 .galeria-aviso {
   font-size: 13px;
   font-weight: 500;
-  color: var(--md-sys-color-error);
+  color: var(--qa-tone-danger-fg);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -452,10 +452,10 @@
   bottom: 28px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--md-sys-color-on-surface);
-  color: #ffffff;
+  background: var(--qa-color-text);
+  color: var(--qa-color-surface);
   padding: 12px 22px;
-  border-radius: 24px;
+  border-radius: var(--qa-radius-pill);
   font-size: 14px;
   z-index: 1000;
 }
