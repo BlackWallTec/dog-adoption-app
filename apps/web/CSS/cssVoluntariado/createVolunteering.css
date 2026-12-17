@@ -93,7 +93,6 @@ h3 {
 }
 
 .form-card {
-  background: var(--md-sys-color-secondary-container-low);
   border-radius: 20px;
   padding: 8px 30px 26px;
 }

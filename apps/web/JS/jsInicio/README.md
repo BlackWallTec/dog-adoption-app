@@ -82,7 +82,7 @@ No hace falta leerlos para aprobar el PR. Están para que el día de mañana el 
 | Cambiar quién va primero en la bandeja             | `domain/reglas/prioridad.js`              | Hoy el correo con error gana a una solicitud vieja.                            |
 | Ver o editar el ejemplo con datos                  | `data/fixtures/ok.js`                     | El folio `QA-A2222222` y el perro Canela viven ahí.                            |
 | Que un campo nuevo del API se vea                  | el mapper de ese dato, en `data/mappers/` | Si el donativo trae `monto` con otro nombre, se cambia el mapper, no la vista. |
-| El color de una tarjeta, sin tocar otras pantallas | `CSS/cssInicio/adminInicio.css`           | Solo usa variables de `tokens.inicio.css`. No pongas un `#hex` nuevo aquí.     |
+| El color de una tarjeta, sin tocar otras pantallas | `CSS/cssInicio/adminInicio.css`           | Solo usa variables de `tokens.css`. No pongas un `#hex` nuevo aquí.            |
 | El nombre del topbar                               | `JS/jsPerfiles/usuarioActual.js`          | Si hay sesión usa el perfil. Si no hay nombre, "—".                            |
 | Quién puede entrar al panel                        | `JS/jsPerfiles/accesoPanel.js`            | Administrador y Root. Cliente pierde la cookie y vuelve al login.              |
 | Probar un caso sin leer código                     | la dirección, sección de abajo            | `?escenario=parcial`.                                                          |

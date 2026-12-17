@@ -1,3 +1,9 @@
+/* Fundamentos: tokens de diseño */
+@import "./foundations/tokens.css";
+
+/* Átomos */
+@import "./atomicDesign/atoms/variables.css";
+
 /* Átomos */
 @import "./atomicDesign/atoms/variables.css";
 @import "./atomicDesign/atoms/buttons.css";

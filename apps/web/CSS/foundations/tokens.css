@@ -1,6 +1,5 @@
-/* Tokens del dashboard de Inicio. Solo lo carga adminInicio.html.
+/* Tokens del panel de administración. Los carga layoutAdmin.css para todas las páginas.
    Los componentes leen semánticos. Los primitivos no salen de este archivo. */
-
 :root {
   /* Primitivos de color */
   --qa-ref-yellow-500: #fdd254;
@@ -24,6 +23,7 @@
 
   /* Familia. El peso va en cada estilo. */
   --qa-font-display: "Nunito", sans-serif;
+  --qa-font-body: "Roboto", sans-serif;
 
   /* Superficie, texto, borde, marca, acento, foco */
   --qa-color-bg: var(--qa-ref-neutral-50);
