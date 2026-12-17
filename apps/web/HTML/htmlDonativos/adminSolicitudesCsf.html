@@ -32,8 +32,12 @@
               </p>
             </div>
             <div class="cfdi-header-actions">
-              <a class="donativos-button" href="/admin/donativos">Volver a donativos</a>
-              <button id="solicitudes-cfdi-recargar" class="donativos-button" type="button">
+              <a class="qa-button qa-button--outline" href="/admin/donativos">Volver a donativos</a>
+              <button
+                id="solicitudes-cfdi-recargar"
+                class="qa-button qa-button--secondary"
+                type="button"
+              >
                 Actualizar
               </button>
             </div>
@@ -132,17 +136,28 @@
             <p id="cfdi-carga-mensaje" role="status" aria-live="polite">
               Adjunta el PDF y el XML del comprobante para habilitar el envío.
             </p>
-            <button id="cfdi-enviar-correo" class="donativos-button" type="button" disabled hidden>
+            <button
+              id="cfdi-enviar-correo"
+              class="qa-button qa-button--primary"
+              type="button"
+              disabled
+              hidden
+            >
               Enviar por correo
             </button>
-            <button id="cfdi-reemplazar-archivos" class="donativos-button" type="button" hidden>
+            <button
+              id="cfdi-reemplazar-archivos"
+              class="qa-button qa-button--outline"
+              type="button"
+              hidden
+            >
               Cambiar PDF y XML
             </button>
           </div>
         </section>
       </div>
       <footer class="cfdi-dialog-footer">
-        <button id="solicitud-cfdi-cerrar-pie" class="donativos-button" type="button">
+        <button id="solicitud-cfdi-cerrar-pie" class="qa-button qa-button--outline" type="button">
           Cerrar
         </button>
       </footer>

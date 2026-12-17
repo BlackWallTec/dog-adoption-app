@@ -122,7 +122,7 @@ function renderizarTabla() {
 
     const celdaCategoria = document.createElement("td");
     const etiqueta = document.createElement("span");
-    etiqueta.className = "badge-estado badge-categoria";
+    etiqueta.className = "qa-badge qa-badge--info";
     etiqueta.textContent = categoria;
     celdaCategoria.append(etiqueta);
 
