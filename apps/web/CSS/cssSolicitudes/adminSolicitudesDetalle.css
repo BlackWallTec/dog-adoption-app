@@ -6,12 +6,12 @@
   max-height: 90vh;
   padding: 0;
   border: none;
-  border-radius: 20px;
-  background: var(--md-sys-color-surface-container-low);
-  color: var(--md-sys-color-on-surface);
-  font-family: var(--font-body);
+  border-radius: var(--qa-radius-xl);
+  background: var(--qa-color-bg);
+  color: var(--qa-color-text);
+  font-family: var(--qa-font-body);
   overflow: hidden;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 20px 50px color-mix(in srgb, var(--qa-color-text) 20%, transparent);
 }
 
 .detalle-modal[open] {
@@ -20,7 +20,7 @@
 }
 
 .detalle-modal::backdrop {
-  background: rgba(30, 28, 24, 0.45);
+  background: color-mix(in srgb, var(--qa-color-text) 45%, transparent);
 }
 
 .detalle-header {
@@ -29,18 +29,18 @@
   justify-content: space-between;
   gap: 16px;
   padding: 24px 28px 16px;
-  background: #fff;
-  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--qa-color-surface);
+  border-bottom: 1px solid var(--qa-color-border);
 }
 
 .detalle-titulo {
   margin: 0;
-  font: 800 24px var(--font-headline);
+  font: 800 24px var(--qa-font-display);
 }
 
 .detalle-subtitulo {
   margin: 4px 0 0;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
   font-size: 13px;
 }
 
@@ -58,17 +58,17 @@
   height: 36px;
   border: none;
   border-radius: 50%;
-  background: var(--md-sys-color-surface-container);
-  color: var(--md-sys-color-on-surface-variant);
+  background: var(--qa-color-surface-muted);
+  color: var(--qa-color-text-muted);
   cursor: pointer;
 }
 
 .detalle-cerrar:hover {
-  background: var(--md-sys-color-outline-variant);
+  background: var(--qa-color-border);
 }
 
 .detalle-cerrar:focus-visible {
-  outline: 2px solid var(--md-sys-color-secondary);
+  outline: 2px solid var(--qa-color-accent);
   outline-offset: 2px;
 }
 
@@ -82,9 +82,9 @@
   flex-direction: column;
   gap: 22px;
   padding: 22px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 16px;
-  background: #fff;
+  border: 1px solid var(--qa-color-border);
+  border-radius: var(--qa-radius-lg);
+  background: var(--qa-color-surface);
 }
 
 /* --- Perro --- */
@@ -93,14 +93,14 @@
   align-items: center;
   gap: 14px;
   padding: 12px;
-  border-radius: 14px;
-  background: var(--md-sys-color-surface-container);
+  border-radius: var(--qa-radius-md);
+  background: var(--qa-color-surface-muted);
 }
 
 .detalle-perro-foto {
   width: 56px;
   height: 56px;
-  border-radius: 12px;
+  border-radius: var(--qa-radius-md);
   object-fit: cover;
 }
 
@@ -112,14 +112,14 @@
 }
 
 .detalle-perro-nombre {
-  font: 800 18px var(--font-headline);
+  font: 800 18px var(--qa-font-display);
 }
 
 .detalle-chip {
-  border-radius: 14px;
+  border-radius: var(--qa-radius-md);
   padding: 5px 12px;
-  background: #e4f3e8;
-  color: #26734d;
+  background: var(--qa-tone-success-bg);
+  color: var(--qa-tone-success-fg);
   font-size: 12px;
   font-weight: 500;
 }
@@ -133,7 +133,7 @@
 
 .detalle-nombre {
   margin: 0 0 6px;
-  font: 800 18px var(--font-headline);
+  font: 800 18px var(--qa-font-display);
 }
 
 .detalle-domicilio p {
@@ -144,13 +144,13 @@
 /* --- Respuestas --- */
 .detalle-seccion-titulo {
   margin: 0 0 6px;
-  font: 800 16px var(--font-headline);
+  font: 800 16px var(--qa-font-display);
 }
 
 .detalle-subseccion {
   margin: 14px 0 8px;
-  color: var(--md-sys-color-secondary);
-  font: 700 13px var(--font-body);
+  color: var(--qa-color-accent);
+  font: 700 13px var(--qa-font-body);
   text-transform: uppercase;
   letter-spacing: 0.4px;
 }
@@ -170,18 +170,18 @@
 
 .detalle-etiqueta {
   display: block;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
   font-size: 12px;
 }
 
 .detalle-muted {
   margin: 2px 0;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
   font-size: 13px;
 }
 
 .detalle-sin-respuesta {
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
   font-style: italic;
 }
 
@@ -204,13 +204,13 @@
   gap: 12px;
   min-width: 0;
   padding: 12px 14px;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 12px;
+  border: 1px solid var(--qa-color-border);
+  border-radius: var(--qa-radius-md);
 }
 
 .detalle-documento-icono {
   flex-shrink: 0;
-  color: var(--md-sys-color-secondary);
+  color: var(--qa-color-accent);
 }
 
 .detalle-documento-info {
@@ -234,7 +234,7 @@
 
 .detalle-nota {
   margin: 0;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
   font-size: 12px;
 }
 
@@ -245,7 +245,7 @@
   align-items: center;
   gap: 12px;
   padding: 48px 0;
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--qa-color-text-muted);
 }
 
 /* El botón "Ver detalle" ahora es <button>: que se vea como antes */
