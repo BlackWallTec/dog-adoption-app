@@ -67,18 +67,18 @@
 }
 
 .dogs-table tbody tr.fila-desactivada {
-  background-color: #eceff1;
-  color: #78909c;
+  background-color: var(--qa-color-surface-muted);
+  color: var(--qa-color-text-muted);
 }
 
 .dogs-table tbody tr.fila-desactivada .dog-name,
 .dogs-table tbody tr.fila-desactivada .dog-meta,
 .dogs-table tbody tr.fila-desactivada td {
-  color: #78909c;
+  color: var(--qa-color-text-muted);
 }
 
 .dogs-table tbody tr.fila-desactivada:hover {
-  background-color: #e0e4e8;
+  background-color: var(--qa-color-border);
 }
 
 .dogs-table td {
