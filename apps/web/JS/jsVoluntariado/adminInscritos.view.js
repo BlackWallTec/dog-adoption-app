@@ -43,6 +43,13 @@ const AVISOS = {
   finalizado: "Programa finalizado. La lista se muestra como histórico.",
 };
 
+// Tono del badge de cada estado (los mismos que la leyenda del calendario)
+const TONO_ESTADO = {
+  disponible: "qa-badge--success",
+  lleno: "qa-badge--info",
+  cerrado: "qa-badge--info",
+};
+
 const ASISTENCIA = {
   true: '<span class="asistencia-si">Asistió</span>',
   false: '<span class="asistencia-no">No asistió</span>',
@@ -104,7 +111,7 @@ function pintarPrograma(programa, total, detalle) {
   el.tipo.textContent = programa.tipo ?? "";
 
   el.estado.textContent = programa.estado ?? "";
-  el.estado.className = `badge-estado badge-${estado}`;
+  el.estado.className = `qa-badge ${TONO_ESTADO[estado] ?? ""}`.trim();
   el.estado.hidden = !programa.estado;
 
   // textContent: el motivo lo escribe el Admin y no se interpreta como HTML
