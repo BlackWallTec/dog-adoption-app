@@ -1,0 +1,7 @@
+/* Tarjeta base del panel: superficie blanca, borde y radio. Uso: class="qa-card". */
+.qa-card {
+  background: var(--qa-color-surface);
+  border: 1px solid var(--qa-color-border);
+  border-radius: var(--qa-radius-lg);
+  padding: var(--qa-space-6);
+}

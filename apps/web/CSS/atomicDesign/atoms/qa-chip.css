@@ -1,0 +1,21 @@
+/* Filtro seleccionable. Uso: <button class="qa-chip" aria-pressed="true">. */
+.qa-chip {
+  min-height: var(--qa-space-10);
+  padding: 0 var(--qa-space-3);
+  border-radius: var(--qa-radius-pill);
+  border: 1px solid var(--qa-color-border);
+  background: var(--qa-color-surface);
+  color: var(--qa-color-text);
+  cursor: pointer;
+}
+
+.qa-chip[aria-pressed="true"] {
+  background: var(--qa-color-accent-soft);
+  border-color: var(--qa-color-accent);
+  color: var(--qa-color-accent);
+}
+
+.qa-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--qa-focus-ring);
+}

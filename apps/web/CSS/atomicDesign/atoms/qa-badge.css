@@ -1,0 +1,55 @@
+/* Etiqueta de estado. Uso: class="qa-badge qa-badge--success".
+   Tonos: neutral (por defecto), info, success, warning y danger. qa-dot es el punto de color. */
+.qa-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--qa-space-1);
+  justify-self: start;
+  padding: var(--qa-space-1) var(--qa-space-2);
+  border-radius: var(--qa-radius-pill);
+  background: var(--qa-tone-neutral-bg);
+  color: var(--qa-tone-neutral-fg);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.qa-badge--info {
+  background: var(--qa-tone-info-bg);
+  color: var(--qa-tone-info-fg);
+}
+
+.qa-badge--success {
+  background: var(--qa-tone-success-bg);
+  color: var(--qa-tone-success-fg);
+}
+
+.qa-badge--warning {
+  background: var(--qa-tone-warning-bg);
+  color: var(--qa-tone-warning-fg);
+}
+
+.qa-badge--danger {
+  background: var(--qa-tone-danger-bg);
+  color: var(--qa-tone-danger-fg);
+}
+
+.qa-dot {
+  width: var(--qa-space-2);
+  height: var(--qa-space-2);
+  border-radius: var(--qa-radius-pill);
+  background: var(--qa-color-text-muted);
+}
+
+.qa-dot--success {
+  background: var(--qa-tone-success-fg);
+}
+
+.qa-dot--warning {
+  background: var(--qa-tone-warning-fg);
+}
+
+.qa-dot--danger {
+  background: var(--qa-tone-danger-fg);
+}

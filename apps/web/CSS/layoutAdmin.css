@@ -1,13 +1,15 @@
-/* Fundamentos: tokens de diseño */
+/* Fundamentos: tokens de diseño y utilidades */
 @import "./foundations/tokens.css";
-
-/* Átomos */
-@import "./atomicDesign/atoms/variables.css";
+@import "./foundations/utilities.css";
 
 /* Átomos */
 @import "./atomicDesign/atoms/variables.css";
 @import "./atomicDesign/atoms/buttons.css";
 @import "./atomicDesign/atoms/inputs.css";
+@import "./atomicDesign/atoms/qa-button.css";
+@import "./atomicDesign/atoms/qa-badge.css";
+@import "./atomicDesign/atoms/qa-card.css";
+@import "./atomicDesign/atoms/qa-chip.css";
 
 /* Organismos compartidos */
 @import "./atomicDesign/organisms/sidebar.css";
