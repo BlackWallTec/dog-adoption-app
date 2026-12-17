@@ -379,16 +379,6 @@ admin-topbar {
   justify-content: center;
 }
 
-/* Botones de acción según variante */
-.btn-error {
-  background-color: var(--md-sys-color-error);
-  color: #ffffff;
-}
-
-.btn-error:hover {
-  opacity: 0.9;
-}
-
 /* ==================== MODAL DE CONFIRMACIÓN GLOBAL ==================== */
 .modal-card.modal-confirm {
   max-width: 480px;
@@ -466,8 +456,4 @@ admin-topbar {
   padding: 40px;
   text-align: center;
   color: var(--md-sys-color-error);
-}
-
-.estado-error .btn-primary {
-  color: #ffffff;
 }

@@ -31,7 +31,8 @@ export function initFeedbackModal() {
     const actionButton = document.querySelector("#btnFeedbackAction");
     if (actionButton) {
       actionButton.textContent = actionText;
-      actionButton.classList.toggle("btn-error", mode === "error");
+      actionButton.classList.toggle("qa-button--danger", mode === "error");
+      actionButton.classList.toggle("qa-button--primary", mode !== "error");
     }
 
     overlay.classList.add("active");
