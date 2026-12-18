@@ -36,10 +36,12 @@
 }
 
 .qa-dot {
+  flex-shrink: 0;
   width: var(--qa-space-2);
   height: var(--qa-space-2);
   border-radius: var(--qa-radius-pill);
   background: var(--qa-color-text-muted);
+  transition: transform var(--qa-motion-base) var(--qa-ease-spring);
 }
 
 .qa-dot--success {

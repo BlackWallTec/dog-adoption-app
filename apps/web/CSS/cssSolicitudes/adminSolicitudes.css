@@ -594,6 +594,7 @@
 }
 
 .confirmacion-icono {
+  position: relative;
   width: 52px;
   height: 52px;
   border-radius: 50%;
@@ -604,6 +605,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.confirmacion-icono.aprobada {
+  background: var(--qa-color-brand-soft);
+  color: var(--qa-color-on-brand);
+  animation: qa-celebracion-pop 500ms var(--qa-ease-spring);
+}
+
+.confirmacion-icono.aprobada .material-symbols-rounded {
+  font-size: 28px;
 }
 
 .confirmacion-icono.rechazada {

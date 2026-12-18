@@ -33,7 +33,7 @@ class AdminSidebar extends HTMLElement {
   
           <div class="sidebar-footer">
             <div class="care-card">
-              <span class="material-symbols-rounded care-icon">favorite</span>
+              <span class="care-icon" aria-hidden="true"></span>
               <h4>Cuidamos juntos</h4>
               <p>Cada tarea acerca a un peludo a su nuevo hogar.</p>
             </div>

@@ -1,0 +1,70 @@
+/* Estallido de celebración. Se crea con celebrar(origen) de JS/utils/celebrar.js;
+   el origen necesita position: relative. */
+.qa-celebracion {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.qa-celebracion__pieza {
+  position: absolute;
+  top: -4px;
+  left: -3px;
+  width: 6px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--qa-color-brand);
+  opacity: 0;
+  animation: qa-celebracion-salto 900ms var(--qa-ease-out) var(--retraso, 0ms) forwards;
+}
+
+.qa-celebracion__pieza:nth-child(4n + 2) {
+  background: var(--qa-color-accent);
+}
+
+.qa-celebracion__pieza:nth-child(4n + 3) {
+  background: var(--qa-tone-success-fg);
+  border-radius: var(--qa-radius-pill);
+}
+
+.qa-celebracion__pieza--huella {
+  top: -6px;
+  left: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 0;
+  background: var(--qa-color-on-brand);
+  mask: var(--qa-shape-paw) no-repeat center / contain;
+}
+
+@keyframes qa-celebracion-salto {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--angulo)) translateY(0) scale(0.4);
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angulo)) translateY(calc(var(--distancia) * -1)) rotate(var(--giro))
+      scale(1);
+  }
+}
+
+@keyframes qa-celebracion-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
