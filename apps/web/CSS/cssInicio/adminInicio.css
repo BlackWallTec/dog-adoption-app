@@ -138,8 +138,8 @@
 }
 
 .qa-task-item:hover .qa-icon {
-  color: var(--qa-color-on-brand);
-  transform: translateX(2px);
+  color: var(--qa-color-on-brand-soft);
+  transform: scale(1.35);
 }
 
 .qa-task-item:hover .qa-dot,
@@ -250,7 +250,7 @@
   display: grid;
   place-items: center;
   background: var(--qa-color-brand-soft);
-  color: var(--qa-color-on-brand);
+  color: var(--qa-color-on-brand-soft);
 }
 
 .qa-dog__foto--vacia .material-symbols-rounded {

@@ -35,7 +35,7 @@
   width: 12px;
   height: 12px;
   border-radius: 0;
-  background: var(--qa-color-on-brand);
+  background: var(--qa-color-on-brand-soft);
   mask: var(--qa-shape-paw) no-repeat center / contain;
 }
 

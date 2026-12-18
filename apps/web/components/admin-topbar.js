@@ -7,18 +7,46 @@ import {
 } from "../JS/jsPerfiles/accesoPanel.js";
 import { perfilesApi } from "../JS/jsPerfiles/perfiles.api.js";
 import { iniciales, nombreCompleto } from "../JS/jsPerfiles/usuarioActual.js";
+import {
+  aplicarTema,
+  CLAVE_TEMA,
+  etiquetaTema,
+  guardarTema,
+  leerTema,
+  temaSiguiente,
+  TEMA_OSCURO,
+} from "../JS/utils/tema.js";
 
 const SIN_DATO = "—";
 
 class AdminTopbar extends HTMLElement {
+  #sincronizarTema = (evento) => {
+    if (evento.key !== CLAVE_TEMA) return;
+    aplicarTema(evento.newValue);
+    this.#pintarTema();
+  };
+
   connectedCallback() {
+    aplicarTema(leerTema(localStorage));
     const titulo = tituloDe(window.location.pathname);
+    const oscuro = document.documentElement.dataset.tema === TEMA_OSCURO;
+    const etiqueta = etiquetaTema(oscuro ? TEMA_OSCURO : "claro");
 
     this.innerHTML = `
         <header class="topbar">
         <h2 class="topbar-title">${titulo}</h2>
 
         <div class="topbar-right">
+          <button
+            type="button"
+            class="tema-toggle"
+            aria-pressed="${oscuro ? "true" : "false"}"
+            aria-label="${etiqueta}"
+            title="${etiqueta}"
+          >
+            <span class="material-symbols-rounded tema-toggle__icono tema-toggle__icono--sol" aria-hidden="true">light_mode</span>
+            <span class="material-symbols-rounded tema-toggle__icono tema-toggle__icono--luna" aria-hidden="true">dark_mode</span>
+          </button>
           <div class="user-profile">
             <div class="user-avatar"></div>
             <div class="user-info">
@@ -30,7 +58,35 @@ class AdminTopbar extends HTMLElement {
       </header>
     `;
 
+    this.#conectarTema();
     void this.#cargarUsuario();
+  }
+
+  disconnectedCallback() {
+    window.removeEventListener("storage", this.#sincronizarTema);
+  }
+
+  #conectarTema() {
+    const boton = this.querySelector(".tema-toggle");
+    if (!boton) return;
+    boton.addEventListener("click", () => {
+      const siguiente = temaSiguiente(document.documentElement.dataset.tema);
+      aplicarTema(siguiente);
+      guardarTema(siguiente, localStorage);
+      this.#pintarTema();
+    });
+    window.removeEventListener("storage", this.#sincronizarTema);
+    window.addEventListener("storage", this.#sincronizarTema);
+  }
+
+  #pintarTema() {
+    const boton = this.querySelector(".tema-toggle");
+    if (!boton) return;
+    const oscuro = document.documentElement.dataset.tema === TEMA_OSCURO;
+    const etiqueta = etiquetaTema(oscuro ? TEMA_OSCURO : "claro");
+    boton.setAttribute("aria-pressed", oscuro ? "true" : "false");
+    boton.setAttribute("aria-label", etiqueta);
+    boton.title = etiqueta;
   }
 
   async #cargarUsuario() {

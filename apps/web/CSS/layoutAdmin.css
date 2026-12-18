@@ -415,8 +415,8 @@ admin-topbar {
 }
 
 .modal-confirm.confirm-danger .btn-confirm-action {
-  background-color: var(--qa-tone-danger-fg);
-  color: var(--qa-color-surface);
+  background-color: var(--qa-tone-danger-solid);
+  color: var(--qa-color-on-accent);
 }
 
 .modal-confirm.confirm-danger .btn-confirm-action:hover {
