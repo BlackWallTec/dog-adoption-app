@@ -89,7 +89,6 @@ export default defineConfig({
       input: {
         main: r("index.html"),
         login: r("HTML/htmlPerfiles/login.html"),
-        verification: r("HTML/htmlPerfiles/googleb570d9bf9c308317.html"),
         registro: r("HTML/htmlPerfiles/registro.html"),
         avisoPrivacidad: r("HTML/htmlPerfiles/aviso-privacidad.html"),
         adminInicio: r("HTML/htmlInicio/adminInicio.html"),
