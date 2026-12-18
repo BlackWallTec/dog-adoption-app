@@ -23,7 +23,8 @@ class AdminSidebar extends HTMLElement {
         <aside class="sidebar">
           <div class="sidebar-header">
             <div class="logo-box">
-              <img src="/logo.png" alt="Logo Qariño Animal" class="logo-img" onerror="this.remove()">
+              <img src="/logo.png" alt="Logo Qariño Animal" class="logo-img logo-img--claro" onerror="this.remove()">
+              <img src="/logo-oscuro.png" alt="" class="logo-img logo-img--oscuro" aria-hidden="true">
               <span class="panel-label">PANEL DE ADMINISTRACIÓN</span>
             </div>
           </div>

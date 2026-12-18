@@ -29,6 +29,11 @@
   object-fit: contain;
 }
 
+html:not([data-tema="oscuro"]) .logo-img--oscuro,
+html[data-tema="oscuro"] .logo-img--claro {
+  display: none;
+}
+
 .panel-label {
   font-family: var(--qa-font-body);
   font-size: 10px;
@@ -63,7 +68,7 @@
 
 .nav-item.active {
   background-color: var(--qa-color-brand-soft);
-  color: var(--qa-color-on-brand);
+  color: var(--qa-color-on-brand-soft);
   font-weight: 700;
 }
 
@@ -101,7 +106,7 @@
   padding: 0 6px;
   border-radius: var(--qa-radius-pill);
   background-color: var(--qa-color-brand-soft);
-  color: var(--qa-color-on-brand);
+  color: var(--qa-color-on-brand-soft);
   font-size: 12px;
   font-weight: 700;
   text-align: center;
@@ -140,7 +145,7 @@
   z-index: -1;
   width: 108px;
   aspect-ratio: 6 / 5;
-  background-color: var(--qa-color-on-brand);
+  background-color: var(--qa-color-on-brand-soft);
   opacity: 0.12;
   mask: var(--qa-shape-paw-cluster) no-repeat center / contain;
   pointer-events: none;
@@ -176,7 +181,7 @@
   font-family: var(--qa-font-display);
   font-size: 14px;
   font-weight: 800;
-  color: var(--qa-color-on-brand);
+  color: var(--qa-color-on-brand-soft);
   margin-bottom: 4px;
 }
 

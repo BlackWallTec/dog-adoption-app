@@ -164,7 +164,7 @@ export function initDropzone({ onFilesChanged, onProcessingChanged }) {
 
     const extension = document.createElement("span");
     extension.textContent = `.${obtenerExtension(file.name).toUpperCase()}`;
-    extension.style.cssText = "font-size:12px;font-weight:700;color:#555;";
+    extension.style.cssText = "font-size:12px;font-weight:700;color:var(--qa-color-text-muted);";
 
     details.append(preview, filename, extension);
 
@@ -173,7 +173,7 @@ export function initDropzone({ onFilesChanged, onProcessingChanged }) {
     removeButton.className = "btn-eliminar";
     removeButton.textContent = "Quitar";
     removeButton.style.cssText =
-      "background:none;border:none;color:#d32f2f;cursor:pointer;font-size:14px;";
+      "background:none;border:none;color:var(--qa-tone-danger-fg);cursor:pointer;font-size:14px;";
     removeButton.addEventListener("click", (event) => {
       event.stopPropagation();
       eliminarArchivo(id);
@@ -183,7 +183,7 @@ export function initDropzone({ onFilesChanged, onProcessingChanged }) {
     item.id = id;
     item.className = "upload-item";
     item.style.cssText =
-      "display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;padding:10px;border:1px solid #eee;";
+      "display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;padding:10px;border:1px solid var(--qa-color-border);";
     item.append(details, removeButton);
     progressList.append(item);
   }

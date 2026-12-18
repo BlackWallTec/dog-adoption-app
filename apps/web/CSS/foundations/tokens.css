@@ -1,6 +1,8 @@
 /* Tokens del panel de administración. Los carga layoutAdmin.css para todas las páginas.
    Los componentes leen semánticos. Los primitivos no salen de este archivo. */
 :root {
+  color-scheme: light;
+
   /* Primitivos de color */
   --qa-ref-yellow-500: #fdd254;
   --qa-ref-yellow-100: #ffedad;
@@ -34,11 +36,17 @@
   --qa-color-text-muted: var(--qa-ref-neutral-600);
   --qa-color-brand: var(--qa-ref-yellow-500);
   --qa-color-brand-soft: var(--qa-ref-yellow-100);
+  --qa-color-brand-hover: var(--qa-ref-yellow-100);
   --qa-color-on-brand: var(--qa-ref-yellow-900);
+  --qa-color-on-brand-soft: var(--qa-color-on-brand);
   --qa-color-accent: var(--qa-ref-blue-600);
   --qa-color-accent-soft: var(--qa-ref-blue-100);
+  --qa-color-accent-solid: var(--qa-ref-blue-600);
+  --qa-color-accent-solid-hover: var(--qa-ref-blue-700);
   --qa-color-on-accent: var(--qa-ref-neutral-0);
   --qa-focus-ring: 0 0 0 3px color-mix(in srgb, var(--qa-ref-blue-600) 40%, transparent);
+  --qa-tone-success-solid: var(--qa-ref-green-700);
+  --qa-tone-danger-solid: var(--qa-ref-red-700);
 
   /* Tonos: fondo, texto y borde */
   --qa-tone-neutral-bg: var(--qa-ref-neutral-100);
@@ -97,6 +105,46 @@
   --qa-shape-paw-cluster: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cdefs%3E%3Cg id='p'%3E%3Cellipse cx='12' cy='17' rx='5.5' ry='4.5'/%3E%3Cellipse cx='4.8' cy='10' rx='2.3' ry='3' transform='rotate(-20 4.8 10)'/%3E%3Cellipse cx='9.2' cy='5.2' rx='2.3' ry='3'/%3E%3Cellipse cx='14.8' cy='5.2' rx='2.3' ry='3'/%3E%3Cellipse cx='19.2' cy='10' rx='2.3' ry='3' transform='rotate(20 19.2 10)'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23p' transform='translate(88 72) rotate(-35) scale(1.35) translate(-12 -12)'/%3E%3Cuse href='%23p' opacity='.8' transform='translate(52 82) rotate(20) scale(1.05) translate(-12 -12)'/%3E%3Cuse href='%23p' opacity='.8' transform='translate(98 34) rotate(-60) scale(1.05) translate(-12 -12)'/%3E%3Cuse href='%23p' opacity='.55' transform='translate(60 46) rotate(-15) scale(.8) translate(-12 -12)'/%3E%3C/svg%3E");
   --qa-shape-heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E");
   --qa-shape-heart-outline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 20.5l-.9-.82C6.1 15.3 3 12.5 3 9a4.5 4.5 0 0 1 8.1-2.7L12 7.4l.9-1.1A4.5 4.5 0 0 1 21 9c0 3.5-3.1 6.3-8.1 10.68z'/%3E%3C/svg%3E");
+}
+
+/* Noche del panel. La enciende html[data-tema="oscuro"] (JS/utils/tema.js).
+   El amarillo de marca y los sólidos no cambian: siguen siendo relleno con texto oscuro o claro. */
+html[data-tema="oscuro"] {
+  color-scheme: dark;
+
+  --qa-color-bg: #16130f;
+  --qa-color-surface: #231f1a;
+  --qa-color-surface-muted: #302a24;
+  --qa-color-border: #6a6156;
+  --qa-color-text: #f7f2ea;
+  --qa-color-text-muted: #c9bba8;
+
+  --qa-color-brand-soft: #46391a;
+  --qa-color-on-brand-soft: #f6edd8;
+
+  --qa-color-accent: #a9c9f2;
+  --qa-color-accent-soft: #1c3148;
+  --qa-focus-ring: 0 0 0 3px color-mix(in srgb, var(--qa-color-accent) 45%, transparent);
+
+  --qa-tone-neutral-bg: #302a24;
+  --qa-tone-neutral-fg: #e4d8c8;
+  --qa-tone-info-bg: #1a3046;
+  --qa-tone-info-fg: #c5daf6;
+  --qa-tone-success-bg: #143024;
+  --qa-tone-success-fg: #9ee0b8;
+  --qa-tone-warning-bg: #3a2e14;
+  --qa-tone-warning-fg: #f6d48a;
+  --qa-tone-danger-bg: #3c1e1c;
+  --qa-tone-danger-fg: #f6b4ae;
+
+  --qa-elevation-1: 0 1px 2px rgb(0 0 0 / 40%), 0 1px 3px rgb(0 0 0 / 28%);
+  --qa-elevation-2: 0 8px 20px rgb(0 0 0 / 38%);
+  --qa-elevation-3: 0 16px 40px rgb(0 0 0 / 50%);
+}
+
+html[data-tema="oscuro"] ::selection {
+  background: var(--qa-color-brand);
+  color: var(--qa-color-on-brand);
 }
 
 .qa-text-display {

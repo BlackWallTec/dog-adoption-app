@@ -4,7 +4,7 @@
   --md-sys-color-primary: var(--qa-color-brand);
   --md-sys-color-primary-container: var(--qa-color-brand-soft);
   --md-sys-color-on-primary: var(--qa-color-on-brand);
-  --md-sys-color-on-primary-container: var(--qa-color-on-brand);
+  --md-sys-color-on-primary-container: var(--qa-color-on-brand-soft);
   --md-sys-color-secondary: var(--qa-color-accent);
   --md-sys-color-secondary-container: var(--qa-color-accent-soft);
   --md-sys-color-on-secondary: var(--qa-color-on-accent);

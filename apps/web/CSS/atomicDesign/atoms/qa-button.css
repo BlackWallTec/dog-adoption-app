@@ -44,12 +44,12 @@
 }
 
 .qa-button--primary {
-  background: var(--qa-color-accent);
+  background: var(--qa-color-accent-solid);
   color: var(--qa-color-on-accent);
 }
 
 .qa-button--primary:hover:not(:disabled) {
-  background: var(--qa-tone-info-fg);
+  background: var(--qa-color-accent-solid-hover);
 }
 
 .qa-button--brand {
@@ -58,7 +58,7 @@
 }
 
 .qa-button--brand:hover:not(:disabled) {
-  background: var(--qa-color-brand-soft);
+  background: var(--qa-color-brand-hover);
 }
 
 .qa-button--secondary {
@@ -68,8 +68,8 @@
 }
 
 .qa-button--secondary:hover:not(:disabled) {
-  background: var(--qa-color-accent);
-  border-color: var(--qa-color-accent);
+  background: var(--qa-color-accent-solid);
+  border-color: var(--qa-color-accent-solid);
   color: var(--qa-color-on-accent);
 }
 
@@ -84,12 +84,12 @@
 }
 
 .qa-button--danger {
-  background: var(--qa-tone-danger-fg);
+  background: var(--qa-tone-danger-solid);
   color: var(--qa-color-on-accent);
 }
 
 .qa-button--danger:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--qa-tone-danger-fg) 85%, black);
+  background: color-mix(in srgb, var(--qa-tone-danger-solid) 85%, black);
 }
 
 .qa-button--text {
