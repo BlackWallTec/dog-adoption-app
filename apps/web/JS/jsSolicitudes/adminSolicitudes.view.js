@@ -8,6 +8,8 @@ import {
 } from "./adminSolicitudes.utils.js";
 import { getMockDogs, getMockResponse } from "./adminSolicitudes.mock.js";
 import { abrirDetalle } from "./adminSolicitudes.detalle.js";
+import { celebrar } from "../utils/celebrar.js";
+import { ilustracionHTML } from "../utils/ilustraciones.js";
 
 const API_URL = "/api/solicitudes/admin/solicitudes";
 const DOGS_API_URL = "/api/catalogo/admin/perros";
@@ -52,13 +54,14 @@ function setMessage(text = "", type = "", action) {
   }
 }
 
-function setTableMessage(text, action) {
+function setTableMessage(text, action, ilustracion) {
   elements.body.replaceChildren();
   const row = document.createElement("tr");
   const cell = document.createElement("td");
   cell.colSpan = 6;
   cell.className = "empty-cell";
-  cell.textContent = text;
+  if (ilustracion) cell.innerHTML = ilustracionHTML(ilustracion);
+  cell.append(text);
   row.append(cell);
   if (action) {
     const button = document.createElement("button");
@@ -176,6 +179,7 @@ function renderResult(result) {
     setTableMessage(
       hasActiveFilters(state) ? "No hay solicitudes con estos filtros." : "Aún no hay solicitudes.",
       emptyAction,
+      hasActiveFilters(state) ? "busqueda" : "dormido",
     );
   } else {
     renderRows(rows);
@@ -415,23 +419,35 @@ document.getElementById("btn-cancelar-modal")?.addEventListener("click", () => {
 });
 
 //Modal to show confirmation
-function mostrarModalConfirmacion(estadoGuardado) {
+function mostrarModalConfirmacion(estadoGuardado, nombrePerro) {
   if (!modalConfirmacion) return;
 
   iconoConfirmacion.className = "confirmacion-icono";
   iconoConfirmacion.textContent = "✓";
+  tituloConfirmacion.textContent = "El estado de la solicitud se actualizó correctamente";
+  mensajeConfirmacion.textContent = "Los cambios ya se reflejan en el listado de solicitudes.";
 
-  if (estadoGuardado === "rechazada") {
+  const aprobada = estadoGuardado === "aprobada";
+  if (aprobada) {
+    const huella = document.createElement("span");
+    huella.className = "material-symbols-rounded";
+    huella.textContent = "pets";
+    iconoConfirmacion.replaceChildren(huella);
+    iconoConfirmacion.classList.add("aprobada");
+    tituloConfirmacion.textContent = nombrePerro
+      ? `¡${nombrePerro} tiene una nueva familia!`
+      : "¡Un peludo tiene una nueva familia!";
+    mensajeConfirmacion.textContent =
+      "La solicitud quedó aprobada. Los cambios ya se reflejan en el listado de solicitudes.";
+  } else if (estadoGuardado === "rechazada") {
     iconoConfirmacion.classList.add("rechazada");
   } else if (estadoGuardado === "en_revision") {
     iconoConfirmacion.classList.add("revision");
   }
 
-  tituloConfirmacion.textContent = "El estado de la solicitud se actualizó correctamente";
-  mensajeConfirmacion.textContent = "Los cambios ya se reflejan en el listado de solicitudes.";
-
   modalConfirmacion.hidden = false;
   modalConfirmacion.style.display = "flex";
+  if (aprobada) celebrar(iconoConfirmacion);
 }
 
 document.getElementById("btn-cerrar-confirmacion")?.addEventListener("click", () => {
@@ -473,7 +489,10 @@ document.getElementById("btn-guardar-estado")?.addEventListener("click", async (
     modal?.close();
 
     //We get the modal of confirmation when the update has been done succesfully
-    mostrarModalConfirmacion(resultado.datos.state);
+    mostrarModalConfirmacion(
+      resultado.datos.state,
+      solicitudesCache.get(String(solicitudId))?.perro?.nombre,
+    );
 
     //3. The page is reoloaded, and the numbers are updated
     await load();

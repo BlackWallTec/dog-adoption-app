@@ -4,8 +4,12 @@ import {
   crearWidgetAlmacenamiento,
   inicializarWidgetAlmacenamiento,
 } from "../jsCatalogo/almacenamientoWidget.js";
+import { crearIlustracion } from "../utils/ilustraciones.js";
 
 const raiz = document.querySelector(".qa-page");
+/** Última cifra mostrada por KPI, para animar solo cuando cambia y no en cada repintado. */
+const cifrasMostradas = new Map();
+const DURACION_CONTEO_MS = 700;
 const pagina = crearPaginaInicio();
 const almacenamiento = crearWidgetAlmacenamiento({
   id: "almacenamiento-widget-inicio",
@@ -49,6 +53,26 @@ function boton(texto, alClick) {
   elemento.type = "button";
   elemento.addEventListener("click", alClick);
   return elemento;
+}
+
+/** @param {HTMLElement} elemento @param {string} clave @param {string} valor */
+function contar(elemento, clave, valor) {
+  elemento.textContent = valor;
+  if (!/^\d+$/.test(valor)) return;
+  const hasta = Number(valor);
+  const desde = cifrasMostradas.get(clave) ?? 0;
+  cifrasMostradas.set(clave, hasta);
+  if (desde === hasta || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
+  const inicio = performance.now();
+  elemento.textContent = String(desde);
+  const paso = (/** @type {number} */ ahora) => {
+    const avance = Math.min(1, (ahora - inicio) / DURACION_CONTEO_MS);
+    const suavizado = 1 - (1 - avance) ** 3;
+    elemento.textContent = String(Math.round(desde + (hasta - desde) * suavizado));
+    if (avance < 1 && elemento.isConnected) requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
 }
 
 /** @param {ParentNode} contenedor @param {number} cantidad @param {string} clase */
@@ -189,9 +213,11 @@ function indicadores(resumen) {
       }
       antiguedad.append(nodo("span", { text: kpi.antiguedad }));
     }
+    const valor = nodo("p", { class: "qa-kpi-card__valor qa-text-numeral" });
+    contar(valor, kpi.titulo, kpi.valor);
     tarjeta.append(
       nodo("p", { text: kpi.titulo }),
-      nodo("p", { class: "qa-kpi-card__valor qa-text-numeral", text: kpi.valor }),
+      valor,
       nodo("p", { class: "qa-kpi-card__detalle", text: kpi.detalle }),
       antiguedad,
     );
@@ -254,8 +280,8 @@ function bandeja(pendientes) {
   seccion.append(chips);
 
   if (pendientes.textoVacio) {
-    const vacio = nodo("div", { class: "qa-empty-state" }, [
-      icono("pets"),
+    const vacio = nodo("div", { class: "qa-empty-state qa-empty-state--panel" }, [
+      crearIlustracion(pendientes.filtro === "todos" ? "dormido" : "busqueda"),
       nodo("p", { text: pendientes.textoVacio }),
     ]);
     if (pendientes.filtro !== "todos") {
@@ -315,9 +341,15 @@ function agenda(estado, jornadaHref) {
     return seccion;
   }
   if (estado.estado === "vacio") {
-    const vacio = nodo("div", { class: "qa-empty-state" }, [
+    const vacio = nodo("div", { class: "qa-empty-state qa-empty-state--panel" }, [
+      crearIlustracion("calendario"),
       nodo("p", { text: estado.textoVacio ?? "" }),
     ]);
+    if (estado.alertaCobertura) {
+      vacio.append(
+        nodo("span", { class: "qa-badge qa-badge--warning", text: estado.alertaCobertura.texto }),
+      );
+    }
     if (jornadaHref)
       vacio.append(
         nodo("a", {
@@ -359,7 +391,7 @@ function agenda(estado, jornadaHref) {
     }
     seccion.append(lista);
   }
-  if (estado.alertaCobertura) {
+  if (estado.alertaCobertura && estado.estado !== "vacio") {
     seccion.append(
       nodo("div", { class: "qa-alert" }, [
         nodo("p", { text: estado.alertaCobertura.texto }),
@@ -383,18 +415,37 @@ function perro(destacado) {
   }
   const foto = destacado.datos.fotoUrl
     ? prop(nodo("img", { class: "qa-dog__foto" }), "alt", destacado.datos.nombre)
-    : nodo("span", { class: "qa-dog__foto qa-icon material-symbols-rounded", text: "pets" });
+    : nodo("span", { class: "qa-dog__foto qa-dog__foto--vacia" }, [
+        nodo("span", { class: "material-symbols-rounded", text: "pets" }),
+      ]);
   if (foto.tagName === "IMG") foto.setAttribute("src", destacado.datos.fotoUrl ?? "");
+
+  const espera = nodo("span", { class: "qa-badge qa-badge--warning" }, [
+    nodo("span", { class: "material-symbols-rounded", text: "hourglass_top" }),
+    nodo("span", { text: destacado.datos.espera }),
+  ]);
+  const ficha = nodo("a", {
+    class: "qa-button qa-button--secondary qa-dog__ficha",
+    text: COPY.verFicha,
+    href: destacado.datos.href,
+  });
+  ficha.append(nodo("span", { class: "material-symbols-rounded", text: "arrow_forward" }));
+
   seccion.append(
     nodo("div", { class: "qa-dog" }, [
       foto,
-      nodo("div", {}, [
-        nodo("p", { text: destacado.datos.nombre }),
-        nodo("p", { text: destacado.datos.espera }),
-        nodo("p", { class: "qa-event-item__meta", text: destacado.datos.detalle }),
-        nodo("p", { text: COPY.sinSolicitudes }),
-        nodo("a", { href: destacado.datos.href, text: COPY.verFicha }),
+      nodo("div", { class: "qa-dog__info" }, [
+        nodo("p", { class: "qa-dog__nombre", text: destacado.datos.nombre }),
+        nodo("p", { class: "qa-dog__detalle", text: destacado.datos.detalle }),
+        espera,
       ]),
+    ]),
+    nodo("div", { class: "qa-dog__pie" }, [
+      nodo("span", { class: "qa-dog__estado" }, [
+        nodo("span", { class: "qa-dog__corazon" }),
+        nodo("span", { text: COPY.sinSolicitudes }),
+      ]),
+      ficha,
     ]),
   );
   return seccion;

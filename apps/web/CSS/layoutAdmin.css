@@ -9,6 +9,8 @@
 @import "./atomicDesign/atoms/qa-badge.css";
 @import "./atomicDesign/atoms/qa-card.css";
 @import "./atomicDesign/atoms/qa-chip.css";
+@import "./atomicDesign/atoms/qa-illustration.css";
+@import "./atomicDesign/atoms/qa-celebration.css";
 /* Organismos compartidos */
 @import "./atomicDesign/organisms/sidebar.css";
 @import "./atomicDesign/organisms/topbar.css";
@@ -55,7 +57,6 @@ admin-sidebar {
   height: 100vh;
   overflow: hidden;
 }
-
 admin-topbar {
   display: block;
   flex-shrink: 0;

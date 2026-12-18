@@ -1,6 +1,7 @@
 // Carga de modales de manera dinámica en el DOM
 import { loadModal } from "../utils/modalLoader.js";
 import { initFeedbackModal, mostrarErrorFeedback } from "../utils/feedbackHelper.js";
+import { ilustracionHTML } from "../utils/ilustraciones.js";
 import { initDogRegisterModal } from "./ModalsJS/registerModal.controller.js";
 import { initDogSummaryModal } from "./ModalsJS/summaryModal.controller.js";
 import { abrirEdicion } from "./adminPerros.edit.js";
@@ -140,7 +141,7 @@ function renderizarTabla(perros) {
   if (perros.length === 0) {
     tablaBody.innerHTML = `
            <tr>
-                <td colspan="7" class="empty-cell">No se encontraron perros registrados.</td>
+                <td colspan="7" class="empty-cell">${ilustracionHTML("casita")}No se encontraron perros registrados.</td>
             </tr>
         `;
     return;

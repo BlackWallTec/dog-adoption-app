@@ -1,7 +1,3 @@
-.qa-page {
-  background: var(--qa-color-bg);
-}
-
 .qa-dashboard {
   display: grid;
   gap: var(--qa-space-6);
@@ -69,6 +65,20 @@
   color: var(--qa-color-text);
   text-decoration: none;
   box-shadow: var(--qa-elevation-1);
+  transition:
+    transform var(--qa-motion-base) var(--qa-ease-out),
+    box-shadow var(--qa-motion-base) var(--qa-ease-out),
+    background-color var(--qa-motion-fast) ease;
+}
+
+.qa-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--qa-elevation-2);
+}
+
+.qa-kpi-card:active {
+  transform: translateY(0);
+  box-shadow: var(--qa-elevation-1);
 }
 
 .qa-kpi-card__valor {
@@ -111,12 +121,34 @@
   border-radius: var(--qa-radius-md);
   color: var(--qa-color-text);
   text-decoration: none;
+  transition: background-color var(--qa-motion-fast) ease;
 }
 
 .qa-task-item:hover,
 .qa-event-item:hover,
 .qa-kpi-card:hover {
   background: var(--qa-color-surface-muted);
+}
+
+.qa-task-item .qa-icon,
+.qa-date-block {
+  transition:
+    transform var(--qa-motion-base) var(--qa-ease-spring),
+    color var(--qa-motion-fast) ease;
+}
+
+.qa-task-item:hover .qa-icon {
+  color: var(--qa-color-on-brand);
+  transform: translateX(2px);
+}
+
+.qa-task-item:hover .qa-dot,
+.qa-kpi-card:hover .qa-dot {
+  transform: scale(1.35);
+}
+
+.qa-event-item:hover .qa-date-block {
+  transform: scale(1.05);
 }
 
 .qa-task-item__texto,
@@ -165,19 +197,120 @@
   gap: var(--qa-space-3);
 }
 
+.qa-empty-state--panel {
+  justify-items: center;
+  gap: var(--qa-space-2);
+  padding: var(--qa-space-6) var(--qa-space-4) var(--qa-space-5);
+  border: 1px dashed var(--qa-color-border);
+  border-radius: var(--qa-radius-md);
+  background: var(--qa-color-bg);
+  color: var(--qa-color-text-muted);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.qa-empty-state--panel .qa-ilus {
+  width: 112px;
+  margin-bottom: var(--qa-space-1);
+}
+
+.qa-empty-state--panel .qa-badge {
+  justify-self: center;
+  white-space: normal;
+}
+
+.qa-empty-state--panel .qa-button {
+  margin-top: var(--qa-space-2);
+}
+
 .qa-dog {
+  --qa-dog-foto: calc(var(--qa-space-10) * 2);
   display: grid;
-  grid-template-columns: var(--qa-space-12) 1fr;
+  grid-template-columns: var(--qa-dog-foto) minmax(0, 1fr);
   gap: var(--qa-space-4);
   align-items: center;
+  margin-top: var(--qa-space-4);
 }
 
 .qa-dog__foto {
-  width: var(--qa-space-12);
-  height: var(--qa-space-12);
+  width: var(--qa-dog-foto);
+  height: var(--qa-dog-foto);
   border-radius: var(--qa-radius-lg);
   object-fit: cover;
   background: var(--qa-color-surface-muted);
+  box-shadow: 0 0 0 4px var(--qa-color-brand-soft);
+  transition: transform var(--qa-motion-base) var(--qa-ease-spring);
+}
+
+.qa-card:hover .qa-dog__foto {
+  transform: rotate(-3deg) scale(1.03);
+}
+
+.qa-dog__foto--vacia {
+  display: grid;
+  place-items: center;
+  background: var(--qa-color-brand-soft);
+  color: var(--qa-color-on-brand);
+}
+
+.qa-dog__foto--vacia .material-symbols-rounded {
+  font-size: 36px;
+}
+
+.qa-dog__info {
+  display: grid;
+  gap: var(--qa-space-1);
+  justify-items: start;
+}
+
+.qa-dog__nombre {
+  font: 800 1.25rem/1.6rem var(--qa-font-display);
+  color: var(--qa-color-text);
+}
+
+.qa-dog__detalle {
+  margin-bottom: var(--qa-space-1);
+  color: var(--qa-color-text-muted);
+  font-size: 0.875rem;
+}
+
+.qa-dog .qa-badge .material-symbols-rounded {
+  font-size: 16px;
+}
+
+.qa-dog__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--qa-space-3);
+  margin-top: var(--qa-space-5);
+  padding-top: var(--qa-space-4);
+  border-top: 1px solid var(--qa-color-surface-muted);
+}
+
+.qa-dog__estado {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--qa-space-1);
+  color: var(--qa-color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.qa-dog__corazon {
+  width: 14px;
+  height: 14px;
+  background-color: var(--qa-color-accent);
+  mask: var(--qa-shape-heart) no-repeat center / contain;
+}
+
+.qa-dog__ficha .material-symbols-rounded {
+  font-size: 18px;
+  transition: transform var(--qa-motion-base) var(--qa-ease-spring);
+}
+
+.qa-dog__ficha:hover .material-symbols-rounded {
+  transform: translateX(3px);
 }
 
 .qa-skeleton {

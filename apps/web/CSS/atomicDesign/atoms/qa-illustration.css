@@ -1,0 +1,83 @@
+/* Ilustración de estado vacío. Se genera con ilustracionHTML() o crearIlustracion()
+   de JS/utils/ilustraciones.js. */
+.qa-ilus {
+  display: block;
+  width: 132px;
+  height: auto;
+  color: var(--qa-color-on-brand);
+  animation: qa-ilus-entrada var(--qa-motion-slow) var(--qa-ease-out) both;
+}
+
+.empty-cell .qa-ilus {
+  margin: 0 auto var(--qa-space-3);
+}
+
+.qa-ilus__fondo {
+  fill: var(--qa-color-brand-soft);
+}
+
+.qa-ilus__linea,
+.qa-ilus__cuerpo,
+.qa-ilus__puerta {
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.qa-ilus__linea {
+  fill: none;
+}
+
+.qa-ilus__grueso {
+  stroke-width: 5;
+}
+
+.qa-ilus__cuerpo {
+  fill: var(--qa-color-surface);
+}
+
+.qa-ilus__puerta {
+  fill: var(--qa-color-brand-soft);
+}
+
+.qa-ilus__relleno {
+  fill: currentColor;
+}
+
+.qa-ilus__acento {
+  fill: var(--qa-color-brand);
+}
+
+.qa-ilus__tenue {
+  fill: currentColor;
+  opacity: 0.25;
+}
+
+.qa-ilus__zeta {
+  stroke-width: 1.8;
+  animation: qa-ilus-flotar 2.8s ease-in-out infinite;
+}
+
+.qa-ilus__zeta + .qa-ilus__zeta {
+  animation-delay: 0.6s;
+}
+
+@keyframes qa-ilus-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes qa-ilus-flotar {
+  0%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.4;
+    transform: translateY(-3px);
+  }
+}

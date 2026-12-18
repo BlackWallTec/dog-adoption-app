@@ -67,6 +67,34 @@
   font-weight: 700;
 }
 
+.nav-item .material-symbols-rounded {
+  transition: transform var(--qa-motion-base) var(--qa-ease-spring);
+}
+
+.nav-item:hover .material-symbols-rounded {
+  transform: scale(1.12);
+}
+
+.nav-item.active .material-symbols-rounded {
+  animation: qa-wiggle var(--qa-motion-slow) var(--qa-ease-out) 200ms 1;
+}
+
+@keyframes qa-wiggle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+  75% {
+    transform: rotate(-5deg);
+  }
+}
+
 .nav-count {
   margin-left: auto;
   min-width: 1.25rem;
@@ -95,15 +123,53 @@
 }
 
 .care-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   background-color: var(--qa-color-brand-soft);
   border-radius: var(--qa-radius-lg);
   padding: 16px;
 }
 
+/* Grupo de huellas en la esquina de la tarjeta, detrás del texto. */
+.care-card::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  bottom: -8px;
+  z-index: -1;
+  width: 108px;
+  aspect-ratio: 6 / 5;
+  background-color: var(--qa-color-on-brand);
+  opacity: 0.12;
+  mask: var(--qa-shape-paw-cluster) no-repeat center / contain;
+  pointer-events: none;
+}
+
 .care-icon {
-  color: var(--qa-color-accent);
-  font-size: 20px;
-  margin-bottom: 6px;
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin-bottom: 8px;
+  background-color: var(--qa-color-accent);
+  mask: var(--qa-shape-heart-outline) no-repeat center / contain;
+  transform-origin: center;
+}
+
+.care-card:hover .care-icon {
+  animation: qa-latido 900ms var(--qa-ease-out) 1;
+}
+
+@keyframes qa-latido {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  20%,
+  60% {
+    transform: scale(1.2);
+  }
 }
 
 .care-card h4 {
