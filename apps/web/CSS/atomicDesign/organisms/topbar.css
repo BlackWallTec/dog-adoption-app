@@ -22,6 +22,74 @@
   gap: 20px;
 }
 
+/* Pista pequeña: el pulgar amarillo solo aparece de noche, como una lámpara. */
+.tema-toggle {
+  --tema-pulgar: 22px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: 58px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--qa-color-border);
+  border-radius: var(--qa-radius-pill);
+  background: var(--qa-color-bg);
+  color: var(--qa-color-text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tema-toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: var(--tema-pulgar);
+  height: var(--tema-pulgar);
+  border-radius: var(--qa-radius-pill);
+  background: var(--qa-color-surface);
+  box-shadow: var(--qa-elevation-1);
+  transition:
+    transform var(--qa-motion-base) var(--qa-ease-out),
+    background-color var(--qa-motion-base) var(--qa-ease-out);
+}
+
+.tema-toggle:hover {
+  border-color: color-mix(in srgb, var(--qa-color-brand) 55%, var(--qa-color-border));
+}
+
+.tema-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--qa-focus-ring);
+}
+
+.tema-toggle .tema-toggle__icono {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  font-size: 16px;
+  line-height: 1;
+  transition: color var(--qa-motion-base) var(--qa-ease-out);
+}
+
+.tema-toggle__icono--sol {
+  color: var(--qa-color-on-brand);
+}
+
+html[data-tema="oscuro"] .tema-toggle::after {
+  transform: translateX(30px);
+  background: var(--qa-color-brand);
+}
+
+html[data-tema="oscuro"] .tema-toggle__icono--sol {
+  color: var(--qa-color-text-muted);
+}
+
+html[data-tema="oscuro"] .tema-toggle__icono--luna {
+  color: var(--qa-color-on-brand);
+}
+
 .user-profile {
   display: flex;
   align-items: center;

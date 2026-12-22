@@ -375,9 +375,9 @@
 }
 
 .btn-submit-glow {
-  background-color: var(--qa-color-accent);
+  background-color: var(--qa-color-accent-solid);
   color: var(--qa-color-on-accent);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--qa-color-accent) 35%, transparent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--qa-color-accent-solid) 35%, transparent);
   padding: 12px 32px;
   font-size: 15px;
   font-weight: 700;
@@ -389,8 +389,8 @@
 
 .btn-submit-glow:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--qa-color-accent) 50%, transparent);
-  background-color: var(--qa-tone-info-fg);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--qa-color-accent-solid) 50%, transparent);
+  background-color: var(--qa-color-accent-solid-hover);
 }
 
 /* ======== Bulking CSS ============== */
@@ -476,14 +476,14 @@
 
 /* Botón A: Desactivar (Rojo) */
 .btn-bulk-danger {
-  background-color: var(--qa-tone-danger-fg);
-  color: var(--qa-color-surface);
+  background-color: var(--qa-tone-danger-solid);
+  color: var(--qa-color-on-accent);
 }
 
 /* Botón B: Activar (Verde) */
 .btn-bulk-success {
-  background-color: var(--qa-tone-success-fg);
-  color: var(--qa-color-surface);
+  background-color: var(--qa-tone-success-solid);
+  color: var(--qa-color-on-accent);
 }
 
 /* Botón Cierre 'X' */

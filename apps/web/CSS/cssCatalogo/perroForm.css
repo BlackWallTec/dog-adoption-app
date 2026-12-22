@@ -164,7 +164,7 @@
 /* Botón "Guardar cambios" del diálogo.
    Se fija el texto blanco y en negritas sobre el azul. */
 .dialog-footer .qa-button--primary {
-  color: var(--qa-color-surface);
+  color: var(--qa-color-on-accent);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.3px;
@@ -178,13 +178,13 @@
 
 /* Con cambios sin guardar: un azul más fuerte, con brillo y un leve levantado */
 .dialog-footer .qa-button--primary.con-cambios {
-  background-color: var(--qa-tone-info-fg);
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--qa-tone-info-fg) 45%, transparent);
+  background-color: var(--qa-color-accent-solid-hover);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--qa-color-accent-solid-hover) 45%, transparent);
   transform: translateY(-1px);
 }
 
 .dialog-footer .qa-button--primary.con-cambios:hover:not(:disabled) {
-  background-color: color-mix(in srgb, var(--qa-tone-info-fg) 80%, black);
+  background-color: color-mix(in srgb, var(--qa-color-accent-solid-hover) 80%, black);
   opacity: 1;
 }
 
@@ -353,8 +353,8 @@
 
 .galeria-insignia {
   bottom: 6px;
-  background: var(--qa-color-accent);
-  color: var(--qa-color-surface);
+  background: var(--qa-color-accent-solid);
+  color: var(--qa-color-on-accent);
 }
 
 .galeria-tipo {

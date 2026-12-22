@@ -4,7 +4,7 @@
   display: block;
   width: 132px;
   height: auto;
-  color: var(--qa-color-on-brand);
+  color: var(--qa-color-on-brand-soft);
   animation: qa-ilus-entrada var(--qa-motion-slow) var(--qa-ease-out) both;
 }
 
